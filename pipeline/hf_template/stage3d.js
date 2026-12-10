@@ -1,17 +1,20 @@
-// Palco 3D (three.js) per HyperFrames, nello stile del video di riferimento:
-// schede UI 3D che salgono sul girato e si compongono pezzo per pezzo, parole parlate che volano
-// dentro la scheda, rotazioni 3D tra le scene, contorni al neon che si tracciano, tunnel di cornici
-// luminose, icone app lucide, tasto 3D con cursore che clicca.
+// Mondo 3D (three.js) per HyperFrames, nello stile del video di riferimento.
+// Le finestre UI (chat di Claude, schede app, finestre di contorno) stanno FERME in uno spazio 3D scuro;
+// è la CAMERA che vola dall'una all'altra: si allontana a metà volo (parallasse tra le finestre),
+// scende sul tasto 3D, attraversa il tunnel di cornici al neon. Le app nascono dalla chat di Claude.
 // Ogni frame è funzione pura del tempo t (evento hf-seek): nessun clock, nessun random non seminato.
-// Legge window.__STAGE = { W, H, colors, tiles, stages:[[s,e]], items:[...] } (vedi build_hf.py).
+// Legge window.__STAGE (vedi pipeline/build_hf.py → plan()).
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const CFG = window.__STAGE;
 const { W, H } = CFG;
+const SHIFT = CFG.viewShift || 0; // px: il centro ottico scende di SHIFT (Reel: metà alta più "bassa")
+const FH = H + 2 * SHIFT;
 const FONT = '"Inter Display", "Inter", sans-serif';
-const C = Object.fromEntries(Object.entries(CFG.colors).map(([k, v]) => [k, new THREE.Color(v)]));
+const SERIF = '"Source Serif 4", "Liberation Serif", serif';
+const V3 = THREE.Vector3, Y = new V3(0, 1, 0);
 
 const canvas = document.getElementById("gl");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -29,25 +32,23 @@ const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
 
-const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
-camera.position.set(0, 2.0, 14);
-camera.lookAt(0, 0, 0);
-camera.updateMatrixWorld();
+const camera = new THREE.PerspectiveCamera(CFG.fov || 34, W / FH, 0.1, 500);
+if (SHIFT) camera.setViewOffset(W, FH, 0, 0, W, H);
+scene.add(camera);
+const TANV = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
+const PX = (d) => (2 * d * TANV) / FH; // mondo per pixel alla distanza d
 
-scene.add(new THREE.HemisphereLight(0xffe2c4, 0x1a0e08, 0.4));
-const key = new THREE.DirectionalLight(0xffe0bf, 3.0);
+scene.add(new THREE.HemisphereLight(0xffe2c4, 0x1a0e08, 0.45));
+const key = new THREE.DirectionalLight(0xffe0bf, 2.6);
 key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
-key.shadow.radius = 7;
+key.shadow.radius = 6;
 key.shadow.bias = -0.0004;
-Object.assign(key.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 0.5, far: 60 });
+Object.assign(key.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 0.5, far: 120 });
 scene.add(key, key.target);
-const rim = new THREE.DirectionalLight(0xffb27a, 1.6);
-rim.position.set(-7, 4, -6);
+const rim = new THREE.DirectionalLight(0xffb27a, 1.4);
+rim.position.set(-20, 10, -20);
 scene.add(rim);
-const under = new THREE.PointLight(0xff6a1f, 0, 0, 2); // luce calda dal basso, come nel riferimento
-under.position.set(0, -5, 5);
-scene.add(under);
 
 // ------------------------------------------------------------------ utilità pure
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
@@ -62,15 +63,9 @@ const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
 const easeIn = (x) => Math.pow(clamp01(x), 3);
 const easeInOut = (x) => { x = clamp01(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
 const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const v3 = (a) => new V3(a[0], a[1], a[2]);
 
-const ray = new THREE.Raycaster(), zplane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
-function worldAt(px, py) {
-  ray.setFromCamera(new THREE.Vector2((px / W) * 2 - 1, -(py / H) * 2 + 1), camera);
-  const v = new THREE.Vector3(); ray.ray.intersectPlane(zplane, v); return v;
-}
-const worldPerPx = (py) => (worldAt(W / 2 + 50, py).x - worldAt(W / 2 - 50, py).x) / 100;
-
-function rrPath(o, x, y, w, h, r) { // rettangolo arrotondato su un CanvasPath o una THREE.Shape
+function rrPath(o, x, y, w, h, r) {
   o.moveTo(x + r, y); o.lineTo(x + w - r, y); o.quadraticCurveTo(x + w, y, x + w, y + r);
   o.lineTo(x + w, y + h - r); o.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
   o.lineTo(x + r, y + h); o.quadraticCurveTo(x, y + h, x, y + h - r);
@@ -90,10 +85,9 @@ const glowMat = (color, opacity, additive = true) => new THREE.MeshBasicMaterial
   blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending, depthWrite: false });
 const rbox = (w, h, d, r, m) => { const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), m); mesh.castShadow = true; mesh.receiveShadow = true; return mesh; };
 
-// Contorno al neon che si "disegna": tubo lungo un rettangolo arrotondato, rivelato con drawRange
 const NEON = new THREE.Color(CFG.colors.neon || "#FF9A4A");
-function neonTrace(w, h, r, thick) {
-  const pts = rrShape(w, h, r).getSpacedPoints(260).map((p) => new THREE.Vector3(p.x, p.y, 0));
+function neonTrace(w, h, r, thick) { // contorno al neon che si "disegna" (drawRange)
+  const pts = rrShape(w, h, r).getSpacedPoints(260).map((p) => new V3(p.x, p.y, 0));
   const curve = new THREE.CatmullRomCurve3(pts, true);
   const SEG = 520, RAD = 6;
   const layers = [
@@ -104,27 +98,23 @@ function neonTrace(w, h, r, thick) {
   const g = new THREE.Group();
   const meshes = layers.map(([rad, m]) => { const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, SEG, rad, RAD, true), m); g.add(mesh); return mesh; });
   const base = layers.map(([, m]) => m.opacity);
-  return {
-    group: g,
-    set(p, alpha) { // p = frazione del perimetro disegnata, alpha = opacità globale
-      g.visible = p > 0.002 && alpha > 0.002;
-      meshes.forEach((m, i) => { m.geometry.setDrawRange(0, Math.floor(p * SEG) * RAD * 6); m.material.opacity = base[i] * alpha; });
-    },
-  };
+  return { group: g, set(p, alpha) {
+    g.visible = p > 0.002 && alpha > 0.002;
+    meshes.forEach((m, i) => { m.geometry.setDrawRange(0, Math.floor(p * SEG) * RAD * 6); m.material.opacity = base[i] * alpha; });
+  } };
 }
 
-// ------------------------------------------------------------------ parole (testo su piano)
-function textPlane(text, { px = 96, weight = 600, color = "#ffffff", shadow = true } = {}) {
+function textPlane(text, { px = 96, weight = 600, color = "#ffffff", shadow = true, font = FONT } = {}) {
   const c = document.createElement("canvas"), g = c.getContext("2d");
-  g.font = `${weight} ${px}px ${FONT}`;
+  g.font = `${weight} ${px}px ${font}`;
   const tw = Math.ceil(g.measureText(text).width), pad = Math.ceil(px * 0.35);
   c.width = tw + pad * 2; c.height = Math.ceil(px * 1.45) + pad;
-  g.font = `${weight} ${px}px ${FONT}`; g.textBaseline = "middle"; g.fillStyle = color;
+  g.font = `${weight} ${px}px ${font}`; g.textBaseline = "middle"; g.fillStyle = color;
   if (shadow) { g.shadowColor = "rgba(0,0,0,0.55)"; g.shadowBlur = px * 0.18; g.shadowOffsetY = px * 0.05; }
   g.fillText(text, pad, c.height / 2);
   const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
-  return { mesh: new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m), aspect: c.width / c.height, textW: tw / c.height, px, padRatio: pad / c.height };
+  return { mesh: new THREE.Mesh(new THREE.PlaneGeometry(1, 1), m), aspect: c.width / c.height, textW: tw / c.height };
 }
 
 // ------------------------------------------------------------------ icone app (tessere lucide)
@@ -211,54 +201,29 @@ function glyphMats(base) {
     muted: new THREE.MeshStandardMaterial({ color: base.clone().lerp(WHITE, 0.55), roughness: 0.5 }),
   };
 }
-function buildTile(it) {
-  const base = new THREE.Color(TILE[it.type] || "#F27A1A");
+function buildTileMesh(type, withTrace) { // tessera alta 2.6 unità
+  const base = new THREE.Color(TILE[type] || "#F27A1A");
   const g = new THREE.Group();
   g.add(rbox(2.6, 2.6, 0.62, 0.56, new THREE.MeshPhysicalMaterial({ color: base, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06, emissive: base, emissiveIntensity: 0.22 })));
   const face = rbox(2.3, 2.3, 0.08, 0.46, new THREE.MeshPhysicalMaterial({ color: base.clone().lerp(WHITE, 0.18), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05, emissive: base, emissiveIntensity: 0.15 }));
   face.position.z = 0.29; g.add(face);
-  const glyph = GLYPH[it.type](glyphMats(base));
+  const glyph = GLYPH[type](glyphMats(base));
   glyph.group.scale.setScalar(0.56); glyph.group.position.z = 0.42; g.add(glyph.group);
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 6.5), glowMat(base, 0.42)); halo.position.z = -0.6;
-  const pool = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.5), glowMat(base, 0.9)); pool.position.set(0, -1.75, 0.2); pool.rotation.x = -1.1;
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 6.5), glowMat(base, 0.42)); halo.position.z = -0.6; g.add(halo);
   let trace = null;
-  if (it.trace != null) { trace = neonTrace(3.25, 3.25, 0.85, 0.022); trace.group.position.z = 0.1; }
-  return { group: g, extras: [halo, pool], trace, update: glyph.update };
-}
-function buildShelf(it) {
-  const w = it.width / (it.size / 2.9);
-  const g = new THREE.Group();
-  g.add(rbox(w, 0.34, 1.9, 0.16, new THREE.MeshPhysicalMaterial({ color: 0xffe2c8, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.3, emissive: 0x8a5a3a, emissiveIntensity: 0.12 })));
-  const edge = rbox(w * 0.98, 0.05, 0.05, 0.02, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }));
-  edge.position.set(0, 0.17, 0.95); g.add(edge);
-  return { group: g, extras: [], trace: null, update() {} };
+  if (withTrace) { trace = neonTrace(3.25, 3.25, 0.85, 0.022); trace.group.position.z = 0.1; g.add(trace.group); }
+  return { group: g, halo, trace, update: glyph.update };
 }
 
-// ------------------------------------------------------------------ scheda UI 3D
-const CW = 1300, CH = 850, PAD = 70, GAP = 22, CHK = 94;
-const ROW_H = { label: 76, title: 130, seg: 140, chips: 116, button: 136 };
-const rowH = (r) => (r.type === "checks" ? CHK * r.items.length : ROW_H[r.type]);
-function layoutPage(page) { // rettangoli (px del canvas) di ogni riga e di ogni elemento
-  let y = PAD; const iw = CW - PAD * 2;
-  return page.rows.map((r) => {
-    const h = rowH(r), L = { y, h, items: [] };
-    if (r.type === "seg") {
-      const n = r.items.length, g = 16, bw = (iw - g * (n - 1)) / n;
-      r.items.forEach((_, i) => L.items.push({ x: PAD + i * (bw + g), y, w: bw, h: h - 20 }));
-    } else if (r.type === "chips") {
-      const n = r.items.length, g = 18, bw = (iw - g * (n - 1)) / n;
-      r.items.forEach((_, i) => L.items.push({ x: PAD + i * (bw + g), y, w: bw, h: h - 18 }));
-    } else if (r.type === "checks") {
-      r.items.forEach((_, i) => L.items.push({ x: PAD, y: y + i * CHK, w: iw, h: CHK - 12 }));
-    } else L.items.push({ x: PAD, y, w: iw, h: h - 10 });
-    y += h + GAP; return L;
-  });
-}
-function hexA(hex, a) { const c = new THREE.Color(hex); return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`; }
+// ------------------------------------------------------------------ disegno delle UI su canvas
+const PALE = "#EAF6CF", PALE_TXT = "#10261A";
 const lighten = (hex, k) => "#" + new THREE.Color(hex).lerp(WHITE, k).getHexString();
 const darken = (hex, k) => "#" + new THREE.Color(hex).multiplyScalar(1 - k).getHexString();
-const PALE = "#EAF6CF", PALE_TXT = "#10261A";
-
+function hexA(hex, a) { const c = new THREE.Color(hex); return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`; }
+function withXform(g, cx, cy, scale, rot, alpha, fn) {
+  if (!(alpha > 0.003) || !(scale > 0.003)) return;
+  g.save(); g.globalAlpha *= clamp01(alpha); g.translate(cx, cy); g.rotate(rot || 0); g.scale(scale, scale); g.translate(-cx, -cy); fn(); g.restore();
+}
 function drawCheck(g, cx, cy, s, color) {
   g.save(); g.strokeStyle = color; g.lineWidth = s * 0.22; g.lineCap = "round"; g.lineJoin = "round";
   g.beginPath(); g.moveTo(cx - s * 0.45, cy); g.lineTo(cx - s * 0.12, cy + s * 0.32); g.lineTo(cx + s * 0.48, cy - s * 0.35); g.stroke(); g.restore();
@@ -267,33 +232,45 @@ function drawCross(g, cx, cy, s, color) {
   g.save(); g.strokeStyle = color; g.lineWidth = s * 0.2; g.lineCap = "round";
   g.beginPath(); g.moveTo(cx - s * 0.35, cy - s * 0.35); g.lineTo(cx + s * 0.35, cy + s * 0.35); g.moveTo(cx + s * 0.35, cy - s * 0.35); g.lineTo(cx - s * 0.35, cy + s * 0.35); g.stroke(); g.restore();
 }
-function withXform(g, cx, cy, scale, rot, alpha, fn) {
-  if (alpha <= 0.003 || scale <= 0.003) return;
-  g.save(); g.globalAlpha *= clamp01(alpha); g.translate(cx, cy); g.rotate(rot || 0); g.scale(scale, scale); g.translate(-cx, -cy); fn(); g.restore();
+function sheen(g, w, h, t, seed, r) {
+  g.save(); rr(g, 0, 0, w, h, r); g.clip();
+  const sx = ((t * 0.22 + seed) % 1.8 - 0.4) * w;
+  const sh = g.createLinearGradient(sx - 260, 0, sx + 260, h * 0.6);
+  sh.addColorStop(0, "rgba(255,255,255,0)"); sh.addColorStop(0.5, "rgba(255,255,255,0.09)"); sh.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = sh; g.fillRect(0, 0, w, h); g.restore();
 }
 
-function drawPage(g, page, L, t, seed) {
-  const col = page.color;
+// --- scheda app (come nel riferimento) ---
+const CW = 1300, CH = 850, PAD = 70, GAP = 22, CHK = 94;
+const ROW_H = { label: 76, title: 130, seg: 140, chips: 116, button: 136 };
+const rowH = (r) => (r.type === "checks" ? CHK * r.items.length : ROW_H[r.type]);
+function layoutPage(page) {
+  let y = PAD; const iw = CW - PAD * 2;
+  return page.rows.map((r) => {
+    const h = rowH(r), L = { y, h, items: [] };
+    if (r.type === "seg" || r.type === "chips") {
+      const n = r.items.length, gp = r.type === "seg" ? 16 : 18, bw = (iw - gp * (n - 1)) / n;
+      r.items.forEach((_, i) => L.items.push({ x: PAD + i * (bw + gp), y, w: bw, h: h - (r.type === "seg" ? 20 : 18) }));
+    } else if (r.type === "checks") r.items.forEach((_, i) => L.items.push({ x: PAD, y: y + i * CHK, w: iw, h: CHK - 12 }));
+    else L.items.push({ x: PAD, y, w: iw, h: h - 10 });
+    y += h + GAP; return L;
+  });
+}
+function drawCard(g, page, L, t, seed) {
+  const col = page.color, R = 58;
   g.clearRect(0, 0, CW, CH);
-  // fondo: verde lucido con luce in alto e bordo interno chiaro
-  const R = 58;
   rr(g, 0, 0, CW, CH, R);
   const bg = g.createLinearGradient(0, 0, 0, CH); bg.addColorStop(0, lighten(col, 0.1)); bg.addColorStop(1, darken(col, 0.18));
   g.fillStyle = bg; g.fill();
-  g.save(); rr(g, 0, 0, CW, CH, R); g.clip();
-  const sx = ((t * 0.22 + seed) % 1.8 - 0.4) * CW; // riflesso che scorre sulla superficie
-  const sh = g.createLinearGradient(sx - 260, 0, sx + 260, CH * 0.6);
-  sh.addColorStop(0, "rgba(255,255,255,0)"); sh.addColorStop(0.5, "rgba(255,255,255,0.10)"); sh.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = sh; g.fillRect(0, 0, CW, CH); g.restore();
+  sheen(g, CW, CH, t, seed, R);
   g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,0.14)"; rr(g, 1.5, 1.5, CW - 3, CH - 3, R); g.stroke();
-
   page.rows.forEach((r, ri) => {
     const Lr = L[ri], it0 = Lr.items[0];
     if (r.type === "label") {
       const chrome = r.chrome != null ? spring((t - r.chrome) / 0.5, 0.5) : 0;
       const a = easeOut(prog(t, r.at, 0.35)), dx = (1 - a) * -30 + chrome * 120;
-      ["#FF5F57", "#FEBC2E", "#28C840"].forEach((c, i) => withXform(g, PAD + 18 + i * 36, Lr.y + 35, spring((t - r.chrome - i * 0.06) / 0.5, 0.45), 0, chrome, () => {
-        g.beginPath(); g.arc(PAD + 18 + i * 36, Lr.y + 35, 13, 0, Math.PI * 2); g.fillStyle = c; g.fill();
+      if (chrome > 0) ["#FF5F57", "#FEBC2E", "#28C840"].forEach((c, i) => withXform(g, PAD + 18 + i * 36, Lr.y + 38, spring((t - r.chrome - i * 0.06) / 0.5, 0.45), 0, chrome, () => {
+        g.beginPath(); g.arc(PAD + 18 + i * 36, Lr.y + 38, 13, 0, Math.PI * 2); g.fillStyle = c; g.fill();
       }));
       g.save(); g.globalAlpha = a;
       g.beginPath(); g.arc(PAD + 24 + dx, Lr.y + 38, 24, 0, Math.PI * 2); g.fillStyle = PALE; g.fill();
@@ -355,302 +332,415 @@ function drawPage(g, page, L, t, seed) {
   });
 }
 
-function buildCard(it) {
-  const wpp = worldPerPx(it.y), w = it.width * wpp, h = w * CH / CW, d = w * 0.03, r = w * (58 / CW);
-  const root = new THREE.Group(); root.position.copy(worldAt(it.x, it.y));
-  const spin = new THREE.Group(); root.add(spin);
-  const sideMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(darken(it.pages[0].color, 0.35)), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 });
+// --- chat di Claude (interfaccia scura, logo a raggiera arancio, risposta in serif) ---
+const QW = 1600, QH = 1000, CLAUDE = "#D97757";
+function drawSpark(g, cx, cy, r, rot, color = CLAUDE) {
+  g.save(); g.translate(cx, cy); g.rotate(rot); g.strokeStyle = color; g.lineCap = "round";
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 + (hash(i + 5) - 0.5) * 0.18, len = r * (0.78 + hash(i + 9) * 0.22);
+    g.lineWidth = r * 0.2; g.beginPath(); g.moveTo(Math.cos(a) * r * 0.12, Math.sin(a) * r * 0.12); g.lineTo(Math.cos(a) * len, Math.sin(a) * len); g.stroke();
+  }
+  g.restore();
+}
+function wrapWords(g, words, maxW) { // posizioni di parole con a capo
+  const out = []; let x = 0, y = 0, lh = 0;
+  const sp = g.measureText(" ").width;
+  for (const w of words) {
+    const ww = g.measureText(w.text).width;
+    if (x > 0 && x + ww > maxW) { x = 0; y += 1; }
+    out.push({ ...w, x, line: y, ww }); x += ww + sp;
+  }
+  return out;
+}
+function drawChat(g, P, t) {
+  const R = 44;
+  g.clearRect(0, 0, QW, QH);
+  rr(g, 0, 0, QW, QH, R); g.fillStyle = "#262624"; g.fill();
+  sheen(g, QW, QH, t, 0.7, R);
+  g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,0.08)"; rr(g, 1.5, 1.5, QW - 3, QH - 3, R); g.stroke();
+  // barra della finestra
+  ["#FF5F57", "#FEBC2E", "#28C840"].forEach((c, i) => { g.beginPath(); g.arc(54 + i * 38, 50, 13, 0, Math.PI * 2); g.fillStyle = c; g.fill(); });
+  drawSpark(g, QW / 2 - 70, 50, 18, 0); g.font = `600 36px ${FONT}`; g.fillStyle = "#C2C0B6"; g.textBaseline = "middle"; g.fillText("Claude", QW / 2 - 40, 52);
+  g.fillStyle = "rgba(255,255,255,0.06)"; g.fillRect(0, 98, QW, 2);
+  const X0 = 190, CWID = QW - X0 * 2;
+  // --- messaggio dell'utente: le parole compaiono nel campo di input, poi il messaggio sale nella bolla ---
+  const send = P.send, sent = easeInOut(prog(t, send, 0.55));
+  g.font = `500 44px ${FONT}`;
+  const pw = wrapWords(g, P.prompt, CWID - 120);
+  const nLines = pw.length ? pw[pw.length - 1].line + 1 : 1;
+  // bolla in alto a destra
+  if (sent > 0) {
+    let maxX = 0; for (const w of pw) maxX = Math.max(maxX, w.x + w.ww);
+    const bw = Math.min(CWID * 0.8, maxX + 70), bh = nLines * 58 + 44, bx = X0 + CWID - bw, by0 = 140;
+    const by = lerp(780, by0, sent);
+    withXform(g, bx + bw / 2, by + bh / 2, lerp(0.92, 1, sent), 0, sent, () => {
+      rr(g, bx, by, bw, bh, 30); g.fillStyle = "#3A3935"; g.fill();
+      g.font = `500 44px ${FONT}`; g.fillStyle = "#F0EEE6"; g.textBaseline = "middle";
+      const lines = []; for (const w of pw) { (lines[w.line] = lines[w.line] || []).push(w.text); }
+      lines.forEach((ln, i) => g.fillText(ln.join(" "), bx + 35, by + 50 + i * 58));
+    });
+  }
+  // risposta di Claude: raggiera che "pensa", poi testo serif parola per parola
+  const replyY = 140 + nLines * 58 + 44 + 60;
+  if (t >= send + 0.2) {
+    const thinking = t < P.reply[0].at;
+    const sr = 30 * (thinking ? 1 + 0.12 * Math.sin(t * 9) : 1);
+    withXform(g, X0 + 30, replyY + 30, spring((t - send - 0.2) / 0.5, 0.5), 0, 1, () => drawSpark(g, X0 + 30, replyY + 30, sr, thinking ? t * 2.2 : P.reply[0].at * 2.2));
+    let y = replyY + 32;
+    P.reply.forEach((ln, li) => {
+      g.font = `${li === 0 ? 500 : 600} ${li === 0 ? 46 : 48}px ${SERIF}`;
+      const ws = ln.text.split(" ");
+      let x = X0 + 90;
+      ws.forEach((w, wi) => {
+        const a = easeOut(prog(t, ln.at + wi * 0.07, 0.3));
+        if (a > 0) { g.save(); g.globalAlpha = a; g.fillStyle = li === 0 ? "#E8E6DC" : "#FFFFFF"; g.textBaseline = "middle"; g.fillText(w, x, y + (1 - a) * 10); g.restore(); }
+        x += g.measureText(w + " ").width;
+      });
+      if (ln.dot) { const a = easeOut(prog(t, ln.at, 0.3)); if (a > 0) { g.save(); g.globalAlpha = a; rr(g, X0 + 54, y - 15, 26, 30, 8); g.fillStyle = ln.dot; g.fill(); g.restore(); } }
+      y += li === 0 ? 76 : 66;
+    });
+  }
+  // campo di input in basso
+  const ix = X0 - 30, iy = 760, iw = CWID + 60, ih = 190;
+  rr(g, ix, iy, iw, ih, 34); g.fillStyle = "#30302E"; g.fill();
+  g.lineWidth = 3; g.strokeStyle = "#45443F"; g.stroke();
+  const typed = P.prompt.some((w) => t >= w.at - 0.05);
+  g.font = `500 44px ${FONT}`; g.textBaseline = "middle";
+  if (!typed || sent >= 1) { g.fillStyle = "#8F8C84"; g.fillText("Rispondi a Claude…", ix + 40, iy + 60); }
+  if (sent < 1) for (const w of pw) {
+    const s = spring((t - w.at + 0.05) / 0.45, 0.45);
+    if (s <= 0.01 || w.line > 1) continue;
+    const wx = ix + 40 + w.x, wy = iy + 60 + w.line * 56;
+    withXform(g, wx + w.ww / 2, wy, 0.6 + 0.4 * s, 0, clamp01(s * 2) * (1 - sent), () => { g.fillStyle = "#F0EEE6"; g.fillText(w.text, wx, wy + (1 - s) * 12); });
+  }
+  // riga strumenti: "+", modello, pulsante invio arancio che pulsa all'invio
+  g.lineWidth = 3; g.strokeStyle = "#6B6A64"; g.beginPath(); g.arc(ix + 62, iy + 145, 22, 0, Math.PI * 2); g.stroke();
+  g.beginPath(); g.moveTo(ix + 52, iy + 145); g.lineTo(ix + 72, iy + 145); g.moveTo(ix + 62, iy + 135); g.lineTo(ix + 62, iy + 155); g.stroke();
+  g.font = `500 34px ${FONT}`; g.fillStyle = "#A6A39B"; g.fillText("Claude", ix + iw - 260, iy + 147);
+  const pulse = t >= send - 0.1 ? Math.exp(-(t - send + 0.1) * 6) * Math.sin(Math.min(Math.PI, (t - send + 0.1) * 12)) : 0;
+  withXform(g, ix + iw - 62, iy + 145, 1 - pulse * 0.2, 0, 1, () => {
+    rr(g, ix + iw - 96, iy + 111, 68, 68, 18); g.fillStyle = typed ? CLAUDE : "#5A4A42"; g.fill();
+    g.strokeStyle = "#ffffff"; g.lineWidth = 6; g.lineCap = "round"; g.beginPath();
+    g.moveTo(ix + iw - 62, iy + 162); g.lineTo(ix + iw - 62, iy + 128); g.moveTo(ix + iw - 76, iy + 142); g.lineTo(ix + iw - 62, iy + 128); g.lineTo(ix + iw - 48, iy + 142); g.stroke();
+  });
+}
+
+// --- finestre di contorno (grigie, come nel riferimento) ---
+const FW = 1300, FH2 = 850;
+function drawFiller(g, style, seed) {
+  g.clearRect(0, 0, FW, FH2);
+  rr(g, 0, 0, FW, FH2, 50); g.fillStyle = "#2A2827"; g.fill();
+  g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,0.07)"; rr(g, 1.5, 1.5, FW - 3, FH2 - 3, 50); g.stroke();
+  ["#4a4744", "#4a4744", "#4a4744"].forEach((c, i) => { g.beginPath(); g.arc(56 + i * 36, 52, 12, 0, Math.PI * 2); g.fillStyle = c; g.fill(); });
+  g.fillStyle = "#3a3836";
+  if (style === "lines") for (let i = 0; i < 9; i++) { rr(g, 70, 130 + i * 74, 400 + hash(seed + i) * 740, 30, 15); g.fill(); }
+  else if (style === "grid") for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { rr(g, 70 + c * 195, 130 + r * 170, 170, 145, 22); g.fill(); }
+  else for (let i = 0; i < 7; i++) { const h = 120 + hash(seed + i) * 480; rr(g, 90 + i * 165, 760 - h, 120, h, 18); g.fill(); }
+}
+
+// ------------------------------------------------------------------ pannelli nel mondo
+const panels = {};
+const FLOOR_Y = CFG.floorY != null ? CFG.floorY : -4.5;
+function slabPanel(P, cw, ch, depthK = 0.03) {
+  const w = P.w, h = w * ch / cw, d = w * depthK, r = w * (50 / cw);
+  const sideMat = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(P.side || "#151413"), roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 });
   const geo = new THREE.ExtrudeGeometry(rrShape(w, h, r), { depth: d, bevelEnabled: true, bevelThickness: d * 0.35, bevelSize: d * 0.35, bevelSegments: 4, curveSegments: 14 });
   geo.translate(0, 0, -d / 2);
-  const slab = new THREE.Mesh(geo, sideMat); slab.castShadow = true; spin.add(slab);
-  const cv = document.createElement("canvas"); cv.width = CW; cv.height = CH;
+  const slab = new THREE.Mesh(geo, sideMat); slab.castShadow = true;
+  const cv = document.createElement("canvas"); cv.width = cw; cv.height = ch;
   const ctx = cv.getContext("2d");
   const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false }));
-  face.position.z = d / 2 + d * 0.35 + 0.003; spin.add(face);
-  const trace = neonTrace(w + d * 1.6, h + d * 1.6, r + d * 0.8, w * 0.0026); trace.group.position.z = face.position.z; spin.add(trace.group);
-  // ombra morbida a terra e pozza di luce calda sotto la scheda
-  const blob = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.25, w * 0.42), glowMat(0x000000, 0.75, false)); blob.rotation.x = -Math.PI / 2;
-  const pool = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.5, w * 0.5), glowMat(0xff7a2a, 0.35)); pool.rotation.x = -Math.PI / 2;
-  scene.add(blob, pool);
+  face.position.z = d / 2 + d * 0.35 + 0.003;
+  const trace = neonTrace(w + d * 1.6, h + d * 1.6, r + d * 0.8, w * 0.0026); trace.group.position.z = face.position.z;
+  return { w, h, d, slab, face, ctx, tex, sideMat, trace };
+}
+function addPanel(P) {
+  const root = new THREE.Group(); root.position.copy(v3(P.pos)); root.rotation.set(...(P.rot || [0, 0, 0]));
+  const inner = new THREE.Group(); root.add(inner);
+  const o = { P, root, inner, seed: hash(Object.keys(panels).length + 1), restPos: v3(P.pos), restRot: new THREE.Euler(...(P.rot || [0, 0, 0])) };
+  if (P.kind === "card" || P.kind === "chat" || P.kind === "filler") {
+    const [cw, ch] = P.kind === "chat" ? [QW, QH] : P.kind === "card" ? [CW, CH] : [FW, FH2];
+    const s = slabPanel(P, cw, ch);
+    Object.assign(o, s); inner.add(s.slab, s.face, s.trace.group);
+    if (P.kind === "card") { o.layout = layoutPage(P.page); s.sideMat.color.set(darken(P.page.color, 0.35)); }
+    if (P.kind === "filler") { drawFiller(s.ctx, P.style, o.seed * 10); s.tex.needsUpdate = true; }
+    if (P.kind === "chat") { P.prompt.forEach((w) => { w.at = +w.at; }); }
+  } else if (P.kind === "tile") {
+    const tm = buildTileMesh(P.type, P.trace != null); const k = P.w / 2.6; tm.group.scale.setScalar(k);
+    inner.add(tm.group); Object.assign(o, { tm, w: P.w, h: P.w });
+    if (P.label) {
+      const tp = textPlane(P.label, { px: 220, weight: 800 }); const lh = P.w * 0.62;
+      tp.mesh.scale.set(lh * tp.aspect, lh, 1); tp.mesh.position.set(P.w * 0.62 + lh * tp.aspect * 0.42, 0, 0.3); inner.add(tp.mesh);
+      const gl = new THREE.Mesh(new THREE.PlaneGeometry(lh * tp.aspect * 1.6, lh * 1.8), glowMat(NEON, 0.3)); gl.position.copy(tp.mesh.position); gl.position.z = 0.1; inner.add(gl);
+      o.label = tp; o.labelGlow = gl;
+    }
+  } else if (P.kind === "tunnel") {
+    const asp = W / H, fh = P.size, fw = fh * asp;
+    o.rings = [];
+    for (let i = 0; i < P.n; i++) { const tr = neonTrace(fw, fh, fh * 0.14, fh * 0.006); tr.group.position.z = -i * P.gap; tr.set(1, 1); inner.add(tr.group); o.rings.push(tr); }
+    Object.assign(o, { w: fw, h: fh });
+  } else if (P.kind === "keycap") {
+    buildKeycap(o, P);
+  }
+  // ombra morbida e pozza di luce calda sul "pavimento" sotto il pannello
+  if (P.kind !== "tunnel" && P.floor !== false) {
+    const fw = (o.w || P.w) * 1.3;
+    o.blob = new THREE.Mesh(new THREE.PlaneGeometry(fw, fw * 0.4), glowMat(0x000000, 0.7, false)); o.blob.rotation.x = -Math.PI / 2;
+    o.pool = new THREE.Mesh(new THREE.PlaneGeometry(fw * 1.3, fw * 0.5), glowMat(P.pool || 0xff7a2a, 0.3)); o.pool.rotation.x = -Math.PI / 2;
+    o.blob.position.set(o.restPos.x, FLOOR_Y, o.restPos.z); o.pool.position.set(o.restPos.x, FLOOR_Y + 0.01, o.restPos.z);
+    scene.add(o.blob, o.pool);
+  }
   root.visible = false; scene.add(root);
-  const layouts = it.pages.map(layoutPage);
-  return { it, root, spin, face, ctx, tex, sideMat, trace, blob, pool, layouts, w, h, wpp, base: root.position.clone(),
-    pageAt(t) { let k = 0; it.pages.forEach((p, i) => { if (t >= p.from) k = i; }); return k; } };
+  panels[P.id] = o;
+  return o;
 }
 
-// posizione mondo del centro di un elemento della scheda (bersaglio delle parole che volano)
-function cardPoint(cd, pageIdx, row, item) {
-  const b = cd.layouts[pageIdx][row].items[item];
-  const v = new THREE.Vector3((b.x + b.w / 2) / CW * cd.w - cd.w / 2, cd.h / 2 - (b.y + b.h / 2) / CH * cd.h, 0);
-  return cd.face.localToWorld(v);
-}
-
-function updateCard(cd, t) {
-  const { it } = cd;
-  const t0 = it.start, t1 = it.end;
-  if (t < t0 || t >= t1) { cd.root.visible = cd.blob.visible = cd.pool.visible = false; return; }
-  cd.root.visible = cd.blob.visible = cd.pool.visible = true;
-  const lt = t - t0;
-  // entrata: sale dal basso inclinata (sopra il girato) e si raddrizza con una molla
-  const rise = spring(lt / 1.0, 0.55);
-  let y = cd.base.y + (1 - rise) * -cd.h * 2.2 + Math.sin(lt * 1.3) * 0.04;
-  let x = cd.base.x, z = 0, sc = 1;
-  let rx = (1 - rise) * -0.95 - 0.1 + Math.sin(lt * 0.7) * 0.035, ry = (1 - rise) * 0.35 + Math.sin(lt * 0.45 + 1) * 0.1;
-  // rotazioni a 360° tra le pagine
-  for (const s of it.spins || []) ry += easeInOut((t - s) / 0.75) * Math.PI * 2;
-  // uscita nel tunnel: si rimpicciolisce e si allontana
-  let alpha = 1;
-  if (it.exit) {
-    const e = easeIn((t - it.exit) / 0.75);
-    sc = lerp(1, 0.18, e); z = lerp(0, -9, e); alpha = 1 - clamp01((t - it.exit - 0.55) / 0.2);
-  }
-  cd.root.position.set(x, y, z); cd.root.scale.setScalar(Math.max(1e-4, sc * (alpha > 0 ? 1 : 0)));
-  cd.spin.rotation.set(rx, ry, 0);
-  // pagina corrente (cambia a metà rotazione, quando la scheda mostra il retro)
-  const k = cd.pageAt(t), page = it.pages[k];
-  cd.sideMat.color.set(darken(page.color, 0.35));
-  drawPage(cd.ctx, page, cd.layouts[k], t, k * 0.37);
-  cd.tex.needsUpdate = true;
-  // contorni al neon
-  let tp = 0, ta = 0;
-  for (const tr of it.traces || []) {
-    if (t >= tr && t < tr + 2.4) { tp = easeInOut((t - tr) / 0.8); ta = 1 - clamp01((t - tr - 1.9) / 0.5); }
-  }
-  cd.trace.set(tp, ta * alpha);
-  const floorY = cd.base.y - cd.h * 0.5 - 0.5;
-  cd.blob.position.set(x, floorY, 0.2); cd.pool.position.set(x, floorY - 0.02, 0.6);
-  const vis = rise * alpha * sc;
-  cd.blob.material.opacity = 0.7 * vis; cd.pool.material.opacity = 0.35 * vis;
-  cd.blob.scale.setScalar(Math.max(1e-4, sc)); cd.pool.scale.setScalar(Math.max(1e-4, sc));
-}
-
-// ------------------------------------------------------------------ tunnel di cornici al neon
-function buildTunnel(it) {
-  const wpp = worldPerPx(H / 2), fw = W * wpp * 0.62, fh = H * wpp * 0.62;
-  const g = new THREE.Group(); g.position.copy(worldAt(it.x, it.y)); g.visible = false; scene.add(g);
-  const rings = [];
-  for (let i = 0; i < 6; i++) { const tr = neonTrace(fw, fh, Math.min(fw, fh) * 0.12, 0.03); tr.set(1, 0); g.add(tr.group); rings.push(tr); }
-  return { it, g, rings };
-}
-function updateTunnel(tn, t) {
-  const { it } = tn;
-  if (t < it.start || t >= it.end) { tn.g.visible = false; return; }
-  tn.g.visible = true;
-  const lt = t - it.start, inA = easeOut(lt / 0.4), outA = 1 - clamp01((t - (it.end - 0.4)) / 0.4);
-  tn.rings.forEach((r, i) => {
-    const z = -30 + ((lt * 11 + i * 7) % 40); // le cornici vengono verso la camera, lungo il suo asse
-    const k = z / camera.position.z;
-    r.group.position.set(-tn.g.position.x * k, (camera.position.y - tn.g.position.y) * k, z);
-    r.group.lookAt(camera.position);
-    const fade = clamp01((z + 30) / 8) * (1 - clamp01((z - 2) / 5));
-    r.set(1, fade * inA * outA);
-  });
-}
-
-// ------------------------------------------------------------------ tasto 3D + cursore
-function cursorMesh(size) {
+function cursorMesh() {
   const s = new THREE.Shape();
   s.moveTo(0, 0); s.lineTo(0, -1.0); s.lineTo(0.27, -0.76); s.lineTo(0.45, -1.13); s.lineTo(0.6, -1.06); s.lineTo(0.43, -0.7); s.lineTo(0.78, -0.7); s.closePath();
   const g = new THREE.Group();
-  const geo = new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 });
-  const white = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.3, clearcoat: 1 }));
+  const white = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.08, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 2 }),
+    new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.3, clearcoat: 1 }));
   const out = new THREE.Mesh(new THREE.ExtrudeGeometry(s, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.09, bevelSegments: 1 }),
     new THREE.MeshStandardMaterial({ color: 0x0b0b0b, roughness: 0.6 }));
-  out.position.z = -0.05; white.castShadow = true;
-  g.add(out, white); g.scale.setScalar(size); return g;
+  out.position.z = -0.05; white.castShadow = true; g.add(out, white); return g;
 }
-function buildKeycap(it) {
-  const wpp = worldPerPx(it.y), w = it.width * wpp, h = w * 0.3, d = h * 0.32, r = h * 0.32;
-  const root = new THREE.Group(); root.position.copy(worldAt(it.x, it.y)); root.visible = false; scene.add(root);
-  const tilt = new THREE.Group(); root.add(tilt);
+function keycapMesh(text, w, light) {
+  const h = w * 0.3, d = h * 0.34, r = h * 0.32;
   const geo = new THREE.ExtrudeGeometry(rrShape(w, h, r), { depth: d, bevelEnabled: true, bevelThickness: d * 0.4, bevelSize: d * 0.4, bevelSegments: 5, curveSegments: 14 });
   geo.translate(0, 0, -d / 2);
-  const capMat = new THREE.MeshPhysicalMaterial({ color: 0xf2efe9, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.25 });
-  const cap = new THREE.Mesh(geo, capMat); cap.castShadow = true; tilt.add(cap);
-  const label = textPlane(it.text, { px: 150, weight: 800, color: "#111111", shadow: false });
-  const lh = h * 0.62; label.mesh.scale.set(lh * label.aspect, lh, 1); label.mesh.position.z = d / 2 + d * 0.4 + 0.004; tilt.add(label.mesh);
-  const trace = neonTrace(w + d * 1.2, h + d * 1.2, r + d * 0.6, w * 0.004); trace.group.position.z = label.mesh.position.z; tilt.add(trace.group);
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.5, h * 2.2), glowMat(0x000000, 0.6, false)); shadow.position.set(0, -h * 0.15, -d * 1.4); tilt.add(shadow);
-  const cur = cursorMesh(h * 0.55); root.add(cur);
-  return { it, root, tilt, cap, capMat, trace, cur, w, h, d, shadow };
+  const mat = new THREE.MeshPhysicalMaterial({ color: light ? 0xf2efe9 : 0x2b2a28, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.25 });
+  const g = new THREE.Group(); const cap = new THREE.Mesh(geo, mat); cap.castShadow = true; cap.receiveShadow = true; g.add(cap);
+  const lab = textPlane(text, { px: 150, weight: 800, color: light ? "#111111" : "#6d6a66", shadow: false });
+  const lh = h * 0.6; lab.mesh.scale.set(lh * lab.aspect, lh, 1); lab.mesh.position.z = d / 2 + d * 0.4 + 0.004; g.add(lab.mesh);
+  return { g, mat, h, d, r, labelZ: lab.mesh.position.z };
 }
-function updateKeycap(k, t) {
-  const { it } = k;
-  if (t < it.start || t >= it.end) { k.root.visible = false; return; }
-  k.root.visible = true;
-  const lt = t - it.start, s = spring(lt / 0.8, 0.5);
-  k.root.scale.setScalar(Math.max(1e-4, s));
-  k.tilt.rotation.set(-0.55 + Math.sin(lt * 0.8) * 0.04, 0.22 + Math.sin(lt * 0.5) * 0.06, 0.06);
-  const press = t >= it.click ? Math.exp(-(t - it.click) * 9) * Math.sin(Math.min(Math.PI, (t - it.click) * 14)) : 0;
-  k.tilt.position.z = -press * k.d * 0.9;
-  // il cursore arriva dall'alto a destra e clicca sul bordo destro del tasto
-  const a = easeInOut((t - (it.click - 0.75)) / 0.65);
-  const tx = k.w * 0.42, ty = -k.h * 0.12;
-  k.cur.position.set(lerp(k.w * 1.3, tx, a), lerp(k.h * 2.6, ty, a), k.d * 2.2);
-  k.cur.visible = t >= it.click - 0.75;
-  k.cur.scale.setScalar(k.h * 0.55 * (1 - press * 0.25));
-  k.cur.rotation.set(-0.3, 0.15, 0.1);
-  const tp = easeInOut((t - it.click - 0.05) / 0.7);
-  k.trace.set(tp, 1);
-  k.capMat.emissive.set(NEON); k.capMat.emissiveIntensity = press * 0.6;
+function buildKeycap(o, P) { // tasto 3D appoggiato su una lastra scura, con un tasto spento accanto (profondità)
+  const w = P.w;
+  const plate = rbox(w * 2.6, w * 1.3, w * 0.08, w * 0.06, new THREE.MeshStandardMaterial({ color: 0x0d0c0b, roughness: 0.85 }));
+  plate.position.z = -w * 0.12; o.inner.add(plate);
+  const main = keycapMesh(P.text, w, true); o.inner.add(main.g);
+  const side = keycapMesh(P.side_text || "Annulla", w * 0.85, false); side.g.position.set(-w * 1.05, -w * 0.02, -0.02); o.inner.add(side.g);
+  const trace = neonTrace(w + main.d * 1.2, main.h + main.d * 1.2, main.r + main.d * 0.6, w * 0.004); trace.group.position.z = main.labelZ; main.g.add(trace.group);
+  const cur = cursorMesh(); o.inner.add(cur);
+  Object.assign(o, { main, cur, trace, w: w * 2.6, h: w * 1.3, kw: w });
 }
 
-// ------------------------------------------------------------------ didascalie 3D (parole che arrivano sfalsate)
+// ------------------------------------------------------------------ animazione dei pannelli
+function panelState(o, t) {
+  const { P } = o;
+  const born = P.born ?? -1;
+  if (t < born || (P.end != null && t >= P.end)) return null;
+  const lt = t - born;
+  let pos = o.restPos.clone(), sc = 1, rx = 0, ry = 0, rz = 0;
+  const enter = P.enter || "rise";
+  if (enter === "rise") { // sale dal basso inclinato e si raddrizza con una molla
+    const s = spring(lt / 1.0, 0.55); pos.y -= (1 - s) * (o.h || P.w) * 1.4; rx = (1 - s) * -0.9; sc = 0.7 + 0.3 * clamp01(s * 1.3);
+  } else if (enter === "fly") { // esce dalla chat di Claude e vola al suo posto nello spazio
+    const u = easeInOut(lt / (P.fly_dur || 1.1)), from = v3(P.from);
+    pos = from.clone().lerp(o.restPos, u); pos.y += Math.sin(u * Math.PI) * (P.arc || 2.5);
+    sc = lerp(0.25, 1, easeOut(lt / 0.7)); ry = (1 - u) * Math.PI * 2; rx = (1 - u) * -0.3;
+  } else if (enter === "pop") {
+    sc = spring(lt / 0.8, 0.45);
+  }
+  if (P.exit != null && t >= P.exit) { const e = easeIn((t - P.exit) / 0.5); sc *= 1 - e; }
+  // galleggia sempre un poco: mai fermo
+  pos.y += Math.sin(t * 1.1 + o.seed * 9) * 0.05 * (o.h || 1) * 0.3;
+  ry += Math.sin(t * 0.5 + o.seed * 7) * 0.03; rx += Math.sin(t * 0.7 + o.seed * 3) * 0.02;
+  return { pos, sc, rx, ry, rz, lt };
+}
+function updatePanel(o, t) {
+  const st = panelState(o, t), P = o.P;
+  const vis = !!st && st.sc > 0.002;
+  o.root.visible = vis;
+  if (o.blob) { o.blob.visible = o.pool.visible = vis; }
+  if (!vis) return;
+  o.root.position.copy(st.pos); o.inner.rotation.set(st.rx, st.ry, st.rz); o.inner.scale.setScalar(st.sc);
+  if (o.blob) { const k = clamp01(st.sc) * clamp01(1 - (o.restPos.y - st.pos.y) / 6); o.blob.material.opacity = 0.65 * k; o.pool.material.opacity = 0.28 * k; }
+  if (P.kind === "card") { drawCard(o.ctx, P.page, o.layout, t, o.seed); o.tex.needsUpdate = true; }
+  if (P.kind === "chat") { drawChat(o.ctx, P, t); o.tex.needsUpdate = true; }
+  if (o.trace && P.kind !== "keycap") {
+    let tp = 0, ta = 0;
+    for (const tr of P.traces || []) if (t >= tr && t < tr + 2.6) { tp = easeInOut((t - tr) / 0.8); ta = 1 - clamp01((t - tr - 2.1) / 0.5); }
+    o.trace.set(tp, ta);
+  }
+  if (P.kind === "tile") {
+    o.tm.update(st.lt);
+    if (o.tm.trace) o.tm.trace.set(easeInOut((t - P.trace) / 0.8), 1);
+    if (o.label) { const s = spring((t - P.label_at) / 0.7, 0.4); o.label.mesh.visible = o.labelGlow.visible = s > 0.01;
+      o.label.mesh.scale.setScalar(1); const lh = P.w * 0.62; o.label.mesh.scale.set(lh * o.label.aspect * Math.max(1e-3, s), lh * Math.max(1e-3, s), 1); o.labelGlow.material.opacity = 0.3 * clamp01(s); }
+  }
+  if (P.kind === "keycap") {
+    const { main, cur, kw } = o;
+    const press = t >= P.click ? Math.exp(-(t - P.click) * 9) * Math.sin(Math.min(Math.PI, (t - P.click) * 14)) : 0;
+    main.g.position.z = -press * main.d * 0.9;
+    main.mat.emissive.set(NEON); main.mat.emissiveIntensity = press * 0.5;
+    const a = easeInOut((t - (P.click - 0.8)) / 0.7);
+    cur.visible = t >= P.click - 0.8;
+    const s = kw * 0.17 * (1 - press * 0.25); cur.scale.setScalar(s);
+    cur.position.set(lerp(kw * 1.3, kw * 0.4, a), lerp(kw * 0.9, -main.h * 0.1, a), main.d * 2.2);
+    o.trace.set(easeInOut((t - P.click - 0.05) / 0.7), 1);
+  }
+}
+
+// ------------------------------------------------------------------ camera: inquadrature e voli
+function shotPose(sh) {
+  if (sh.pos) return { pos: v3(sh.pos), look: v3(sh.look) };
+  const o = panels[sh.target];
+  const c = o.restPos.clone();
+  const q = new THREE.Quaternion().setFromEuler(o.restRot);
+  const n = new V3(0, 0, 1).applyQuaternion(q);
+  const ax = new V3(1, 0, 0).applyQuaternion(q), ay = new V3(0, 1, 0).applyQuaternion(q);
+  n.applyAxisAngle(Y, sh.yaw || 0);
+  const right = new V3().crossVectors(Y, n).normalize();
+  n.applyAxisAngle(right, -(sh.pitch || 0));
+  const fit = sh.fit || 0.7;
+  const unit = (2 * TANV) / FH; // mondo/pixel a distanza 1
+  const cy = FH / 2, heff = 2 * Math.min(cy, H - cy);
+  const w = o.w || o.P.w, h = o.h || w;
+  const d = Math.max(w / (fit * W * unit), h / (fit * heff * unit));
+  const look = c.clone().addScaledVector(ax, (sh.ox || 0) * w).addScaledVector(ay, (sh.oy || 0) * h);
+  return { pos: look.clone().addScaledVector(n, d), look };
+}
+const SHOTS = (CFG.shots || []).slice().sort((a, b) => a.t - b.t);
+let POSES = [];
+function held(i, t) { // inquadratura tenuta: dolly-in lento e piccola orbita (mai ferma)
+  const sh = SHOTS[i], P0 = POSES[i];
+  const lt = Math.max(0, t - (sh.t + (sh.dur || 0)));
+  const off = P0.pos.clone().sub(P0.look);
+  off.applyAxisAngle(Y, (sh.orbit ?? 0.05) * Math.sin(lt * 0.45 + i));
+  off.multiplyScalar(1 - (sh.push ?? 0.07) * easeOut(lt / 4));
+  const pos = P0.look.clone().add(off); pos.y += Math.sin(lt * 0.7 + i) * off.length() * 0.008;
+  return { pos, look: P0.look.clone() };
+}
+function cameraAt(t) {
+  let i = 0;
+  for (let k = 0; k < SHOTS.length; k++) if (SHOTS[k].t <= t) i = k;
+  const sh = SHOTS[i];
+  if (i > 0 && !sh.cut && t < sh.t + (sh.dur || 0)) {
+    const A = held(i - 1, sh.t), B = POSES[i];
+    const u = easeInOut((t - sh.t) / sh.dur);
+    const pos = A.pos.clone().lerp(B.pos, u), look = A.look.clone().lerp(B.look, u);
+    // a metà volo la camera si allontana: si vedono le altre finestre scorrere in parallasse
+    const back = A.pos.clone().sub(A.look).normalize().add(B.pos.clone().sub(B.look).normalize()).normalize();
+    const dist = lerp(A.pos.distanceTo(A.look), B.pos.distanceTo(B.look), u);
+    pos.addScaledVector(back, Math.sin(u * Math.PI) * dist * (sh.arc ?? 0.45));
+    pos.y += Math.sin(u * Math.PI) * (sh.lift || 0);
+    return { pos, look };
+  }
+  return held(i, t);
+}
+
+// ------------------------------------------------------------------ HUD: didascalie e icone agganciate alla camera
+const HUD_D = 10;
+const hud = new THREE.Group(); hud.position.z = 0; camera.add(hud);
+const hudPos = (px, py, z = HUD_D) => new V3(((px / W) * 2 - 1) * z * TANV * (W / FH), -((py / FH) * 2 - 1) * z * TANV, -z);
+const hudWords = [], hudTiles = [];
 function buildWords(it) {
-  const wpp = worldPerPx(it.y), hh = it.px * 1.45 * wpp;
+  const hh = it.px * 1.45 * PX(HUD_D);
   const words = it.words.map((w, i) => {
     const tp = textPlane(w.text, { px: 96, weight: 600 });
-    tp.mesh.scale.set(hh * tp.aspect, hh, 1); tp.mesh.visible = false; scene.add(tp.mesh);
+    tp.mesh.scale.set(hh * tp.aspect, hh, 1); tp.mesh.visible = false; hud.add(tp.mesh);
     return Object.assign({}, w, tp, { wW: hh * tp.textW, seed: hash(i + it.start * 7) });
   });
-  const space = it.px * 0.28 * wpp, pad = hh * words[0].padRatio;
+  const space = it.px * 0.28 * PX(HUD_D);
   const total = words.reduce((s, w) => s + w.wW, 0) + space * (words.length - 1);
-  const c = worldAt(it.x, it.y);
+  const c = hudPos(it.x, it.y);
   let x = c.x - total / 2;
-  for (const w of words) { w.home = new THREE.Vector3(x + w.wW / 2, c.y, 0.8); x += w.wW + space; }
-  return { it, words, hh, pad };
+  for (const w of words) { w.home = new V3(x + w.wW / 2, c.y, c.z); x += w.wW + space; }
+  hudWords.push({ it, words, hh });
 }
-function updateWords(wd, t, cards) {
+function cardPointWorld(id, row, item) {
+  const o = panels[id], b = o.layout[row].items[item];
+  const v = new V3((b.x + b.w / 2) / CW * o.w - o.w / 2, o.h / 2 - (b.y + b.h / 2) / CH * o.h, 0);
+  return o.face.localToWorld(v);
+}
+function updateWords(wd, t) {
   const { it } = wd;
   for (const w of wd.words) {
     if (t < it.start || t >= it.end || t < w.at - 0.05) { w.mesh.visible = false; continue; }
     const s = spring((t - w.at + 0.05) / 0.55, 0.5), out = 1 - clamp01((t - (it.end - 0.15)) / 0.15);
     const off = (w.seed - 0.5) * wd.hh * 2.2; // le parole arrivano a quote diverse e si allineano
-    let p = w.home.clone(); p.y += (1 - s) * off; p.x += (1 - s) * (w.seed - 0.5) * wd.hh;
+    const p = w.home.clone(); p.y += (1 - s) * off; p.x += (1 - s) * (w.seed - 0.5) * wd.hh;
     let sc = 1, alpha = clamp01((t - w.at + 0.05) / 0.12) * out;
-    if (w.fly) { // la parola si stacca e vola dentro la scheda, dove diventa un chip
-      const cd = cards[w.fly.card];
+    if (w.fly && panels[w.fly.card] && panels[w.fly.card].root.visible) { // vola dentro la scheda e diventa un chip
       const f = easeInOut((t - w.fly.t) / 0.4);
       if (f > 0) {
-        const tgt = cardPoint(cd, w.fly.page, w.fly.row, w.fly.item); tgt.z += 0.3;
+        const tgt = camera.worldToLocal(cardPointWorld(w.fly.card, w.fly.row, w.fly.item));
         p.lerp(tgt, f); sc = lerp(1, 0.8, f); alpha *= 1 - clamp01((f - 0.75) / 0.25);
         p.y += Math.sin(f * Math.PI) * wd.hh * 0.9;
       }
     }
     w.mesh.visible = alpha > 0.003;
-    w.mesh.position.copy(p);
-    w.mesh.scale.set(wd.hh * w.aspect * sc, wd.hh * sc, 1);
-    w.mesh.material.opacity = alpha;
+    w.mesh.position.copy(p); w.mesh.scale.set(wd.hh * w.aspect * sc, wd.hh * sc, 1); w.mesh.material.opacity = alpha;
   }
 }
-
-// ------------------------------------------------------------------ testo grande
-function buildText(it) {
-  const wpp = worldPerPx(it.y), hh = it.px * 1.45 * wpp;
-  const tp = textPlane(it.text, { px: 220, weight: 800, color: it.color || "#ffffff" });
-  tp.mesh.position.copy(worldAt(it.x, it.y)); tp.mesh.position.z = 0.6; tp.mesh.visible = false; scene.add(tp.mesh);
-  const glow = new THREE.Mesh(new THREE.PlaneGeometry(hh * tp.aspect * 1.6, hh * 1.8), glowMat(NEON, 0.35));
-  glow.position.copy(tp.mesh.position); glow.position.z = 0.2; glow.visible = false; scene.add(glow);
-  return { it, tp, hh, glow };
+function buildHudTile(it) { // icone dell'hook (Reel): agganciate allo schermo
+  const holder = new THREE.Group(); holder.position.copy(hudPos(it.x, it.y));
+  const size = it.size * PX(HUD_D);
+  let tm;
+  if (it.type === "shelf") {
+    const w = it.width * PX(HUD_D);
+    tm = { group: new THREE.Group(), update() {} };
+    tm.group.add(rbox(w, size * 0.12, size * 0.6, size * 0.05, new THREE.MeshPhysicalMaterial({ color: 0xffe2c8, roughness: 0.12, clearcoat: 1, transparent: true, opacity: 0.3, emissive: 0x8a5a3a, emissiveIntensity: 0.12 })));
+    const edge = rbox(w * 0.98, size * 0.02, size * 0.02, size * 0.008, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }));
+    edge.position.set(0, size * 0.06, size * 0.3); tm.group.add(edge);
+  } else { tm = buildTileMesh(it.type, false); tm.group.scale.setScalar(size / 2.9); }
+  const g = new THREE.Group(); g.add(tm.group); holder.add(g); holder.visible = false; hud.add(holder);
+  hudTiles.push({ it, holder, g, tm, size, seed: hash(hudTiles.length + 11) });
 }
-function updateText(x, t) {
-  const { it, tp, hh, glow } = x;
-  const on = t >= it.start && t < it.end;
-  tp.mesh.visible = glow.visible = on; if (!on) return;
-  const s = spring((t - it.start) / 0.7, 0.4), out = 1 - easeIn((t - (it.end - 0.25)) / 0.25);
-  const k = Math.max(1e-4, s * out);
-  tp.mesh.scale.set(hh * tp.aspect * k, hh * k, 1);
-  tp.mesh.rotation.z = (1 - s) * 0.25;
-  glow.scale.setScalar(Math.max(1e-4, k)); glow.material.opacity = 0.35 * clamp01(s) * out;
-}
-
-// ------------------------------------------------------------------ polvere nel palco
-const DUST_N = 260;
-const dustGeo = new THREE.BufferGeometry();
-const dustPos = new Float32Array(DUST_N * 3);
-dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-const dustMat = new THREE.PointsMaterial({ color: 0xffcf9e, size: 3, sizeAttenuation: false, transparent: true, opacity: 0, depthWrite: false });
-const dust = new THREE.Points(dustGeo, dustMat); scene.add(dust);
-function stageAlpha(t) {
-  let a = 0;
-  for (const [s, e] of CFG.stages || []) a = Math.max(a, Math.min(easeOut((t - s) / 0.6), 1 - clamp01((t - (e - 0.5)) / 0.5)));
-  return clamp01(a);
-}
-
-// ------------------------------------------------------------------ costruzione
-const cards = {}, tiles = [], others = [];
-function buildAll() {
-for (const it of CFG.items) {
-  if (it.type === "card") cards[it.id] = buildCard(it);
-}
-for (const it of CFG.items) {
-  if (it.type === "card") continue;
-  if (it.type === "tunnel") others.push(["tunnel", buildTunnel(it)]);
-  else if (it.type === "keycap") others.push(["keycap", buildKeycap(it)]);
-  else if (it.type === "words") others.push(["words", buildWords(it)]);
-  else if (it.type === "text") others.push(["text", buildText(it)]);
-  else {
-    const holder = new THREE.Group();
-    const unitAt = (x, y, size) => (size * worldPerPx(y)) / 2.9;
-    holder.position.copy(worldAt(it.x, it.y)); holder.scale.setScalar(unitAt(it.x, it.y, it.size));
-    const built = it.type === "shelf" ? buildShelf(it) : buildTile(it);
-    holder.add(built.group);
-    for (const x of built.extras) holder.add(x);
-    if (built.trace) holder.add(built.trace.group);
-    const shadowMat = new THREE.ShadowMaterial({ opacity: 0.3, transparent: true });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), shadowMat); floor.position.z = -0.9; floor.receiveShadow = true;
-    if (it.floor !== false && it.type !== "shelf") holder.add(floor);
-    holder.visible = false; scene.add(holder);
-    const from = { p: holder.position.clone(), s: holder.scale.x };
-    const to = it.to ? { p: worldAt(it.to.x, it.to.y), s: unitAt(it.to.x, it.to.y, it.to.size) } : null;
-    tiles.push({ it, built, holder, shadowMat, from, to, seed: hash(tiles.length + 3), extraOpacity: built.extras.map((x) => x.material.opacity) });
-  }
-}
-  tiles.forEach((T) => { if (T.it.to) T.to.t0 = T.it.to.t; });
-}
-
-function updateTile(T, t) {
-  const { it, built, holder, shadowMat, seed, extraOpacity, from, to } = T;
+function updateHudTile(T, t) {
+  const { it, holder, g, tm, seed, size } = T;
   const t0 = it.start + (it.delay || 0);
   if (t < t0 || t >= it.end) { holder.visible = false; return; }
   holder.visible = true;
-  const lt = t - t0, out = 1 - easeIn((t - (it.end - 0.28)) / 0.28), g = built.group;
-  if (to) { const m = easeInOut((t - to.t0) / 0.7); holder.position.lerpVectors(from.p, to.p, m); holder.scale.setScalar(lerp(from.s, to.s, m)); }
-  if (it.type === "shelf") { const k = Math.max(1e-4, out); g.scale.set(Math.max(1e-4, spring(lt / 0.8, 0.55)) * k, k, k); g.rotation.x = 0.18; return; }
+  const lt = t - t0, out = 1 - easeIn((t - (it.end - 0.28)) / 0.28);
+  if (it.type === "shelf") { const k = Math.max(1e-4, out); g.scale.set(Math.max(1e-4, spring(lt / 0.8, 0.55)) * k, k, k); g.rotation.x = 0.25; return; }
   const s = Math.max(1e-4, spring(lt / 0.95, 0.4) * out);
   g.scale.setScalar(s);
-  g.position.y = (1 - easeOut(lt / 0.6)) * -0.9 + Math.sin(lt * 1.9 + seed * 6) * 0.05;
-  g.rotation.y = -0.85 * (1 - easeOut(lt / 1.3)) + Math.sin(lt * 0.9 + seed * 6) * 0.2 + (it.yaw || 0);
+  g.position.y = (1 - easeOut(lt / 0.6)) * -size * 0.3 + Math.sin(lt * 1.9 + seed * 6) * size * 0.02;
+  g.rotation.y = -0.85 * (1 - easeOut(lt / 1.3)) + Math.sin(lt * 0.9 + seed * 6) * 0.2;
   g.rotation.x = 0.08 + Math.sin(lt * 1.3 + seed) * 0.04;
-  g.rotation.z = (1 - spring(lt / 0.9, 0.35)) * 0.3;
-  shadowMat.opacity = 0.3 * clamp01(s);
-  built.extras.forEach((x, i) => { x.material.opacity = extraOpacity[i] * clamp01(s); });
-  if (built.trace) {
-    const tp = easeInOut((t - it.trace) / 0.8), ta = 1 - clamp01((t - it.trace - 1.6) / 0.5);
-    built.trace.set(tp, ta * clamp01(s)); built.trace.group.scale.setScalar(s); built.trace.group.position.y = g.position.y;
-  }
-  built.update(lt);
+  tm.update(lt);
 }
 
+// ------------------------------------------------------------------ polvere nello spazio (parallasse)
+const DUST_N = 700;
+const dustGeo = new THREE.BufferGeometry();
+const dustPos = new Float32Array(DUST_N * 3);
+const B = CFG.bounds || [-20, 60, -8, 10, -45, 30];
+dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
+const dustMat = new THREE.PointsMaterial({ color: 0xffcf9e, size: 3, sizeAttenuation: false, transparent: true, opacity: 0.5, depthWrite: false });
+scene.add(new THREE.Points(dustGeo, dustMat));
+
+// ------------------------------------------------------------------ costruzione e render
+function buildAll() {
+  for (const P of CFG.panels || []) addPanel(P);
+  POSES = SHOTS.map(shotPose);
+  for (const it of CFG.hud || []) { if (it.type === "words") buildWords(it); else buildHudTile(it); }
+}
 function renderAt(t) {
-  key.position.set(6 + Math.sin(t * 0.6) * 3.5, 9, 8);
-  key.target.position.set(0, 0, 0);
-  const sa = stageAlpha(t);
-  under.intensity = 60 * sa;
-  dustMat.opacity = 0.55 * sa; dust.visible = sa > 0.01;
-  if (dust.visible) {
-    for (let i = 0; i < DUST_N; i++) {
-      const y = ((hash(i * 3 + 1) * 14 + t * (0.12 + hash(i) * 0.15)) % 14) - 7;
-      dustPos[i * 3] = (hash(i * 3) - 0.5) * 26 + Math.sin(t * 0.3 + i) * 0.2;
-      dustPos[i * 3 + 1] = y; dustPos[i * 3 + 2] = hash(i * 3 + 2) * 12 - 9;
-    }
-    dustGeo.attributes.position.needsUpdate = true;
+  for (let i = 0; i < DUST_N; i++) {
+    const h = (B[3] - B[2]);
+    dustPos[i * 3] = B[0] + hash(i * 3) * (B[1] - B[0]) + Math.sin(t * 0.3 + i) * 0.2;
+    dustPos[i * 3 + 1] = B[2] + ((hash(i * 3 + 1) * h + t * (0.15 + hash(i) * 0.2)) % h);
+    dustPos[i * 3 + 2] = B[4] + hash(i * 3 + 2) * (B[5] - B[4]);
   }
-  for (const id in cards) updateCard(cards[id], t);
+  dustGeo.attributes.position.needsUpdate = true;
+  const cam = cameraAt(t);
+  camera.position.copy(cam.pos); camera.lookAt(cam.look); camera.updateMatrixWorld(true);
+  key.position.copy(cam.look).add(new V3(8 + Math.sin(t * 0.6) * 4, 14, 10)); key.target.position.copy(cam.look);
+  for (const id in panels) updatePanel(panels[id], t);
   scene.updateMatrixWorld(true);
-  for (const T of tiles) updateTile(T, t);
-  for (const [kind, o] of others) {
-    if (kind === "tunnel") updateTunnel(o, t);
-    else if (kind === "keycap") updateKeycap(o, t);
-    else if (kind === "words") updateWords(o, t, cards);
-    else if (kind === "text") updateText(o, t);
-  }
+  for (const wd of hudWords) updateWords(wd, t);
+  for (const T of hudTiles) updateHudTile(T, t);
   renderer.render(scene, camera);
 }
 window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
-// i testi vengono disegnati su canvas: prima si caricano i pesi del font, poi si costruisce la scena
-Promise.all([600, 700, 800].map((w) => document.fonts.load(`${w} 64px ${FONT}`))).catch(() => {}).finally(() => {
+// i testi sono disegnati su canvas: prima si caricano i font, poi si costruisce la scena
+const FONTS = [600, 700, 800].map((w) => `${w} 64px ${FONT}`).concat([`500 46px ${SERIF}`, `600 48px ${SERIF}`]);
+Promise.all(FONTS.map((f) => document.fonts.load(f))).catch(() => {}).finally(() => {
   buildAll();
   renderer.compileAsync(scene, camera).then(() => { renderAt(0); window.__stageReady && window.__stageReady(); });
 });

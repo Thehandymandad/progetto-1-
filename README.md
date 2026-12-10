@@ -38,7 +38,7 @@ python3 -I pipeline/run_pipeline.py raw_footage/<clip>.mp4 --build-only # genera
 | 1 | `auto_cut.py` | elimina silenzi (soglia 0,45 s YouTube / 0,22–0,30 s Reel), intercalari ("ehm, allora"), padding 50/80 ms, coda finale; rimappa le parole sulla timeline di output |
 | 1 | video-use `render.py` | estrazione per segmento con grade del brand kit, fade audio 30 ms, concat `-c copy` |
 | 1 | `audio_master.py` | high-pass, compressore voce, loudnorm a 2 passate → −14 LUFS, −1 dBTP |
-| 2 | `build_hf.py` + `hf_template/stage3d.js` | genera il progetto HyperFrames nello stile del riferimento: schede UI 3D (three.js) che salgono sul girato e si compongono a tempo di parlato, parole che volano nei chip, giri 360°, contorni neon, tunnel, icone app lucide, tasto 3D con cursore; camera mai statica; hook e sottotitoli bouncy nel Reel |
+| 2 | `build_hf.py` + `hf_template/stage3d.js` | genera il progetto HyperFrames nello stile del riferimento: un mondo 3D (three.js) dove la camera vola tra finestre ferme nello spazio — chat stile Claude da cui nascono le app, schede che si compongono a tempo di parlato, parole che volano nei chip, contorni neon, tunnel, icona lucida, tasto 3D con cursore. YouTube: grafica solo a tutto schermo, mai sul volto. Reel: schermo diviso, animazioni sopra e chi parla sotto, sottotitoli bouncy sulla giuntura |
 | 3 | `run_pipeline.py` | `hyperframes check` (errore = stop), render paralleli, misure di durata e loudness |
 | 3 | `make_srt.py` | SRT per YouTube |
 

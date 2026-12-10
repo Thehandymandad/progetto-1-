@@ -19,21 +19,29 @@ Cosa fa il riferimento (fotogramma per fotogramma)
    diventa un'icona app lucida, poi un contorno neon la ricalca.
 8. Si torna sul volto con la scheda come finestra flottante (PiP) in alto a sinistra.
 
-Come lo applichiamo
-- Palco 3D unico dal "primo strumento" a "provateli": scheda Calendario -> giro 360° -> Priorità -> giro 360°
-  -> Timer -> tunnel -> icona ×2; poi l'icona vola in alto a sinistra come badge sul volto.
-- Chiusura: tasto 3D "Commenta" con cursore che clicca e contorno neon.
-- YouTube: didascalie 3D nello stile del riferimento (sul palco sopra la scheda, sul volto in alto a sinistra)
-  con le parole chiave che volano nei chip; sottotitoli completi anche come file .srt.
-- Reel: hook leggibile a frame 0 con le icone app sulla mensola di vetro (stile miniatura), sottotitoli bouncy
-  parola per parola sotto la scheda, tutto nella zona sicura comune (x 120–888, y 288–1248).
+Come lo applichiamo (v2, dopo il feedback: "mai nulla sul volto", "manca l'UI di Claude", "effetto 3D nello spazio")
+- Un MONDO 3D unico: le finestre stanno ferme nello spazio (chat Claude, schede Calendario/Priorità/Timer,
+  finestre grigie di contorno, tunnel di cornici, icona ×2, tasto "Commenta") e la CAMERA vola da una
+  all'altra con ease-in-out, un leggero arretramento a metà volo (parallasse tra i piani) e, ferma su
+  un'inquadratura, un'orbita + push-in lento. Polvere luminosa e pozze di luce sul pavimento danno profondità.
+- Tutto nasce da una chat in stile Claude (finestra scura, scintilla arancio, "Rispondi a Claude…"): le parole
+  del prompt entrano nel box a tempo di parlato, il tasto invio pulsa, il messaggio sale nella bolla, la
+  scintilla "pensa" e la risposta appare parola per parola in serif. La prima scheda vola fuori dalla chat.
+- Mai nulla sul volto:
+  · YouTube 16:9 — la grafica è SOLO a tutto schermo: entrata = push-in + blur/fade del girato, uscita =
+    zoom-out di ritorno al girato pulito. Didascalie 3D in basso solo durante il palco; SRT completo a parte.
+  · Reel 9:16 — SCHERMO DIVISO: animazioni sopra (1080×960), chi parla sotto (girato reinquadrato), una linea
+    arancio luminosa sulla giuntura e i sottotitoli bouncy parola per parola centrati sulla giuntura.
+    Hook leggibile a frame 0 (testo + icone app sulla mensola) nella metà alta.
+- Chiusura: tasto 3D "Commenta" su piastra scura, il cursore arriva, clicca, il contorno neon si traccia.
 
 Movimento
-- Mai statico: sul volto reframing a ogni taglio + push lento + micro-zoom elastici; sul palco la scheda
-  galleggia/ruota, la luce scorre, la polvere sale, le cornici avanzano.
+- Mai statico: sul volto reframing a ogni taglio + push lento + micro-zoom elastici; nel mondo 3D la camera
+  è sempre in moto (volo, orbita, push-in), le finestre galleggiano, la luce scorre, la polvere sale.
 - Molle (spring sottosmorzate, elastic/back) per posizione e scala; opacità e colori non rimbalzano.
 - Uscite più brevi delle entrate; ingresso nel palco = push-in + blur del girato.
 
 Palette: palco #070505–#4A2210 · schede #1E6B45 (verde), #4A35A0 (viola), #7E1F33 (vino) · chip #EAF6CF ·
 pulsante #E8506A · neon #FF9A4A · accento testo #F27A1A
-Font: Inter Display (800 titoli, 700 chip, 600 didascalie); accento della miniatura in Playfair Display corsivo.
+Font: Inter Display (800 titoli, 700 chip, 600 didascalie); risposta di Claude in Source Serif 4; accento della
+miniatura in Playfair Display corsivo (entrambi OFL, in pipeline/vendor/fonts).

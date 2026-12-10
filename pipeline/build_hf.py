@@ -37,165 +37,216 @@ def r3(x):
 
 
 # ----------------------------------------------------------------------------- piano
-LAYOUT = {  # posizioni in px dello schermo (centri)
-    "youtube": dict(card=(960, 590, 880), cap_stage=(960, 212, 46), cap_face=(560, 150, 44), tile=(960, 560, 380),
-                    x2=(1330, 560, 170), badge=(190, 175, 150), key=(1440, 820, 560), tunnel=(960, 540),
-                    shelf=(1620, 300), trio_y=205, trio_x0=1430, trio_dx=190, trio_size=160),
-    "reel": dict(card=(540, 800, 780), tile=(540, 800, 400), x2=(540, 520, 130), badge=(240, 400, 150),
-                 key=(540, 380, 560), tunnel=(540, 800), shelf=(504, 990), trio_y=880, trio_x0=264, trio_dx=240, trio_size=180),
-}
+# Mondo 3D (unità three.js): le finestre stanno ferme, è la camera a volare tra loro.
+WORLD = dict(
+    chat=dict(pos=[0, 0.4, 0], rot=[0, 0, 0], w=9.0),
+    card1=dict(pos=[12.5, 0.8, -5.0], rot=[0, -0.5, 0], w=6.4),
+    card2=dict(pos=[22.0, -0.2, -2.5], rot=[0, -0.2, 0], w=6.4),
+    card3=dict(pos=[31.0, 0.6, 1.5], rot=[0, -0.7, 0], w=6.4),
+    fillers=[("lines", [5.5, -1.4, -11.0], [0, -0.15, 0], 6.0), ("grid", [17.0, 3.6, -12.0], [0, -0.3, 0], 5.5),
+             ("chart", [27.5, 3.2, -10.0], [0, -0.6, 0], 5.0), ("lines", [-9.0, 1.5, -7.0], [0, 0.45, 0], 6.0),
+             ("grid", [37.0, -1.0, -8.0], [0, -0.9, 0], 5.0)],
+    tunnel=dict(pos=[44, 0.5, 6.0], n=9, gap=4.0, size=6.0),
+    tile=dict(pos=[44, 0.5, -34.0], w=3.2),
+    keycap=dict(pos=[52, -2.0, -30.0], rot=[-1.0, 0, 0], w=3.2),
+)
+FIT = {"youtube": dict(chat=0.86, card=0.62, key=1.25), "reel": dict(chat=0.9, card=0.74, key=1.5)}
 
 
 def plan(fmt: str, W: Words, dur: float, v: dict) -> dict:
     """Coreografia nello stile del riferimento, ancorata alle parole pronunciate.
-    Palco 3D [S, E]: la scheda UI sale sul girato, si compone pezzo per pezzo, ruota di 360° tra i tre
-    strumenti, poi entra in un tunnel di cornici al neon e diventa l'icona app ×2; si torna sul volto
-    con l'icona che resta come badge, e chiude il tasto 3D "Commenta" con il cursore che clicca."""
+    La chat di Claude riceve la richiesta, le app escono dalla chat e si dispongono nello spazio; la camera vola
+    da una all'altra (con parallasse sulle finestre di contorno), entra nel tunnel di cornici al neon fino
+    all'icona ×2 e chiude sul tasto 3D "Commenta". Mai nulla sul volto: su YouTube la grafica è a schermo
+    intero (il volto sparisce), nel Reel lo schermo è diviso (grafica sopra, chi parla sotto)."""
     f = W.find
-    L = LAYOUT[fmt]
+    yt = fmt == "youtube"
+    F = FIT[fmt]
+    tre, meglio = f("tre"), f("meglio")
     primo, cal = f("primo"), f("calendario")
     secondo, prio = f("secondo"), f("priorit")
     terzo, timer = f("terzo"), f("timer")
-    radd, fatemi, prov = f("raddopp"), f("fatemi"), f("provatel")
-    notif, massimo = f("notific"), f("massimo")
-    pausa = f("pausa")
-    S, E = r3(primo["start"] - 0.3), r3(prov["start"] - 0.1)
-    spin1, spin2 = r3(secondo["start"] - 0.1), r3(terzo["start"] - 0.1)
-    exit_t = r3(f("con", pausa["start"])["start"] - 0.05)
-    words3d = fmt == "youtube"  # nel Reel le parole sono già nei sottotitoli a schermo
-    flies = []  # (prefisso parola, page, row, item)
+    radd, fatemi, prov, comm = f("raddopp"), f("fatemi"), f("provatel"), f("commenti")
+    notif, massimo, pausa = f("notific"), f("massimo"), f("pausa")
+    con = f("con", pausa["start"])
+    flies = []
 
-    def chip_at(prefix, page, row, item, after=-1):
-        w = f(prefix, after)
-        if words3d:
-            flies.append((w["id"], page, row, item, r3(w["start"] + 0.12)))
+    def chip_at(prefix, card, row, item):
+        w = f(prefix)
+        if yt:
+            flies.append((w["id"], card, row, item, r3(w["start"] + 0.12)))
             return r3(w["start"] + 0.48)
         return r3(w["start"] + 0.05)
 
-    pages = [
-        dict(from_=S, color="#1E6B45", rows=[
-            dict(type="label", text="Calendario", at=r3(cal["start"]), dot="#22C55E"),
+    if yt:
+        S = r3(tre["start"] - 0.35)
+        prompt = [dict(text=re.sub(r"[.,]+$", "", w["text"]), at=r3(w["start"]))
+                  for w in W.w if tre["start"] <= w["start"] <= meglio["start"]]
+        send = r3(meglio["end"] + 0.05)
+        chat_born = S
+    else:
+        S = 0.0
+        chat_born = r3(max(2.6, meglio["start"] - 0.4))
+        prompt = [dict(text=t, at=r3(chat_born + 0.25 + i * 0.07)) for i, t in enumerate("3 strumenti per lavorare meglio".split())]
+        send = r3(chat_born + 0.95)
+    E = r3(prov["start"] - 0.1) if yt else dur
+    S2 = r3(comm["start"] - 0.45)
+
+    cards = [
+        dict(id="card1", color="#1E6B45", born=r3(cal["start"]), enter="fly", rows=[
+            dict(type="label", text="Calendario", at=r3(cal["start"] + 0.3), dot="#22C55E"),
             dict(type="title", text="Ogni mattina", at=r3(f("mattina")["start"] - 0.1)),
             dict(type="seg", items=["1h", "2h", "3h", "4h"], at=r3(f("due")["start"] - 0.25), active=1, active_at=r3(f("ore")["start"])),
             dict(type="chips", items=[dict(text="Lavoro profondo"), dict(text="Notifiche", off=True)],
-                 ats=[chip_at("profondo", 0, 3, 0), chip_at("notific", 0, 3, 1)]),
+                 ats=[chip_at("profondo", "card1", 3, 0), chip_at("notific", "card1", 3, 1)]),
             dict(type="button", text="Non disturbare", at=r3(notif["end"] - 0.25)),
-        ]),
-        dict(from_=r3(spin1 + 0.375), color="#4A35A0", rows=[
-            dict(type="label", text="Priorità", at=r3(spin1 + 0.45), dot="#8B5CF6"),
+        ], traces=[r3(notif["start"] + 0.2)]),
+        dict(id="card2", color="#4A35A0", born=r3(secondo["start"] - 0.1), enter="rise", rows=[
+            dict(type="label", text="Priorità", at=r3(secondo["start"] + 0.35), dot="#8B5CF6"),
             dict(type="title", text="Cosa devi finire?", at=r3(f("lista")["start"])),
             dict(type="checks", items=["Montare il video", "Rispondere ai clienti", "Allenamento"],
                  ats=[r3(prio["start"] + i * 0.15) for i in range(3)],
                  checks=[r3(massimo["start"]), r3(f("tre", massimo["start"])["start"]), r3(f("cose")["start"])]),
             dict(type="button", text="Max 3 al giorno", at=r3(f("giorno", massimo["start"])["start"] - 0.1)),
-        ]),
-        dict(from_=r3(spin2 + 0.375), color="#7E1F33", rows=[
-            dict(type="label", text="Timer", at=r3(spin2 + 0.45), dot="#EF4444", chrome=r3(timer["end"])),
+        ], traces=[r3(f("giorno", massimo["start"])["start"] + 0.2)]),
+        dict(id="card3", color="#7E1F33", born=r3(terzo["start"] - 0.1), enter="rise", rows=[
+            dict(type="label", text="Timer", at=r3(terzo["start"] + 0.35), dot="#EF4444", chrome=r3(timer["end"])),
             dict(type="title", text="Quanto ti concentri?", at=r3(timer["start"])),
             dict(type="seg", items=["25", "50", "90", "Prova"], at=r3(f("25")["start"] - 0.3), active=0, active_at=r3(f("25")["start"] + 0.05)),
             dict(type="chips", items=[dict(text="Concentrazione"), dict(text="Pausa 5'")],
-                 ats=[chip_at("concentr", 2, 3, 0), chip_at("pausa", 2, 3, 1)]),
+                 ats=[chip_at("concentr", "card3", 3, 0), chip_at("pausa", "card3", 3, 1)]),
             dict(type="button", text="Avvia focus", at=r3(pausa["end"] - 0.1), color="#F2EFE9"),
-        ]),
+        ], traces=[r3(f("concentr")["start"])]),
     ]
-    for pg in pages:
-        pg["from"] = pg.pop("from_")
-    cx, cy, cw = L["card"]
-    card = dict(type="card", id="ui", start=S, end=r3(exit_t + 0.8), x=cx, y=cy, width=cw, pages=pages,
-                spins=[spin1, spin2], exit=exit_t, traces=[r3(notif["start"] + 0.2), r3(f("concentr")["start"])])
-    tx, ty, ts = L["tile"]
-    bx, by, bs = L["badge"]
-    items = [card,
-             dict(type="tunnel", start=r3(exit_t - 0.1), end=r3(radd["start"] + 0.9), x=L["tunnel"][0], y=L["tunnel"][1]),
-             dict(type="chart", start=r3(radd["start"] - 0.45), end=r3(fatemi["start"] - 0.1), x=tx, y=ty, size=ts,
-                  trace=r3(radd["start"] + 0.15), to=dict(t=r3(E - 0.1), x=bx, y=by, size=bs)),
-             dict(type="text", text="×2", start=r3(radd["start"]), end=r3(E), x=L["x2"][0], y=L["x2"][1], px=L["x2"][2]),
-             dict(type="keycap", text="Commenta", start=r3(fatemi["start"] - 0.1), end=dur, click=r3(f("commenti")["start"] + 0.1),
-                  x=L["key"][0], y=L["key"][1], width=L["key"][2])]
-    # trio di icone sulla mensola nell'intro (prima del palco)
-    if fmt == "youtube":
-        t0, t1 = r3(f("tre")["start"] - 0.1), S
+    panels = [dict(id="chat", kind="chat", born=chat_born, enter="rise", side="#1a1918", prompt=prompt, send=send,
+                   reply=[dict(text="Ecco i tuoi 3 strumenti:", at=r3(send + 0.3)),
+                          dict(text="Calendario", at=r3(cal["start"] - 0.25), dot="#22C55E"),
+                          dict(text="Priorità", at=r3(prio["start"]), dot="#8B5CF6"),
+                          dict(text="Timer", at=r3(timer["start"]), dot="#EF4444")], **WORLD["chat"])]
+    for i, (style, pos, rot, w) in enumerate(WORLD["fillers"]):
+        panels.append(dict(id=f"fill{i}", kind="filler", style=style, pos=pos, rot=rot, w=w, born=r3(chat_born + 0.3 + 0.15 * i), enter="pop"))
+    chat_front = [WORLD["chat"]["pos"][0], WORLD["chat"]["pos"][1], 0.8]
+    for c in cards:
+        panels.append(dict(id=c["id"], kind="card", page=dict(color=c["color"], rows=c["rows"]), born=c["born"], enter=c["enter"],
+                           **({"from": chat_front, "fly_dur": 1.1} if c["enter"] == "fly" else {}), traces=c["traces"], **WORLD[c["id"]]))
+    tz = WORLD["tunnel"]
+    panels.append(dict(id="tunnel", kind="tunnel", born=r3(con["start"] - 0.4), enter="pop", pos=tz["pos"], rot=[0, 0, 0],
+                       n=tz["n"], gap=tz["gap"], size=tz["size"], w=tz["size"]))
+    panels.append(dict(id="tile", kind="tile", type="chart", born=r3(con["start"] + 0.9), enter="pop", pos=WORLD["tile"]["pos"],
+                       rot=[0, 0, 0], w=WORLD["tile"]["w"], trace=r3(radd["start"] + 0.2), label="×2", label_at=r3(radd["start"])))
+    key_born = S2 if yt else r3(fatemi["start"] - 0.2)
+    panels.append(dict(id="key", kind="keycap", text="Commenta", side_text="Iscriviti", born=key_born, enter="pop",
+                       click=r3(comm["start"] + 0.3), floor=False, **WORLD["keycap"]))
+
+    # --- inquadrature: la camera vola tra le finestre (arc = allontanamento a metà volo → parallasse)
+    tx, ty, tzz = tz["pos"]
+    shots = []
+    if yt:
+        shots.append(dict(t=S, cut=True, target="chat", fit=1.12, oy=-0.33, push=0.12))
     else:
-        t0, t1 = 0.0, S
-    items.append(dict(type="shelf", start=t0, end=t1, x=L["shelf"][0], y=L["shelf"][1], size=L["trio_size"],
-                      width=640 if fmt == "youtube" else 740))
-    for i, ty_ in enumerate(["calendar", "checklist", "timer"]):
-        items.append(dict(type=ty_, start=t0, delay=r3(0.18 + 0.12 * i), end=t1, x=L["trio_x0"] + i * L["trio_dx"], y=L["trio_y"],
-                          size=L["trio_size"], yaw=0.15 if fmt == "youtube" else 0, floor=False))
-    if words3d:
-        items += words_items(W, dur, S, E, L, flies)
-    emph = [f(p)["start"] for p in ("tre", "provatel", "commenti")]
-    P = dict(S=S, E=E, items=items, emph=sorted(emph), hook=None)
-    if fmt == "reel":
-        P["hook"] = dict(start=0.0, end=r3(S + 0.15), text=v.get("hook", "3 STRUMENTI CHE HANNO RADDOPPIATO LA MIA PRODUTTIVITÀ"))
+        shots.append(dict(t=0.0, cut=True, pos=[2, 1.2, 26], look=[4, 0.4, -4], orbit=0.03))
+        shots.append(dict(t=r3(chat_born - 0.2), dur=1.0, target="chat", fit=1.4, oy=-0.3, arc=0.1))
+    shots += [
+        dict(t=r3(send - 0.1), dur=0.9, target="chat", fit=F["chat"], arc=0.15),
+        dict(t=r3(cal["start"] + 0.3), dur=1.1, target="card1", fit=F["card"], yaw=0.15, arc=0.5),
+        dict(t=r3(secondo["start"] - 0.2), dur=1.0, target="card2", fit=F["card"], yaw=-0.15, arc=0.45),
+        dict(t=r3(terzo["start"] - 0.2), dur=1.0, target="card3", fit=F["card"], yaw=0.2, pitch=0.06, arc=0.45),
+        dict(t=r3(con["start"] - 0.15), dur=0.75, pos=[tx, ty + 0.3, tzz + 9], look=[tx, ty, tzz - 6], arc=0.2),
+        dict(t=r3(con["start"] + 0.6), dur=1.5, pos=[tx, ty, WORLD["tile"]["pos"][2] + 8.5], look=[tx + 1.2, ty, WORLD["tile"]["pos"][2]], arc=0.0, push=0.04),
+    ]
+    if yt:
+        shots.append(dict(t=S2, cut=True, target="key", fit=F["key"], yaw=0.35, pitch=-0.2, push=0.1))
+    else:
+        shots.append(dict(t=r3(prov["start"] - 0.1), dur=1.3, pos=[16, 6, 27], look=[16, 0, -3], arc=0.05))
+        shots.append(dict(t=r3(fatemi["start"]), dur=1.1, target="key", fit=F["key"], yaw=0.35, pitch=-0.2, arc=0.2))
+    hud = []
+    if yt:
+        hud += words_items(W, dur, [(S, E), (S2, dur)], flies)
+    else:
+        h_end = r3(chat_born + 0.1)
+        hud.append(dict(type="shelf", start=0.0, end=h_end, x=540, y=850, size=170, width=700))
+        for i, ty_ in enumerate(["calendar", "checklist", "timer"]):
+            hud.append(dict(type=ty_, start=0.0, delay=r3(0.05 + 0.1 * i), end=h_end, x=310 + i * 230, y=760, size=165))
+    stages = [[S, E], [S2, dur]] if yt else [[0.0, dur]]
+    P = dict(S=S, E=E, S2=S2, stages=stages, panels=panels, shots=shots, hud=hud,
+             emph=sorted(f(p)["start"] for p in ("tre", "provatel", "commenti")), hook=None)
+    if not yt:
+        P["hook"] = dict(start=0.0, end=r3(chat_born + 0.2), text=v.get("hook", "3 STRUMENTI CHE HANNO RADDOPPIATO LA MIA PRODUTTIVITÀ"))
     return P
 
 
-def words_items(W, dur, S, E, L, flies):
-    """Didascalie 3D nello stile del riferimento: gruppi brevi di parole che arrivano sfalsate e si allineano;
-    sul palco stanno sopra la scheda, sul girato in alto a sinistra. Le parole-chiave volano nella scheda."""
-    fly = {wid: dict(card="ui", page=pg, row=row, item=it, t=t) for wid, pg, row, it, t in flies}
+def words_items(W, dur, intervals, flies):
+    """Didascalie 3D (solo YouTube, solo sulla grafica): gruppi brevi di parole che arrivano a quote diverse
+    e si allineano, in alto al centro. Le parole-chiave volano nella scheda e diventano chip."""
+    fly = {wid: dict(card=card, row=row, item=it, t=t) for wid, card, row, it, t in flies}
+    inside = lambda x: any(a <= x < b for a, b in intervals)
+    ws = [w for w in W.w if inside(w["start"])]
     groups, cur = [], []
-    ws = W.w
     for i, w in enumerate(ws):
         cur.append(w)
         nxt = ws[i + 1] if i + 1 < len(ws) else None
-        brk = (not nxt or len(cur) >= 4 or re.search(r"[.,!?;:]$", w["text"]) or nxt["start"] - w["end"] >= 0.3
-               or (w["start"] < S <= nxt["start"]) or (w["start"] < E <= nxt["start"]) or w["id"] in fly)
-        if brk:
+        if (not nxt or len(cur) >= 4 or re.search(r"[.,!?;:]$", w["text"]) or nxt["start"] - w["end"] >= 0.3 or w["id"] in fly
+                or any(w["start"] < b <= nxt["start"] for a, b in intervals)):
             groups.append(cur); cur = []
     out = []
     for gi, g in enumerate(groups):
         gs = r3(g[0]["start"] - 0.05)
         nxt = groups[gi + 1][0]["start"] - 0.07 if gi + 1 < len(groups) else dur
-        ge = r3(min(max(g[-1]["end"] + 0.35, gs + 0.6), nxt, dur))
-        on_stage = S <= g[0]["start"] < E
-        x, y, px = L["cap_stage"] if on_stage else L["cap_face"]
-        out.append(dict(type="words", start=gs, end=ge, x=x, y=y, px=px,
+        lim = min(b for a, b in intervals if a <= g[0]["start"] < b)
+        ge = r3(min(max(g[-1]["end"] + 0.35, gs + 0.6), nxt, lim, dur))
+        out.append(dict(type="words", start=gs, end=ge, x=960, y=1006, px=46,
                         words=[dict(text=re.sub(r"[.,;:]+$", "", w["text"]), at=r3(w["start"]), **({"fly": fly[w["id"]]} if w["id"] in fly else {}))
                                for w in g]))
     return out
 
 
-# ----------------------------------------------------------------------------- camera
+# ----------------------------------------------------------------------------- camera sul girato
 def camera_js(fmt, P, cuts, dur, Wd, Hd, v):
-    """Tween GSAP sul wrapper #cam (mai sul <video>): reframing a ogni taglio con push lento.
-    Sul palco [S, E] la camera "entra" nella grafica: il girato si ingrandisce, sfoca e sparisce;
-    all'uscita torna con un leggero zoom indietro. Micro-zoom elastici su #punch (wrapper separato)."""
+    """Tween GSAP sul wrapper #cam (mai sul <video>): reframing a ogni taglio, push lento, micro-zoom.
+    YouTube: negli intervalli di grafica il girato si ingrandisce, sfoca e sparisce (niente sopra il volto),
+    poi ritorna con un leggero zoom indietro. Reel: il girato vive sempre nella metà bassa."""
     if fmt == "youtube":
         framings = [dict(scale=1.0, x=0, y=0), dict(scale=1.13, x=-60, y=-30)]
         drift = 0.035
+        stages = P["stages"]
     else:
         z = v.get("zoom", 1.0)
-        framings = [dict(scale=1.0, x=0, y=0), dict(scale=1 + 0.10 * z, x=0, y=-40), dict(scale=1 + 0.05 * z, x=20, y=-10)]
-        drift = 0.045 * z
-    S, E = P["S"], P["E"]
+        framings = [dict(scale=1.0, x=0, y=0), dict(scale=1 + 0.08 * z, x=0, y=-20), dict(scale=1 + 0.04 * z, x=20, y=-10)]
+        drift = 0.04 * z
+        stages = []
     js = ['tl.set("#cam", {scale:1, x:0, y:0}, 0); tl.set("#punch", {scale:1}, 0); tl.set("#camclip", {opacity:1, filter:"blur(0px)"}, 0);']
     cut_pts = [c for c in cuts if 0 < c < dur]
-    bounds = sorted(set([0.0, dur, S, E] + cut_pts))
-    pieces = [(a, b) for a, b in zip(bounds, bounds[1:]) if b - a >= 0.05 and not (S - 1e-6 <= a < E - 1e-6)]
+    edges = [x for s, e in stages for x in (s, e)]
+    bounds = sorted(set([0.0, dur] + cut_pts + [x for x in edges if 0 <= x <= dur]))
+    in_stage = lambda a: any(s - 1e-6 <= a < e - 1e-6 for s, e in stages)
+    pieces = [(a, b) for a, b in zip(bounds, bounds[1:]) if b - a >= 0.05 and not in_stage(a)]
+    ends = {round(e, 3) for s, e in stages}
     for k, (a, b) in enumerate(pieces):
         fr = framings[k % len(framings)]
-        if abs(a - E) < 1e-6:  # ritorno dal palco: zoom indietro morbido, poi il solito push
+        if round(a, 3) in ends:  # ritorno dalla grafica: zoom indietro morbido
             js.append(f'tl.fromTo("#cam", {{scale:{r3(fr["scale"] + 0.2)}, x:{fr["x"]}, y:{fr["y"]}}}, '
-                      f'{{scale:{fr["scale"]}, x:{fr["x"]}, y:{fr["y"]}, duration:0.6, ease:"power3.out"}}, {r3(a)});')
-            a2 = a + 0.6
-            if b - a2 > 0.05:
-                js.append(f'tl.fromTo("#cam", {{scale:{fr["scale"]}}}, {{scale:{r3(fr["scale"] + drift)}, duration:{r3(b - a2)}, ease:"sine.inOut"}}, {r3(a2)});')
-            continue
-        end = min(b, S + 0.15) if a < S < b + 1e-6 else b
+                      f'{{scale:{fr["scale"]}, x:{fr["x"]}, y:{fr["y"]}, duration:{r3(min(0.6, b - a))}, ease:"power3.out"}}, {r3(a)});')
+            a += 0.6
+            if b - a <= 0.05:
+                continue
+        nxt_stage = min((s for s, e in stages if s >= b - 1e-6), default=None)
+        end = min(b, nxt_stage - 0.15) if nxt_stage is not None else b
         js.append(f'tl.fromTo("#cam", {{scale:{fr["scale"]}, x:{fr["x"]}, y:{fr["y"]}}}, '
                   f'{{scale:{r3(fr["scale"] + drift)}, x:{fr["x"]}, y:{fr["y"]}, duration:{r3(end - a)}, ease:"sine.inOut"}}, {r3(a)});')
-    # entrata nel palco: push-in deciso del girato che sfoca e sparisce mentre la scheda sale
-    js.append(f'tl.to("#cam", {{scale:1.28, duration:0.75, ease:"power2.in"}}, {r3(S + 0.15)});')
-    js.append(f'tl.to("#camclip", {{opacity:0, filter:"blur(18px)", duration:0.6, ease:"power2.in"}}, {r3(S + 0.3)});')
-    js.append(f'tl.to("#camclip", {{opacity:1, filter:"blur(0px)", duration:0.55, ease:"power2.out"}}, {r3(E)});')
+    for s, e in stages:  # entrata nella grafica: push-in deciso, sfoca e sparisce; poi ritorno
+        if s > 0.01:
+            js.append(f'tl.to("#cam", {{scale:1.3, duration:0.45, ease:"power2.in"}}, {r3(s - 0.15)});')
+            js.append(f'tl.to("#camclip", {{opacity:0, filter:"blur(18px)", duration:0.35, ease:"power2.in"}}, {r3(s - 0.05)});')
+        else:
+            js.append('tl.set("#camclip", {opacity:0}, 0);')
+        if e < dur - 0.05:
+            js.append(f'tl.to("#camclip", {{opacity:1, filter:"blur(0px)", duration:0.45, ease:"power2.out"}}, {r3(e)});')
     last = -9.0
     for t in P["emph"]:
-        if S - 0.3 <= t <= E + 0.8 or t - last < 1.2:
+        if any(s - 0.3 <= t <= e + 0.8 for s, e in stages) or t - last < 1.2:
             continue
         last = t
-        amp = 1.05 if fmt == "youtube" else 1 + 0.07 * v.get("zoom", 1.0)
+        amp = 1.05 if fmt == "youtube" else 1 + 0.06 * v.get("zoom", 1.0)
         js.append(f'tl.fromTo("#punch", {{scale:1}}, {{scale:{r3(amp)}, duration:0.22, ease:"back.out(2.4)"}}, {r3(t - 0.04)});')
         js.append(f'tl.to("#punch", {{scale:1, duration:0.55, ease:"power2.inOut"}}, {r3(t + 0.55)});')
     return "\n".join(js)
@@ -228,8 +279,8 @@ def gfx_composition(fmt, P, Wd, Hd, dur, theme, v):
     font, serif = theme["font"]["family"], theme["font"].get("serif", "Playfair Display")
     css = f"""
 #root {{ position:absolute; inset:0; font-family:"{font}", sans-serif; }}
-.hook {{ position:absolute; left:120px; top:340px; width:768px; }}
-.hook-in {{ text-align:center; font-weight:900; font-size:{v.get('hook_size', 76)}px; line-height:1.04; letter-spacing:-0.03em; color:var(--paper); text-shadow:0 6px 24px rgba(0,0,0,0.45); }}
+.hook {{ position:absolute; left:120px; top:300px; width:768px; }}
+.hook-in {{ text-align:center; font-weight:900; font-size:{min(72, v.get('hook_size', 72))}px; line-height:1.04; letter-spacing:-0.03em; color:var(--paper); text-shadow:0 6px 24px rgba(0,0,0,0.45); }}
 .hkw {{ display:inline-block; margin:0 0.1em; }}
 .acc {{ font-family:"{serif}", serif; font-style:italic; font-weight:900; color:var(--accent); letter-spacing:-0.01em; }}
 .hkw.acc {{ font-size:1.12em; }}
@@ -288,7 +339,7 @@ def caps_composition(W: Words, Wd, Hd, dur, theme, v):
     font = theme["font"]["family"]
     css = f'''
 #root {{ position:absolute; inset:0; font-family:"{font}", sans-serif; }}
-.cg {{ position:absolute; left:120px; top:1110px; width:660px; overflow:visible; }}
+.cg {{ position:absolute; left:120px; top:902px; width:660px; overflow:visible; }}
 .cg-in {{ width:100%; text-align:center; font-weight:900; letter-spacing:-0.02em; line-height:1.05; color:var(--paper);
   -webkit-text-stroke: 3px rgba(0,0,0,0.85); paint-order: stroke fill; text-shadow: 0 8px 22px rgba(0,0,0,0.55); }}
 .cw {{ display:inline-block; margin:0 0.13em; }}
@@ -345,6 +396,7 @@ def main():
     for f in (VENDOR / "addons").iterdir():
         shutil.copy(f, out / "assets/lib/addons/")
     shutil.copy(TPL / "stage3d.js", out / "assets/lib/")
+    shutil.copytree(VENDOR / "fonts", out / "assets/fonts")
     # keyframe ogni secondo: il seek frame-per-frame di HyperFrames non si blocca (overlays.md)
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(a.base), "-c:v", "libx264", "-preset", "fast", "-crf", "17",
                     "-g", "30", "-pix_fmt", "yuv420p", "-c:a", "copy", str(out / "assets/footage.mp4")], check=True)
@@ -359,7 +411,21 @@ def main():
         (out / "compositions/caps.html").write_text(caps_composition(W, Wd, Hd, dur, theme, v))
         caps_host = (f'<div id="caps" data-composition-id="caps" data-composition-src="compositions/caps.html" data-start="0" '
                      f'data-duration="{dur}" data-track-index="3" data-track-kind="captions" data-width="{Wd}" data-height="{Hd}" style="z-index:5"></div>')
-    stage = dict(W=Wd, H=Hd, colors=colors, tiles=theme.get("tiles", {}), stages=[[P["S"], P["E"]]], items=P["items"])
+    reel = a.format == "reel"
+    GH = Hd // 2 if reel else Hd  # Reel: grafica nella metà alta, chi parla nella metà bassa
+    stage = dict(W=Wd, H=GH, viewShift=120 if reel else 0, fov=34, colors=colors, tiles=theme.get("tiles", {}),
+                 panels=P["panels"], shots=P["shots"], hud=P["hud"], bounds=[-20, 60, -8, 10, -45, 34])
+    if reel:
+        foot = dict(top=GH, h=Hd - GH)
+        gl_js = ""
+    else:
+        foot = dict(top=0, h=Hd)
+        gl = ['tl.set("#gl", {opacity:0}, 0);']
+        for s_, e_ in P["stages"]:
+            gl.append(f'tl.to("#gl", {{opacity:1, duration:0.3, ease:"power2.out"}}, {r3(max(0, s_ + 0.05))});')
+            if e_ < dur - 0.05:
+                gl.append(f'tl.to("#gl", {{opacity:0, duration:0.25, ease:"power2.in"}}, {r3(e_ - 0.2)});')
+        gl_js = "\n".join(gl)
     subj_x = v.get("subject_x", 0.5)
     cam = camera_js(a.format, P, cuts, dur, Wd, Hd, v)
     rate_attr = f' data-playback-rate="{rate}"' if rate != 1.0 else ""
@@ -380,20 +446,29 @@ html, body {{ width:{Wd}px; height:{Hd}px; overflow:hidden; background:var(--ink
               radial-gradient(ellipse 60% 45% at 50% 30%, #1d1511 0%, rgba(29,21,17,0) 80%),
               linear-gradient(#0d0a09, #070505); }}
 #vign {{ position:absolute; inset:-10%; background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,0.55) 100%); }}
-#cam {{ position:absolute; left:0; top:0; width:{Wd}px; height:{Hd}px; z-index:1; }}
-#punch {{ position:absolute; left:0; top:0; width:{Wd}px; height:{Hd}px; }}
-#camclip {{ position:absolute; left:0; top:0; width:{Wd}px; height:{Hd}px; overflow:hidden; }}
-#footage {{ position:absolute; left:0; top:0; width:{Wd}px; height:{Hd}px; object-fit:cover; object-position:{subj_x * 100:.1f}% 50%; }}
-#gl {{ position:absolute; left:0; top:0; width:{Wd}px; height:{Hd}px; z-index:3; }}
+@font-face {{ font-family:"Source Serif 4"; font-weight:400; src:url(assets/fonts/source-serif-4-latin-400-normal.woff2) format("woff2"); }}
+@font-face {{ font-family:"Source Serif 4"; font-weight:500; src:url(assets/fonts/source-serif-4-latin-500-normal.woff2) format("woff2"); }}
+@font-face {{ font-family:"Source Serif 4"; font-weight:600; src:url(assets/fonts/source-serif-4-latin-600-normal.woff2) format("woff2"); }}
+@font-face {{ font-family:"Playfair Display"; font-style:italic; font-weight:700; src:url(assets/fonts/playfair-display-latin-700-italic.woff2) format("woff2"); }}
+@font-face {{ font-family:"Playfair Display"; font-style:italic; font-weight:900; src:url(assets/fonts/playfair-display-latin-900-italic.woff2) format("woff2"); }}
+#footbox {{ position:absolute; left:0; top:{foot['top']}px; width:{Wd}px; height:{foot['h']}px; overflow:hidden; z-index:1; }}
+#cam {{ position:absolute; left:0; top:0; width:{Wd}px; height:{foot['h']}px; }}
+#punch {{ position:absolute; left:0; top:0; width:{Wd}px; height:{foot['h']}px; }}
+#camclip {{ position:absolute; left:0; top:0; width:{Wd}px; height:{foot['h']}px; overflow:hidden; }}
+#footage {{ position:absolute; left:0; top:0; width:{Wd}px; height:{foot['h']}px; object-fit:cover; object-position:{subj_x * 100:.1f}% {25 if reel else 50}%; }}
+#gl {{ position:absolute; left:0; top:0; width:{Wd}px; height:{GH}px; z-index:3; }}
+#seam {{ position:absolute; left:0; top:{GH - 2}px; width:{Wd}px; height:4px; z-index:2; background:var(--accent);
+  box-shadow:0 0 18px 4px color-mix(in srgb, var(--accent) 60%, transparent); opacity:{1 if reel else 0}; }}
 </style>
 </head>
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{dur}" data-width="{Wd}" data-height="{Hd}">
   <div id="backdrop"><div id="vign"></div></div>
-  <div id="cam"><div id="punch"><div id="camclip">
+  <div id="footbox"><div id="cam"><div id="punch"><div id="camclip">
     <video id="footage" class="clip" src="assets/footage.mp4" data-start="0" data-duration="{dur}" data-track-index="0" playsinline data-has-audio="true"{rate_attr}></video>
-  </div></div></div>
-  <canvas id="gl" class="clip" data-start="0" data-duration="{dur}" data-track-index="1" width="{Wd}" height="{Hd}"></canvas>
+  </div></div></div></div>
+  <div id="seam"></div>
+  <canvas id="gl" class="clip" data-start="0" data-duration="{dur}" data-track-index="1" width="{Wd}" height="{GH}"></canvas>
   {gfx_host}
   {caps_host}
 </div>
@@ -405,6 +480,7 @@ window.__hf.buildReady["stage3d"] = new Promise((res) => {{ window.__stageReady 
 const tl = gsap.timeline({{ paused: true }});
 tl.fromTo("#vign", {{scale:1}}, {{scale:1.06, duration:{dur}, ease:"none"}}, 0);
 {cam}
+{gl_js}
 window.__timelines["main"] = tl;
 </script>
 <script type="module" src="assets/lib/stage3d.js"></script>
@@ -413,7 +489,7 @@ window.__timelines["main"] = tl;
 '''
     (out / "index.html").write_text(index)
     (out / "plan.json").write_text(json.dumps(dict(format=a.format, duration=dur, variant=v, plan=P, cuts=cuts), ensure_ascii=False, indent=1))
-    print(f"ok: {out} ({a.format}, {dur}s, {len(stage['items'])} elementi 3D, palco {P['S']}-{P['E']}s)")
+    print(f"ok: {out} ({a.format}, {dur}s, {len(P['panels'])} pannelli 3D, {len(P['shots'])} inquadrature)")
 
 
 if __name__ == "__main__":
