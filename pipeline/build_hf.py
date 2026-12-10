@@ -270,7 +270,7 @@ def plan_wa_excel(fmt: str, W: Words, dur: float, v: dict) -> dict:
         # 3. si inclina in basso sul tasto 3D
         dict(t=r3(fatto["start"] - 0.35), dur=0.75, target="key", fit=1.5, yaw=0.35, pitch=-0.2, arc=0.05),
         # 4. torna sulla scheda: neon e giro 360°
-        dict(t=up, dur=0.7, target="card", fit=0.8, oy=0.05, arc=0.05),
+        dict(t=up, cut=True, target="card", fit=0.8, oy=0.05, push=0.06),  # stacco netto: la scheda non scende sotto la didascalia
         dict(t=r3(spin + 0.9), dur=1.3, target="card", fit=0.8, yaw=-0.18, oy=0.05, arc=0.0),
         # 5. tunnel di cornici, poi le tre icone collegate
         dict(t=tun, dur=0.6, pos=[0, 0.7, 26], look=[0, 0.6, 0], arc=0.0, push=0.0, orbit=0.0),
