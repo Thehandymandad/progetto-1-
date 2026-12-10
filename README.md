@@ -38,7 +38,7 @@ python3 -I pipeline/run_pipeline.py raw_footage/<clip>.mp4 --build-only # genera
 | 1 | `auto_cut.py` | elimina silenzi (soglia 0,45 s YouTube / 0,22–0,30 s Reel), intercalari ("ehm, allora"), padding 50/80 ms, coda finale; rimappa le parole sulla timeline di output |
 | 1 | video-use `render.py` | estrazione per segmento con grade del brand kit, fade audio 30 ms, concat `-c copy` |
 | 1 | `audio_master.py` | high-pass, compressore voce, loudnorm a 2 passate → −14 LUFS, −1 dBTP |
-| 2 | `build_hf.py` + `hf_template/icons3d.js` | genera il progetto HyperFrames: camera mai statica, card con il girato dentro la grafica, lower thirds / hook, sottotitoli bouncy parola per parola, icone 3D |
+| 2 | `build_hf.py` + `hf_template/stage3d.js` | genera il progetto HyperFrames nello stile del riferimento: schede UI 3D (three.js) che salgono sul girato e si compongono a tempo di parlato, parole che volano nei chip, giri 360°, contorni neon, tunnel, icone app lucide, tasto 3D con cursore; camera mai statica; hook e sottotitoli bouncy nel Reel |
 | 3 | `run_pipeline.py` | `hyperframes check` (errore = stop), render paralleli, misure di durata e loudness |
 | 3 | `make_srt.py` | SRT per YouTube |
 
@@ -49,6 +49,7 @@ in `~/.claude/skills/`. La rete deve consentire `huggingface.co` (+ CDN) per il 
 
 ## Stato
 
-Il girato e lo stile attuali sono **di test/provvisori**. Per il progetto vero: metti le clip in `raw_footage/`,
-aggiorna `brand_kit/theme.json` (o mandami il video di riferimento) e rilancia `run_pipeline.py`.
-I testi delle grafiche (titoli delle scene, lower thirds, hook) sono ancorati alle parole del parlato in `build_hf.py → plan()`.
+Il girato è **di test**; lo stile segue il video di riferimento (analisi in `readme_motion_style.txt`).
+Per il progetto vero: metti le clip in `raw_footage/` e rilancia `run_pipeline.py`.
+I contenuti delle schede (titoli, pulsanti, chip) e i loro tempi sono ancorati alle parole del parlato in
+`build_hf.py → plan()`: con un parlato diverso vanno riscritti lì.

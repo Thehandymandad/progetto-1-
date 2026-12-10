@@ -1,34 +1,35 @@
 {
-  "_note": "Stile ricavato dal riferimento YouTube Hs9pXtXYvVs (miniatura + fotogrammi al 25/50/75%: i primi 40 s non erano accessibili dal container). Sfondo quasi nero con bagliori colorati, tessere app 3D lucide, maiuscolo crema + parola d'accento in serif corsivo arancio, card con bagliore neon, pillole UI con cursore.",
-  "name": "ref-dark-glow-apps",
-  "colors": {
-    "ink": "#07090D",
-    "paper": "#F4EEE0",
-    "accent": "#F27A1A",
-    "accent2": "#22C55E",
-    "muted": "#8A8F98"
-  },
-  "font": {
-    "family": "Inter",
-    "display_weight": 900,
-    "body_weight": 600,
-    "files": [
-      "/usr/share/fonts/opentype/inter/Inter-Black.otf",
-      "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
-    ],
-    "serif": "Playfair Display"
-  },
-  "grade_filter": "eq=contrast=1.06:saturation=1.04,colorbalance=rs=0.01:bs=-0.01:rm=0.02:bm=-0.01:rh=0.02:bh=-0.02,curves=master='0/0 0.25/0.22 0.75/0.78 1/1'",
-  "audio": {
-    "voice_chain": "highpass=f=80,lowpass=f=14000,acompressor=threshold=-21dB:ratio=3:attack=5:release=120:makeup=2",
-    "lufs": -14,
-    "true_peak": -1
-  },
-  "logo_text": "PRODUTTIVITÀ LAB",
-  "tiles": {
-    "calendar": "#22C55E",
-    "checklist": "#8B5CF6",
-    "timer": "#EF4444",
-    "chart": "#3B82F6"
-  }
+ "_note": "Stile ricavato dal riferimento YouTube Hs9pXtXYvVs (miniatura + fotogrammi al 25/50/75%: i primi 40 s non erano accessibili dal container). Sfondo quasi nero con bagliori colorati, tessere app 3D lucide, maiuscolo crema + parola d'accento in serif corsivo arancio, card con bagliore neon, pillole UI con cursore.",
+ "name": "ref-dark-glow-apps",
+ "colors": {
+  "ink": "#07090D",
+  "paper": "#F4EEE0",
+  "accent": "#F27A1A",
+  "accent2": "#22C55E",
+  "muted": "#8A8F98",
+  "neon": "#FF9A4A"
+ },
+ "font": {
+  "family": "Inter",
+  "display_weight": 900,
+  "body_weight": 600,
+  "files": [
+   "/usr/share/fonts/opentype/inter/Inter-Black.otf",
+   "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"
+  ],
+  "serif": "Playfair Display"
+ },
+ "grade_filter": "eq=contrast=1.06:saturation=1.04,colorbalance=rs=0.01:bs=-0.01:rm=0.02:bm=-0.01:rh=0.02:bh=-0.02,curves=master='0/0 0.25/0.22 0.75/0.78 1/1'",
+ "audio": {
+  "voice_chain": "highpass=f=80,lowpass=f=14000,acompressor=threshold=-21dB:ratio=3:attack=5:release=120:makeup=2",
+  "lufs": -14,
+  "true_peak": -1
+ },
+ "logo_text": "PRODUTTIVITÀ LAB",
+ "tiles": {
+  "calendar": "#22C55E",
+  "checklist": "#8B5CF6",
+  "timer": "#EF4444",
+  "chart": "#3B82F6"
+ }
 }
