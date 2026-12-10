@@ -263,15 +263,15 @@ def plan_wa_excel(fmt: str, W: Words, dur: float, v: dict) -> dict:
                        points=[[0, -0.85, 0.2], [0, -1.9, 0.2]], thick=0.045))
     shots = [
         # 1. la scheda sale: vista dal basso, poi frontale (come i fotogrammi 2→3 del riferimento)
-        dict(t=0.0, cut=True, target="card", fit=0.92, yaw=-0.18, pitch=0.24, oy=-0.08, push=0.05),
-        dict(t=0.55, dur=1.2, target="card", fit=0.86, oy=-0.1, arc=0.05),
+        dict(t=0.0, cut=True, target="card", fit=0.84, yaw=-0.18, pitch=0.24, oy=0.05, push=0.05),
+        dict(t=0.55, dur=1.2, target="card", fit=0.8, oy=0.05, arc=0.05),
         # 2. deriva laterale mentre arrivano i chip e il pulsante
-        dict(t=r3(io["start"] - 0.2), dur=1.4, target="card", fit=0.84, yaw=0.2, oy=-0.1, arc=0.0),
+        dict(t=r3(io["start"] - 0.2), dur=1.4, target="card", fit=0.8, yaw=0.2, oy=0.05, arc=0.0),
         # 3. si inclina in basso sul tasto 3D
         dict(t=r3(fatto["start"] - 0.35), dur=0.75, target="key", fit=1.5, yaw=0.35, pitch=-0.2, arc=0.05),
         # 4. torna sulla scheda: neon e giro 360°
-        dict(t=up, dur=0.7, target="card", fit=0.86, oy=-0.1, arc=0.05),
-        dict(t=r3(spin + 0.9), dur=1.3, target="card", fit=0.84, yaw=-0.18, oy=-0.1, arc=0.0),
+        dict(t=up, dur=0.7, target="card", fit=0.8, oy=0.05, arc=0.05),
+        dict(t=r3(spin + 0.9), dur=1.3, target="card", fit=0.8, yaw=-0.18, oy=0.05, arc=0.0),
         # 5. tunnel di cornici, poi le tre icone collegate
         dict(t=tun, dur=0.6, pos=[0, 0.7, 26], look=[0, 0.6, 0], arc=0.0, push=0.0, orbit=0.0),
         dict(t=r3(wa2["start"] - 0.25), dur=0.9, pos=[0, 1.4, 21], look=[0, -0.1, 0], arc=0.0, push=0.08, orbit=0.03),
