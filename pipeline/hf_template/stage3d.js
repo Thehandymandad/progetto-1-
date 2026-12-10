@@ -86,8 +86,21 @@ const glowMat = (color, opacity, additive = true) => new THREE.MeshBasicMaterial
 const rbox = (w, h, d, r, m) => { const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), m); mesh.castShadow = true; mesh.receiveShadow = true; return mesh; };
 
 const NEON = new THREE.Color(CFG.colors.neon || "#FF9A4A");
-function linkTrace(points, thick, color) { // collegamento al neon tra due finestre, con impulsi che viaggiano
-  const curve = new THREE.CatmullRomCurve3(points.map(v3)), SEG = 400, RAD = 6;
+function roundedPath(points, r) { // spezzata con angoli arrotondati (come le linee neon del riferimento)
+  const P = points.map(v3), path = new THREE.CurvePath();
+  let cur = P[0].clone();
+  for (let i = 1; i < P.length; i++) {
+    const c = P[i];
+    if (i === P.length - 1) { path.add(new THREE.LineCurve3(cur, c.clone())); break; }
+    const d1 = c.clone().sub(P[i - 1]).normalize(), d2 = P[i + 1].clone().sub(c).normalize();
+    const rr_ = Math.min(r, c.distanceTo(P[i - 1]) / 2, c.distanceTo(P[i + 1]) / 2);
+    const a = c.clone().addScaledVector(d1, -rr_), b = c.clone().addScaledVector(d2, rr_);
+    path.add(new THREE.LineCurve3(cur, a)); path.add(new THREE.QuadraticBezierCurve3(a, c.clone(), b)); cur = b;
+  }
+  return path;
+}
+function linkTrace(points, thick, color, corner) { // linea neon che si disegna, con testa luminosa e impulsi che viaggiano
+  const curve = corner ? roundedPath(points, corner) : new THREE.CatmullRomCurve3(points.map(v3)), SEG = 400, RAD = 6;
   const col = new THREE.Color(color || NEON);
   const layers = [
     [thick, new THREE.MeshBasicMaterial({ color: 0xfff6ea, transparent: true, depthWrite: false })],
@@ -103,8 +116,13 @@ function linkTrace(points, thick, color) { // collegamento al neon tra due fines
     d.add(new THREE.Mesh(new THREE.SphereGeometry(thick * 9, 16, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })));
     g.add(d); return d;
   });
+  const head = new THREE.Group();
+  head.add(new THREE.Mesh(new THREE.SphereGeometry(thick * 2.6, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })));
+  head.add(new THREE.Mesh(new THREE.SphereGeometry(thick * 12, 16, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.4, blending: THREE.AdditiveBlending, depthWrite: false })));
+  g.add(head);
   return { group: g, curve, set(p, alpha, flow) {
     g.visible = p > 0.002 && alpha > 0.002;
+    head.visible = p > 0.002 && p < 0.999; if (head.visible) head.position.copy(curve.getPointAt(p));
     meshes.forEach((m, i) => { m.geometry.setDrawRange(0, Math.floor(p * SEG) * RAD * 6); m.material.opacity = base[i] * alpha; });
     dots.forEach((d, i) => { const u = flow == null ? -1 : (flow * 0.9 + i / 3) % 1; d.visible = u >= 0 && p >= 1; if (d.visible) d.position.copy(curve.getPointAt(u)); });
   } };
@@ -252,18 +270,47 @@ function glyphMats(base) {
     muted: new THREE.MeshStandardMaterial({ color: base.clone().lerp(WHITE, 0.55), roughness: 0.5 }),
   };
 }
-function buildTileMesh(type, withTrace) { // tessera alta 2.6 unità
+// riflesso di luce che passa sulle icone (come nel riferimento): banda diagonale su maschera arrotondata
+function sweepTextures() {
+  const mk = (fn) => { const c = document.createElement("canvas"); c.width = c.height = 256; fn(c.getContext("2d")); const tx = new THREE.CanvasTexture(c); return tx; };
+  const mask = mk((g) => { g.fillStyle = "#000"; g.fillRect(0, 0, 256, 256); g.fillStyle = "#fff"; rr(g, 0, 0, 256, 256, 52); g.fill(); });
+  const band = mk((g) => {
+    g.fillStyle = "#000"; g.fillRect(0, 0, 256, 256);
+    const gr = g.createLinearGradient(70, 0, 186, 0);
+    gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.save(); g.translate(128, 128); g.rotate(-0.45); g.translate(-128, -128); g.fillStyle = gr; g.fillRect(70, -80, 116, 420); g.restore();
+  });
+  band.wrapS = band.wrapT = THREE.ClampToEdgeWrapping;
+  return { mask, band };
+}
+let SWEEP = null;
+function buildTileMesh(type, withTrace) { // tessera alta 2.6 unità: piena, lucida, con ombra e riflesso
   const base = new THREE.Color(TILE[type] || "#F27A1A");
   const g = new THREE.Group();
-  g.add(rbox(2.6, 2.6, 0.62, 0.56, new THREE.MeshPhysicalMaterial({ color: base, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.06, emissive: base, emissiveIntensity: 0.22 })));
-  const face = rbox(2.3, 2.3, 0.08, 0.46, new THREE.MeshPhysicalMaterial({ color: base.clone().lerp(WHITE, 0.18), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.05, emissive: base, emissiveIntensity: 0.15 }));
+  const bodyMat = new THREE.MeshPhysicalMaterial({ color: base.clone().multiplyScalar(0.82), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, toneMapped: false });
+  g.add(rbox(2.6, 2.6, 0.62, 0.56, bodyMat));
+  const face = rbox(2.3, 2.3, 0.08, 0.46, new THREE.MeshPhysicalMaterial({ color: base, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05, emissive: base, emissiveIntensity: 0.06, toneMapped: false }));
   face.position.z = 0.29; g.add(face);
   const glyph = GLYPH[type](glyphMats(base));
+  glyph.group.traverse((m) => { if (m.material) m.material.toneMapped = false; });
   glyph.group.scale.setScalar(0.56); glyph.group.position.z = 0.42; g.add(glyph.group);
-  const halo = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 6.5), glowMat(base, 0.42)); halo.position.z = -0.6; g.add(halo);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(5.2, 5.2), glowMat(base, 0.16)); halo.position.z = -0.6; g.add(halo);
+  // ombra morbida sotto l'icona
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 1.1), glowMat(0x000000, 0.55, false)); shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, -1.75, 0.1); g.add(shadow);
+  // riflesso
+  if (!SWEEP) SWEEP = sweepTextures();
+  const band = SWEEP.band.clone(); band.needsUpdate = true;
+  const sheenM = new THREE.Mesh(new THREE.PlaneGeometry(2.3, 2.3), new THREE.MeshBasicMaterial({ map: band, alphaMap: SWEEP.mask, transparent: true, opacity: 0.55,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  sheenM.position.z = 0.75; g.add(sheenM);
   let trace = null;
   if (withTrace) { trace = neonTrace(3.25, 3.25, 0.85, 0.022); trace.group.position.z = 0.1; g.add(trace.group); }
-  return { group: g, halo, trace, update: glyph.update };
+  const seed = hash(type.length * 7 + 3);
+  return { group: g, halo, trace, update(lt) {
+    glyph.update(lt);
+    const u = ((lt + 0.25 + seed * 0.6) % 2.4) / 1.0; // un passaggio ogni 2,4 s, il primo appena entra
+    band.offset.x = lerp(0.85, -0.85, clamp01(u)); sheenM.visible = u <= 1;
+  } };
 }
 
 // ------------------------------------------------------------------ disegno delle UI su canvas
@@ -328,6 +375,16 @@ function drawCard(g, page, L, t, seed) {
       g.fillStyle = r.dot || "#E8506A"; rr(g, PAD + 11 + dx, Lr.y + 32, 26, 12, 6); g.fill();
       g.font = `600 48px ${FONT}`; g.fillStyle = "#ffffff"; g.textBaseline = "middle"; g.fillText(r.text, PAD + 66 + dx, Lr.y + 40);
       g.restore();
+    } else if (r.type === "title" && r.words) { // titolo che si scrive a tempo di parlato, parola per parola
+      g.font = `800 102px ${FONT}`;
+      const full = g.measureText(r.words.map((w) => w.text).join(" ")).width, fs = Math.min(102, 102 * (CW - PAD * 2) / full);
+      g.font = `800 ${fs.toFixed(1)}px ${FONT}`; g.textBaseline = "middle";
+      let x = PAD;
+      for (const w of r.words) {
+        const ww = g.measureText(w.text).width, s = spring((t - w.at + 0.05) / 0.5, 0.45);
+        if (s > 0.01) withXform(g, x + ww / 2, Lr.y + 64, 0.6 + 0.4 * s, 0, clamp01(s * 2), () => { g.fillStyle = "#ffffff"; g.fillText(w.text, x, Lr.y + 64 + (1 - s) * 20); });
+        x += ww + g.measureText(" ").width;
+      }
     } else if (r.type === "title") {
       const a = prog(t, r.at, 0.5);
       if (a > 0) { g.save(); g.globalAlpha = easeOut(a); g.filter = a < 1 ? `blur(${((1 - easeOut(a)) * 16).toFixed(1)}px)` : "none";
@@ -641,14 +698,17 @@ function addPanel(P) {
   const inner = new THREE.Group(); root.add(inner);
   const o = { P, root, inner, seed: hash(Object.keys(panels).length + 1), restPos: v3(P.pos), restRot: new THREE.Euler(...(P.rot || [0, 0, 0])) };
   if (P.kind === "link") {
-    o.link = linkTrace(P.points, P.thick || 0.05, P.color); scene.add(o.link.group); o.link.set(0, 0);
+    o.link = linkTrace(P.points, P.thick || 0.05, P.color, P.corner); scene.add(o.link.group); o.link.set(0, 0);
     o.root.visible = false; panels[P.id] = o; return o;
   }
   if (["card", "chat", "filler", "wachat", "sheet"].includes(P.kind)) {
     const [cw, ch] = { chat: [QW, QH], card: [CW, CH], filler: [FW, FH2], wachat: [WAW, WAH], sheet: [SW, SH] }[P.kind];
     const s = slabPanel(P, cw, ch);
     Object.assign(o, s); inner.add(s.slab, s.face, s.trace.group);
-    if (P.kind === "card") { o.layout = layoutPage(P.page); s.sideMat.color.set(darken(P.page.color, 0.35)); }
+    if (P.kind === "card") {
+      o.pages = (P.pages || [{ at: -1e9, page: P.page }]).map((pg) => ({ at: pg.at, page: pg.page, layout: layoutPage(pg.page) }));
+      o.layout = o.pages[0].layout; s.sideMat.color.set(darken(o.pages[0].page.color, 0.35));
+    }
     if (P.kind === "filler") { drawFiller(s.ctx, P.style, o.seed * 10); s.tex.needsUpdate = true; }
     if (P.kind === "chat" || P.kind === "wachat") { P.prompt.forEach((w) => { w.at = +w.at; }); }
     if (P.kind === "wachat") s.sideMat.color.set("#0B141A");
@@ -731,7 +791,8 @@ function panelState(o, t) {
   } else if (enter === "pop") {
     sc = spring(lt / 0.8, 0.45);
   }
-  if (P.exit != null && t >= P.exit) { const e = easeIn((t - P.exit) / 0.5); sc *= 1 - e; }
+  if (P.exit != null && t >= P.exit) { const e = easeIn((t - P.exit) / (P.exit_dur || 0.5)); sc *= 1 - e; }
+  for (const [at, d] of P.spins || []) ry += Math.PI * 2 * easeInOut((t - at) / d); // giro 360° che mostra lo spessore
   // galleggia sempre un poco: mai fermo
   pos.y += Math.sin(t * 1.1 + o.seed * 9) * 0.05 * (o.h || 1) * 0.3;
   ry += Math.sin(t * 0.5 + o.seed * 7) * 0.03; rx += Math.sin(t * 0.7 + o.seed * 3) * 0.02;
@@ -750,7 +811,11 @@ function updatePanel(o, t) {
   if (!vis) return;
   o.root.position.copy(st.pos); o.inner.rotation.set(st.rx, st.ry, st.rz); o.inner.scale.setScalar(st.sc);
   if (o.blob) { const k = clamp01(st.sc) * clamp01(1 - (o.restPos.y - st.pos.y) / 6); o.blob.material.opacity = 0.65 * k; o.pool.material.opacity = 0.28 * k; }
-  if (P.kind === "card") { drawCard(o.ctx, P.page, o.layout, t, o.seed); o.tex.needsUpdate = true; }
+  if (P.kind === "card") {
+    let pg = o.pages[0]; for (const q of o.pages) if (t >= q.at) pg = q;
+    if (o.cur !== pg) { o.cur = pg; o.layout = pg.layout; o.sideMat.color.set(darken(pg.page.color, 0.35)); }
+    drawCard(o.ctx, pg.page, pg.layout, t, o.seed); o.tex.needsUpdate = true;
+  }
   if (P.kind === "chat") { drawChat(o.ctx, P, t); o.tex.needsUpdate = true; }
   if (P.kind === "wachat") { drawWA(o.ctx, P, t); o.tex.needsUpdate = true; }
   if (P.kind === "sheet") { drawSheet(o.ctx, P, t); o.tex.needsUpdate = true; }

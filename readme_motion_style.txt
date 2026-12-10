@@ -19,6 +19,26 @@ Cosa fa il riferimento (fotogramma per fotogramma)
    diventa un'icona app lucida, poi un contorno neon la ricalca.
 8. Si torna sul volto con la scheda come finestra flottante (PiP) in alto a sinistra.
 
+Sequenza esatta del riferimento (50 fotogrammi), da replicare nei Reel — UNA COSA ALLA VOLTA, mai tante finestre
+ f00-01  sul volto: didascalie piccole a quote diverse; la scheda verde sale dal basso inclinata
+ f02     palco scuro: scheda grande vista dal basso, il titolo entra con blur
+ f03-05  scheda quasi frontale: etichetta, titolo, pulsanti segmentati che scorrono da sinistra uno dopo l'altro
+ f06-07  la parola chiave nella didascalia prende una pillola grigia, si stacca e vola nella scheda (arriva grande,
+         poi si rimpicciolisce) e diventa un chip con iniziale e spunta
+ f08     il pulsante rosa cade dall'alto ruotato e si assesta con rimbalzo
+ f09-13  la camera deriva di lato (la scheda attraversa l'inquadratura), riflesso che scorre, ombra morbida a terra
+ f14-21  la camera si inclina in basso: tasto 3D bianco su piastra scura (tasto spento accanto); cursore da in alto
+         a destra, clic, il neon arancio si disegna dal bordo sinistro attorno al tasto
+ f22-24  la camera torna su: il neon ricalca il bordo della scheda; compaiono i "semafori" della finestra
+ f25-30  giro 360° che mostra lo spessore e cambia il chrome della finestra
+ f31-33  tunnel di cornici neon concentriche, la scheda piccola al centro diventa un'icona piena e lucida
+         (verde, glifo bianco), con contorno luminoso
+ f34-38  una linea neon si traccia con la testa luminosa; la scheda torna con il contorno neon e l'icona si aggancia
+         al suo angolo (prima un riquadro vuoto, poi l'icona "poppa")
+ f39-46  la camera arretra di lato: finestre grigie ai lati (solo in questa chiusura)
+ f47-49  di nuovo sul volto con la scheda come finestra del browser in PiP
+Icone: sempre piene (niente trasparenze), lucide, con ombra sotto e un riflesso di luce che le attraversa.
+
 Come lo applichiamo (v2, dopo il feedback: "mai nulla sul volto", "manca l'UI di Claude", "effetto 3D nello spazio")
 - Un MONDO 3D unico: le finestre stanno ferme nello spazio (chat Claude, schede Calendario/Priorità/Timer,
   finestre grigie di contorno, tunnel di cornici, icona ×2, tasto "Commenta") e la CAMERA vola da una

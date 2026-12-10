@@ -190,77 +190,101 @@ def plan(fmt: str, W: Words, dur: float, v: dict) -> dict:
 
 
 # ----------------------------------------------------------------------------- clip "WhatsApp → Excel con Claude"
-# a triangolo (la metà alta del Reel è quasi quadrata): WhatsApp in basso a sx, Claude in alto, Excel in basso a dx
-WA_WORLD = dict(wa=dict(pos=[0, 0, 0], rot=[0, 0.22, 0], w=6.0), chat=dict(pos=[7, 6.5, -5], rot=[0, 0, 0], w=7.5),
-                sheet=dict(pos=[14, 0, 0], rot=[0, -0.22, 0], w=6.6),
-                fillers=[("lines", [-8, 5, -11], [0, 0.4, 0], 5.5), ("grid", [7, -8, -16], [0, 0.1, 0], 6),
-                         ("chart", [21, 5.5, -11], [0, -0.3, 0], 5.5), ("lines", [7, 14, -15], [0, 0, 0], 6)])
 FIXES = {"wa_excel": {"cloud": "Claude", "whatsapp": "WhatsApp", "excel": "Excel"}}  # parole che Whisper sbaglia
 
 
 def plan_wa_excel(fmt: str, W: Words, dur: float, v: dict) -> dict:
-    """Reel "Apri WhatsApp e scrivi «<presentazione>» … apri Claude e scrivi «<richiesta>» … WhatsApp si collega
-    direttamente ad Excel". I testi digitati vengono dalla trascrizione. La camera vola: chat WhatsApp → chat di Claude → vista larga con il collegamento al
-    neon WhatsApp → Claude → Excel → foglio Excel che si compila. Schermo diviso: grafica sopra, chi parla sotto."""
+    """Reel "Apri WhatsApp e scrivi «…» … apri Claude e scrivi «…» … WhatsApp si collega direttamente ad Excel",
+    con la stessa sequenza del video di riferimento, una cosa alla volta:
+      1. una sola scheda verde sale dal basso inclinata; titolo con blur, pulsanti che scorrono da sinistra
+      2. le parole chiave si staccano dalla didascalia in alto e volano nella scheda diventando chip; il pulsante
+         rosa cade dall'alto ruotando; la camera deriva di lato
+      3. la camera si inclina in basso sul tasto 3D "Apri Claude": il cursore arriva, clicca, il neon si traccia
+      4. la camera torna su, il neon ricalca la scheda, giro 360° che la trasforma nella scheda di Claude, dove la
+         richiesta si scrive a tempo di parlato
+      5. tunnel di cornici al neon: la scheda rimpicciolisce e diventa l'icona di Claude; arrivano WhatsApp ed Excel
+         (icone piene, lucide, con ombra e riflesso) e una linea neon le collega con la testa luminosa
+    Schermo diviso: grafica sopra, chi parla sotto; didascalie come nel riferimento, piccole, in alto."""
     f = W.find
     wa1, scrivi1 = f("whatsapp"), f("scrivi")
-    io, fatto = f("io"), f("fatto")
-    msg_end = max((w for w in W.w if w["start"] < f("poi")["start"]), key=lambda w: w["start"])  # ultima parola del messaggio
-    apri2, cloud = f("apri", fatto["start"]), f("claude")
+    io, fatto, poi = f("io"), f("fatto"), f("poi")
+    msg_end = max((w for w in W.w if w["start"] < poi["start"]), key=lambda w: w["start"])  # ultima parola del messaggio
+    apri2, claude = f("apri", fatto["start"]), f("claude")
     ciao, me = f("ciao"), f("me", f("con")["start"])
-    ora, wa2, collega, diretta, excel = f("ora"), f("whatsapp", f("che")["start"]), f("collega"), f("direttamente"), f("excel")
+    ora, wa2, collega, diretta, ad, excel = f("ora"), f("whatsapp", f("che")["start"]), f("collega"), f("direttamente"), None, f("excel")
+    ad = f("ad", f("direttamente")["start"])  # non "adesso"
     clean = lambda w: re.sub(r"[.,]+$", "", w["text"])
-    sent1 = r3(msg_end["end"] + 0.1)
-    p1 = [dict(text=clean(w), at=r3(w["start"])) for w in W.w if io["start"] <= w["start"] <= msg_end["start"]]
-    p2 = [dict(text=clean(w), at=r3(w["start"])) for w in W.w if ciao["start"] <= w["start"] <= me["start"]]
-    send2 = r3(me["end"] + 0.08)
-    G = WA_WORLD
+    msg = " ".join(clean(w) for w in W.w if io["start"] <= w["start"] <= msg_end["start"])
+    flies = []
+
+    def fly(word, row, item):  # la parola vola dalla didascalia al chip; il chip si accende all'arrivo
+        flies.append((word["id"], "card", row, item, r3(word["start"] + 0.12)))
+        return r3(word["start"] + 0.5)
+
+    send = r3(msg_end["end"] + 0.05)
+    click = r3(claude["start"] - 0.05)
+    up = r3(click + 0.35)               # la camera torna sulla scheda
+    spin = r3(ciao["start"] - 0.42)     # giro 360°: a metà giro la scheda diventa quella di Claude
+    swap = r3(spin + 0.42)
+    page1 = dict(color="#1E6B45", rows=[
+        dict(type="label", text="WhatsApp", at=0.15, dot="#25D366"),
+        dict(type="title", text="Scrivi un messaggio", at=r3(scrivi1["start"] - 0.1)),
+        dict(type="seg", items=["Testo", "Foto", "Audio", "File"], at=r3(scrivi1["start"] + 0.15), active=0, active_at=r3(io["start"])),
+        dict(type="chips", items=[dict(text="WhatsApp"), dict(text=msg)], ats=[fly(wa1, 3, 0), fly(msg_end, 3, 1)]),
+        dict(type="button", text="Invia", at=send),
+    ])
+    page2 = dict(color="#9E4528", rows=[
+        dict(type="label", text="Claude", at=swap, dot="#F2A07B"),
+        dict(type="title", words=[dict(text=w["text"], at=r3(max(w["start"], swap))) for w in W.w if ciao["start"] <= w["start"] <= me["start"]]),
+        dict(type="seg", items=["Chat", "App", "File", "Web"], at=r3(swap + 0.2), active=1, active_at=r3(f("vieni")["start"])),
+        dict(type="chips", items=[dict(text="WhatsApp"), dict(text="Excel")], ats=[r3(f("qui")["start"]), r3(f("con")["start"] + 0.1)]),
+        dict(type="button", text="Invia", at=r3(me["end"] + 0.02), color="#F2EFE9", text_color="#3A1A0E"),
+    ])
+    card_pos = [0, 0.6, 0]
+    tun = r3(ora["start"] - 0.05)
     panels = [
-        dict(id="wa", kind="wachat", born=r3(scrivi1["start"] - 0.6), enter="rise", contact="Assistente", avatar="#D97757",
-             prompt=p1, send=sent1, read=r3(fatto["start"]), traces=[r3(sent1 + 0.1)], **G["wa"]),
-        dict(id="chat", kind="chat", born=r3(apri2["start"] - 0.3), enter="rise", side="#1a1918", prompt=p2, send=send2,
-             reply=[dict(text="Certo! Collego WhatsApp a Excel:", at=r3(send2 + 0.35)),
-                    dict(text="WhatsApp", at=r3(wa2["start"]), dot="#25D366"),
-                    dict(text="Excel", at=r3(collega["start"]), dot="#107C41")], **G["chat"]),
-        dict(id="sheet", kind="sheet", born=r3(ora["start"] + 0.1), enter="rise", title="Contatti.xlsx",
-             header=["Nome", "Messaggio", "Fonte", "Ora"],
-             rows=[dict(cells=["Marco", "Info sui prezzi", "WhatsApp", "09:12"], at=-1),
-                   dict(cells=["Giulia", "Prenotazione", "WhatsApp", "09:30"], at=-1),
-                   dict(cells=[clean(msg_end), " ".join(w["text"] for w in p1), "WhatsApp", "09:41"], at=r3(diretta["start"] + 0.25), flash=r3(excel["start"]))],
-             traces=[r3(excel["start"])], **G["sheet"]),
+        dict(id="card", kind="card", pages=[dict(at=-1e9, page=page1), dict(at=swap, page=page2)], page=page1,
+             born=-0.45, enter="rise", pos=card_pos, rot=[0, 0, 0], w=6.4, spins=[[spin, 0.85]],
+             exit=r3(tun + 0.35), exit_dur=0.45, traces=[r3(up + 0.05)]),
+        dict(id="key", kind="keycap", text="Apri Claude", side_text="Annulla", born=r3(fatto["start"] - 0.3), enter="pop",
+             click=click, floor=False, pos=[0, -6.2, -1.5], rot=[-1.0, 0, 0], w=3.2),
+        dict(id="tunnel", kind="tunnel", born=r3(tun - 0.1), enter="pop", pos=[0, 0.6, 14.5], rot=[0, 0, 0], n=5, gap=3.4, size=5.8, w=5.8,
+             exit=r3(wa2["start"] + 0.2), exit_dur=0.4),
     ]
-    for i, (style, pos, rot, w) in enumerate(G["fillers"]):
-        panels.append(dict(id=f"fill{i}", kind="filler", style=style, pos=pos, rot=rot, w=w, born=r3(0.6 + 0.2 * i), enter="pop"))
-    tiles = [("whatsapp", [-3.4, 3.1, 0.9], [r3(wa2["start"])]), ("claude", [11.4, 9.0, -4.4], []),
-             ("excel", [17.7, 3.1, 0.9], [r3(excel["start"])])]
-    for i, (ty_, pos, pulses) in enumerate(tiles):
-        panels.append(dict(id=f"t_{ty_}", kind="tile", type=ty_, born=r3(ora["start"] + 0.1 + 0.12 * i), enter="pop", pos=pos,
-                           rot=[0, 0, 0], w=1.5, pulses=pulses, floor=False))
-    panels.append(dict(id="link", kind="link", pos=[0, 0, 0], at=r3(collega["start"] - 0.1), dur=0.8,
-                       points=[[2.6, 2.2, -0.4], [4.4, 4.0, -2.4], [7, 4.6, -4.4], [9.6, 4.0, -2.4], [11.4, 2.2, -0.4]], thick=0.05))
+    icons = [("claude", 0.0, r3(tun + 0.55), None), ("whatsapp", -3.4, r3(wa2["start"] - 0.05), [r3(collega["start"] - 0.1)]),
+             ("excel", 3.4, r3(ad["start"] - 0.1), [r3(excel["start"])])]
+    for ty_, x, born, pulses in icons:
+        panels.append(dict(id=f"t_{ty_}", kind="tile", type=ty_, born=born, enter="pop", pos=[x, 0.6, 0], rot=[0, 0, 0], w=2.2,
+                           trace=r3(excel["start"] if ty_ == "excel" else born + 0.25), pulses=pulses or [], floor=True))
+    # linea neon: parte da WhatsApp, passa sotto Claude e arriva a Excel ("si collega direttamente ad Excel")
+    panels.append(dict(id="link", kind="link", pos=[0, 0, 0], at=r3(collega["start"] - 0.05), dur=r3(excel["start"] - collega["start"] + 0.05),
+                       points=[[-3.4, -0.85, 0.2], [-3.4, -1.9, 0.2], [3.4, -1.9, 0.2], [3.4, -0.85, 0.2]], corner=0.55, thick=0.045))
+    panels.append(dict(id="link2", kind="link", pos=[0, 0, 0], at=r3(collega["start"] + 0.35), dur=0.35,
+                       points=[[0, -0.85, 0.2], [0, -1.9, 0.2]], thick=0.045))
     shots = [
-        dict(t=0.0, cut=True, pos=[7, 3.5, 40], look=[7, 3.2, -3], orbit=0.03),
-        # oy < 0: la finestra sta più in alto e i sottotitoli sulla giuntura non coprono il campo di input
-        dict(t=r3(scrivi1["start"] - 0.35), dur=0.9, target="wa", fit=0.9, oy=-0.13, arc=0.3),
-        dict(t=r3(apri2["start"] - 0.1), dur=0.9, target="chat", fit=0.9, oy=-0.13, arc=0.45),
-        dict(t=r3(ora["start"] + 0.2), dur=1.1, pos=[7, 2.8, 40], look=[7, 3.3, -2], arc=0.0, push=0.06),
-        dict(t=r3(diretta["start"] + 0.15), dur=0.9, target="sheet", fit=0.9, oy=-0.12, yaw=-0.06, arc=0.2),
+        # 1. la scheda sale: vista dal basso, poi frontale (come i fotogrammi 2→3 del riferimento)
+        dict(t=0.0, cut=True, target="card", fit=0.92, yaw=-0.18, pitch=0.24, oy=-0.08, push=0.05),
+        dict(t=0.55, dur=1.2, target="card", fit=0.86, oy=-0.1, arc=0.05),
+        # 2. deriva laterale mentre arrivano i chip e il pulsante
+        dict(t=r3(io["start"] - 0.2), dur=1.4, target="card", fit=0.84, yaw=0.2, oy=-0.1, arc=0.0),
+        # 3. si inclina in basso sul tasto 3D
+        dict(t=r3(fatto["start"] - 0.35), dur=0.75, target="key", fit=1.5, yaw=0.35, pitch=-0.2, arc=0.05),
+        # 4. torna sulla scheda: neon e giro 360°
+        dict(t=up, dur=0.7, target="card", fit=0.86, oy=-0.1, arc=0.05),
+        dict(t=r3(spin + 0.9), dur=1.3, target="card", fit=0.84, yaw=-0.18, oy=-0.1, arc=0.0),
+        # 5. tunnel di cornici, poi le tre icone collegate
+        dict(t=tun, dur=0.6, pos=[0, 0.7, 26], look=[0, 0.6, 0], arc=0.0, push=0.0, orbit=0.0),
+        dict(t=r3(wa2["start"] - 0.25), dur=0.9, pos=[0, 1.4, 21], look=[0, -0.1, 0], arc=0.0, push=0.08, orbit=0.03),
     ]
-    h_end = r3(scrivi1["start"] - 0.05)
-    # partono a -0.45 s: al frame 0 (miniatura) le icone sono già sulla mensola
-    hud = [dict(type="shelf", start=-0.45, end=h_end, x=540, y=850, size=170, width=700)]
-    for i, ty_ in enumerate(["whatsapp", "claude", "excel"]):
-        hud.append(dict(type=ty_, start=-0.45, delay=r3(0.05 + 0.1 * i), end=h_end, x=310 + i * 230, y=760, size=165,
-                        pulses=[r3(wa1["start"])] if ty_ == "whatsapp" else []))
-    return dict(S=0.0, E=dur, S2=dur, stages=[[0.0, dur]], layout=[], panels=panels, shots=shots, hud=hud,
-                emph=sorted([wa1["start"], cloud["start"], excel["start"]]),
-                hook=dict(start=0.0, end=r3(h_end + 0.1), text=v.get("hook", "COLLEGA WHATSAPP A EXCEL CON CLAUDE")))
+    hud = words_items(W, dur, [(0.0, dur)], flies, [], x=540, y=120, px=52, max_words=4)
+    return dict(S=0.0, E=dur, S2=dur, stages=[[0.0, dur]], layout=[], panels=panels, shots=shots, hud=hud, hud_captions=True,
+                emph=sorted([wa1["start"], claude["start"], excel["start"]]), hook=None)
 
 
 PLANS = {"demo": plan, "wa_excel": plan_wa_excel}
 
 
-def words_items(W, dur, intervals, flies, layout):
+def words_items(W, dur, intervals, flies, layout, x=None, y=1006, px=46, max_words=4):
     """Didascalie 3D (solo YouTube, solo sulla grafica): gruppi brevi di parole che arrivano a quote diverse
     e si allineano, in alto al centro. Le parole-chiave volano nella scheda e diventano chip."""
     fly = {wid: dict(card=card, row=row, item=it, t=t) for wid, card, row, it, t in flies}
@@ -272,7 +296,7 @@ def words_items(W, dur, intervals, flies, layout):
     for i, w in enumerate(ws):
         cur.append(w)
         nxt = ws[i + 1] if i + 1 < len(ws) else None
-        if (not nxt or len(cur) >= 4 or re.search(r"[.,!?;:]$", w["text"]) or nxt["start"] - w["end"] >= 0.3 or w["id"] in fly
+        if (not nxt or len(cur) >= max_words or re.search(r"[.,!?;:]$", w["text"]) or nxt["start"] - w["end"] >= 0.3 or w["id"] in fly
                 or any(w["start"] < b <= nxt["start"] for b in brk)):
             groups.append(cur); cur = []
     out = []
@@ -281,7 +305,7 @@ def words_items(W, dur, intervals, flies, layout):
         nxt = groups[gi + 1][0]["start"] - 0.07 if gi + 1 < len(groups) else dur
         lim = min(b for a, b in intervals if a <= g[0]["start"] < b)
         ge = r3(min(max(g[-1]["end"] + 0.35, gs + 0.6), nxt, lim, dur))
-        out.append(dict(type="words", start=gs, end=ge, x=YT_CAP_X.get(mode_at(g[0]["start"]), 960), y=1006, px=46,
+        out.append(dict(type="words", start=gs, end=ge, x=x if x is not None else YT_CAP_X.get(mode_at(g[0]["start"]), 960), y=y, px=px,
                         words=[dict(text=re.sub(r"[.,;:]+$", "", w["text"]), at=r3(w["start"]), **({"fly": fly[w["id"]]} if w["id"] in fly else {}))
                                for w in g]))
     return out
@@ -414,7 +438,7 @@ def words_html(text, cls, base_id, accent=None):
 
 
 def gfx_composition(fmt, P, Wd, Hd, dur, theme, v):
-    if fmt != "reel":
+    if fmt != "reel" or not P.get("hook"):
         return None
     js = []
     h = P["hook"]
@@ -561,7 +585,7 @@ def main():
         gfx_host = (f'<div id="gfx" data-composition-id="gfx" data-composition-src="compositions/gfx.html" data-start="0" data-duration="{dur}" '
                     f'data-track-index="2" data-track-kind="graphics" data-width="{Wd}" data-height="{Hd}" style="z-index:4"></div>')
     caps_host = ""
-    if a.format == "reel":
+    if a.format == "reel" and not P.get("hud_captions"):
         (out / "compositions/caps.html").write_text(caps_composition(W, Wd, Hd, dur, theme, v))
         caps_host = (f'<div id="caps" data-composition-id="caps" data-composition-src="compositions/caps.html" data-start="0" '
                      f'data-duration="{dur}" data-track-index="3" data-track-kind="captions" data-width="{Wd}" data-height="{Hd}" style="z-index:5"></div>')
