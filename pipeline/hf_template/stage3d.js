@@ -86,6 +86,29 @@ const glowMat = (color, opacity, additive = true) => new THREE.MeshBasicMaterial
 const rbox = (w, h, d, r, m) => { const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, r), m); mesh.castShadow = true; mesh.receiveShadow = true; return mesh; };
 
 const NEON = new THREE.Color(CFG.colors.neon || "#FF9A4A");
+function linkTrace(points, thick, color) { // collegamento al neon tra due finestre, con impulsi che viaggiano
+  const curve = new THREE.CatmullRomCurve3(points.map(v3)), SEG = 400, RAD = 6;
+  const col = new THREE.Color(color || NEON);
+  const layers = [
+    [thick, new THREE.MeshBasicMaterial({ color: 0xfff6ea, transparent: true, depthWrite: false })],
+    [thick * 3.2, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false })],
+    [thick * 9, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.16, blending: THREE.AdditiveBlending, depthWrite: false })],
+  ];
+  const g = new THREE.Group();
+  const meshes = layers.map(([rad, m]) => { const mesh = new THREE.Mesh(new THREE.TubeGeometry(curve, SEG, rad, RAD, false), m); g.add(mesh); return mesh; });
+  const base = layers.map(([, m]) => m.opacity);
+  const dots = [0, 1, 2].map(() => {
+    const d = new THREE.Group();
+    d.add(new THREE.Mesh(new THREE.SphereGeometry(thick * 3, 16, 12), new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })));
+    d.add(new THREE.Mesh(new THREE.SphereGeometry(thick * 9, 16, 12), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false })));
+    g.add(d); return d;
+  });
+  return { group: g, curve, set(p, alpha, flow) {
+    g.visible = p > 0.002 && alpha > 0.002;
+    meshes.forEach((m, i) => { m.geometry.setDrawRange(0, Math.floor(p * SEG) * RAD * 6); m.material.opacity = base[i] * alpha; });
+    dots.forEach((d, i) => { const u = flow == null ? -1 : (flow * 0.9 + i / 3) % 1; d.visible = u >= 0 && p >= 1; if (d.visible) d.position.copy(curve.getPointAt(u)); });
+  } };
+}
 function neonTrace(w, h, r, thick) { // contorno al neon che si "disegna" (drawRange)
   const pts = rrShape(w, h, r).getSpacedPoints(260).map((p) => new V3(p.x, p.y, 0));
   const curve = new THREE.CatmullRomCurve3(pts, true);
@@ -189,7 +212,35 @@ const GLYPH = {
     } };
   },
 };
-const TILE = Object.assign({ calendar: "#22C55E", checklist: "#8B5CF6", timer: "#EF4444", chart: "#3B82F6" }, CFG.tiles || {});
+GLYPH.whatsapp = (m) => { // fumetto bianco con cornetta
+  const g = new THREE.Group();
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.15, 24, 96), m.paper); g.add(ring);
+  const tail = rbox(0.42, 0.42, 0.3, 0.08, m.paper); tail.position.set(-0.72, -0.72, 0); tail.rotation.z = 0.5; g.add(tail);
+  const hs = new THREE.Group(); hs.rotation.z = -0.75; g.add(hs);
+  const grip = rbox(0.2, 0.62, 0.2, 0.09, m.paper); hs.add(grip);
+  for (const sgn of [-1, 1]) { const ear = rbox(0.34, 0.24, 0.22, 0.09, m.paper); ear.position.set(0.12, sgn * 0.36, 0); hs.add(ear); }
+  return { group: g, update(lt) { hs.rotation.z = -0.75 + Math.sin(lt * 7) * 0.12 * Math.exp(-lt * 0.8); } };
+};
+GLYPH.claude = (m) => { // scintilla di Claude: raggi in rilievo
+  const g = new THREE.Group(), rays = new THREE.Group(); g.add(rays);
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 + (hash(i + 5) - 0.5) * 0.15, len = 0.75 + hash(i + 9) * 0.25;
+    const r = rbox(0.2, len, 0.18, 0.09, m.paper); r.position.set(Math.sin(a) * (0.12 + len / 2), Math.cos(a) * (0.12 + len / 2), 0); r.rotation.z = -a; rays.add(r);
+  }
+  return { group: g, update(lt) { rays.rotation.z = -lt * 0.5; } };
+};
+GLYPH.excel = (m) => { // foglio con griglia + piastra con la X
+  const g = new THREE.Group();
+  const sheet = rbox(1.5, 1.8, 0.12, 0.08, m.paper); sheet.position.set(0.32, 0, 0); g.add(sheet);
+  for (let i = 0; i < 4; i++) { const l = rbox(1.1, 0.06, 0.04, 0.02, m.muted); l.position.set(0.42, 0.6 - i * 0.4, 0.08); g.add(l); }
+  const vl = rbox(0.06, 1.5, 0.04, 0.02, m.muted); vl.position.set(0.62, 0, 0.08); g.add(vl);
+  const plate = new THREE.Group(); plate.position.set(-0.42, 0, 0.18); g.add(plate);
+  plate.add(rbox(1.15, 1.15, 0.22, 0.14, m.ink));
+  for (const sgn of [-1, 1]) { const b = rbox(0.18, 0.86, 0.12, 0.06, m.paper); b.position.z = 0.14; b.rotation.z = sgn * 0.6; plate.add(b); }
+  return { group: g, update(lt) { plate.position.z = 0.18 + Math.max(0, Math.sin(lt * 2.2)) * 0.12; } };
+};
+const TILE = Object.assign({ calendar: "#22C55E", checklist: "#8B5CF6", timer: "#EF4444", chart: "#3B82F6",
+  whatsapp: "#25D366", claude: "#D97757", excel: "#107C41" }, CFG.tiles || {});
 const WHITE = new THREE.Color(0xffffff);
 function glyphMats(base) {
   const dark = base.clone().multiplyScalar(0.5);
@@ -425,6 +476,136 @@ function drawChat(g, P, t) {
   });
 }
 
+// --- chat WhatsApp (tema scuro) ---
+const WAW = 1300, WAH = 960;
+function typedWords(g, words, t, x0, y0, maxW, fade, color) { // parole che "poppano" nel campo di input
+  const pw = wrapWords(g, words, maxW);
+  for (const w of pw) {
+    const s = spring((t - w.at + 0.05) / 0.45, 0.45);
+    if (s <= 0.01 || w.line > 1) continue;
+    const wx = x0 + w.x, wy = y0 + w.line * 56;
+    withXform(g, wx + w.ww / 2, wy, 0.6 + 0.4 * s, 0, clamp01(s * 2) * fade, () => { g.fillStyle = color; g.fillText(w.text, wx, wy + (1 - s) * 12); });
+  }
+  return pw;
+}
+function drawTicks(g, x, y, color) {
+  g.save(); g.strokeStyle = color; g.lineWidth = 4; g.lineCap = "round"; g.lineJoin = "round";
+  for (const dx of [0, 13]) { g.beginPath(); g.moveTo(x + dx, y); g.lineTo(x + dx + 7, y + 8); g.lineTo(x + dx + 22, y - 9); g.stroke(); }
+  g.restore();
+}
+function drawWA(g, P, t) {
+  const R = 44;
+  g.clearRect(0, 0, WAW, WAH);
+  g.save(); rr(g, 0, 0, WAW, WAH, R); g.clip();
+  g.fillStyle = "#0B141A"; g.fillRect(0, 0, WAW, WAH);
+  g.fillStyle = "rgba(255,255,255,0.035)"; // trama dello sfondo
+  for (let i = 0; i < 90; i++) { const x = hash(i * 3) * WAW, y = 140 + hash(i * 3 + 1) * (WAH - 280), r = 6 + hash(i * 3 + 2) * 14; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill(); }
+  // intestazione
+  g.fillStyle = "#202C33"; g.fillRect(0, 0, WAW, 130);
+  g.beginPath(); g.arc(110, 65, 42, 0, Math.PI * 2); g.fillStyle = P.avatar || "#25D366"; g.fill();
+  g.font = `700 40px ${FONT}`; g.fillStyle = "#ffffff"; g.textBaseline = "middle"; g.textAlign = "center"; g.fillText((P.contact || "A")[0], 110, 67); g.textAlign = "left";
+  g.font = `600 40px ${FONT}`; g.fillStyle = "#E9EDEF"; g.fillText(P.contact || "Assistente", 175, 50);
+  g.font = `400 30px ${FONT}`; g.fillStyle = "#8696A0"; g.fillText(t >= P.send && t < (P.read ?? 1e9) + 0.6 ? "sta scrivendo…" : "online", 175, 92);
+  g.font = `400 30px ${FONT}`; g.fillStyle = "#8696A0"; g.fillText("WhatsApp", WAW - 200, 65);
+  // messaggio inviato: dal campo di input sale nella bolla verde
+  const send = P.send, sent = easeInOut(prog(t, send, 0.5));
+  g.font = `500 46px ${FONT}`;
+  const pw = wrapWords(g, P.prompt, WAW - 520);
+  let maxX = 0; for (const w of pw) maxX = Math.max(maxX, w.x + w.ww);
+  const nL = pw.length ? pw[pw.length - 1].line + 1 : 1;
+  if (sent > 0) {
+    const bw = maxX + 250, bh = nL * 60 + 50, bx = WAW - 50 - bw, by = lerp(WAH - 230, 190, sent);
+    withXform(g, bx + bw / 2, by + bh / 2, lerp(0.9, 1, sent), 0, sent, () => {
+      rr(g, bx, by, bw, bh, 26); g.fillStyle = "#005C4B"; g.fill();
+      g.font = `500 46px ${FONT}`; g.fillStyle = "#E9EDEF"; g.textBaseline = "middle";
+      const lines = []; for (const w of pw) (lines[w.line] = lines[w.line] || []).push(w.text);
+      lines.forEach((ln, i) => g.fillText(ln.join(" "), bx + 30, by + 52 + i * 60));
+      g.font = `400 26px ${FONT}`; g.fillStyle = "rgba(233,237,239,0.6)"; g.fillText(P.time || "09:41", bx + bw - 160, by + bh - 28);
+      const read = P.read != null && t >= P.read;
+      drawTicks(g, bx + bw - 72, by + bh - 28, read ? "#53BDEB" : "rgba(233,237,239,0.6)");
+    });
+  }
+  // messaggi in arrivo
+  let iy = 190 + nL * 60 + 90;
+  for (const m of P.incoming || []) {
+    const s = spring((t - m.at) / 0.6, 0.5); if (s <= 0.01) continue;
+    g.font = `500 44px ${FONT}`;
+    const tw = g.measureText(m.text).width, bw = tw + 80, bh = 104;
+    withXform(g, 50, iy + bh, s, 0, clamp01(s * 2), () => {
+      rr(g, 50, iy, bw, bh, 26); g.fillStyle = "#202C33"; g.fill();
+      g.fillStyle = "#E9EDEF"; g.textBaseline = "middle"; g.fillText(m.text, 90, iy + bh / 2);
+    });
+    iy += bh + 24;
+  }
+  // campo di input
+  const ix = 30, iyy = WAH - 140, iw = WAW - 190, ih = 104;
+  rr(g, ix, iyy, iw, ih, 52); g.fillStyle = "#2A3942"; g.fill();
+  const typed = P.prompt.some((w) => t >= w.at - 0.05);
+  g.font = `500 46px ${FONT}`; g.textBaseline = "middle";
+  if (!typed || sent >= 1) { g.fillStyle = "#8696A0"; g.fillText("Messaggio", ix + 50, iyy + ih / 2); }
+  if (sent < 1) typedWords(g, P.prompt, t, ix + 50, iyy + ih / 2, iw - 100, 1 - sent, "#E9EDEF");
+  const pulse = t >= send - 0.1 ? Math.exp(-(t - send + 0.1) * 6) * Math.sin(Math.min(Math.PI, (t - send + 0.1) * 12)) : 0;
+  const bxc = WAW - 82, byc = iyy + ih / 2;
+  withXform(g, bxc, byc, 1 - pulse * 0.22, 0, 1, () => {
+    g.beginPath(); g.arc(bxc, byc, 52, 0, Math.PI * 2); g.fillStyle = "#00A884"; g.fill();
+    g.fillStyle = "#ffffff"; g.beginPath(); g.moveTo(bxc - 22, byc - 24); g.lineTo(bxc + 28, byc); g.lineTo(bxc - 22, byc + 24); g.lineTo(bxc - 14, byc); g.closePath(); g.fill();
+  });
+  g.restore();
+  g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,0.08)"; rr(g, 1.5, 1.5, WAW - 3, WAH - 3, R); g.stroke();
+}
+
+// --- foglio Excel ---
+const SW = 1400, SH = 1000;
+function drawSheet(g, P, t) {
+  const R = 36, GREEN = "#107C41";
+  g.clearRect(0, 0, SW, SH);
+  g.save(); rr(g, 0, 0, SW, SH, R); g.clip();
+  g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, SW, SH);
+  g.fillStyle = GREEN; g.fillRect(0, 0, SW, 100);
+  rr(g, 40, 22, 56, 56, 10); g.fillStyle = "#ffffff"; g.fill();
+  g.strokeStyle = GREEN; g.lineWidth = 9; g.lineCap = "round"; g.beginPath(); g.moveTo(56, 38); g.lineTo(80, 62); g.moveTo(80, 38); g.lineTo(56, 62); g.stroke();
+  g.font = `600 38px ${FONT}`; g.fillStyle = "#ffffff"; g.textBaseline = "middle"; g.fillText(P.title || "Contatti.xlsx", 120, 52);
+  g.font = `500 30px ${FONT}`; g.fillStyle = "rgba(255,255,255,0.8)"; g.fillText("Excel", SW - 140, 52);
+  g.fillStyle = "#F3F2F1"; g.fillRect(0, 100, SW, 70);
+  for (let i = 0; i < 7; i++) { rr(g, 40 + i * 150, 122, 110, 26, 13); g.fillStyle = "#DCDAD8"; g.fill(); }
+  // dati e cella attiva
+  const cols = [70, 280, 520, 290, 240], rowsY = 300, RH = 86;
+  const xs = []; let acc = 0; for (const c of cols) { xs.push(acc); acc += c; }
+  const all = [{ cells: P.header, at: -1, head: true }].concat(P.rows || []);
+  let active = null, fx = "";
+  all.forEach((r, ri) => r.cells.forEach((c, ci) => { const at = r.at + ci * 0.14; if (!r.head && t >= at) { active = [ri, ci]; fx = c; } }));
+  // barra della formula
+  g.fillStyle = "#FFFFFF"; g.fillRect(0, 170, SW, 66); g.fillStyle = "#E1DFDD"; g.fillRect(0, 236, SW, 2);
+  g.font = `italic 600 30px ${SERIF}`; g.fillStyle = "#605E5C"; g.fillText("fx", 40, 204);
+  g.font = `500 32px ${FONT}`; g.fillStyle = "#201F1E"; g.fillText(fx, 110, 204);
+  // intestazioni di colonna/riga
+  g.fillStyle = "#F5F5F5"; g.fillRect(0, 238, SW, 62); g.fillRect(0, 238, cols[0], SH);
+  g.font = `600 28px ${FONT}`; g.fillStyle = "#605E5C"; g.textAlign = "center";
+  "ABCD".split("").forEach((L, i) => g.fillText(L, xs[i + 1] + cols[i + 1] / 2, 270));
+  for (let r = 0; r < 8; r++) g.fillText(String(r + 1), cols[0] / 2, rowsY + r * RH + RH / 2);
+  g.textAlign = "left";
+  g.strokeStyle = "#E1DFDD"; g.lineWidth = 2;
+  for (let r = 0; r <= 8; r++) { g.beginPath(); g.moveTo(0, rowsY + r * RH); g.lineTo(SW, rowsY + r * RH); g.stroke(); }
+  for (const x of xs.concat([acc])) { g.beginPath(); g.moveTo(x, 238); g.lineTo(x, SH); g.stroke(); }
+  all.forEach((r, ri) => {
+    const y = rowsY + ri * RH;
+    if (!r.head && r.flash != null) { const f = Math.exp(-Math.max(0, t - r.flash) * 1.4) * (t >= r.flash ? 1 : 0); if (f > 0.01) { g.fillStyle = `rgba(16,124,65,${0.22 * f})`; g.fillRect(cols[0], y, acc - cols[0], RH); } }
+    r.cells.forEach((c, ci) => {
+      const at = r.at + ci * 0.14, a = r.head ? 1 : easeOut(prog(t, at, 0.25));
+      if (a <= 0) return;
+      g.save(); g.globalAlpha = a; g.font = `${r.head ? 700 : 500} 34px ${FONT}`; g.fillStyle = r.head ? "#201F1E" : "#323130"; g.textBaseline = "middle";
+      g.beginPath(); g.rect(xs[ci + 1] + 4, y, cols[ci + 1] - 8, RH); g.clip();
+      g.fillText(c, xs[ci + 1] + 22, y + RH / 2 + (1 - a) * 14); g.restore();
+    });
+  });
+  if (active) {
+    const [ri, ci] = active, x = xs[ci + 1], y = rowsY + ri * RH;
+    g.strokeStyle = GREEN; g.lineWidth = 6; g.strokeRect(x + 1, y + 1, cols[ci + 1] - 2, RH - 2);
+    g.fillStyle = GREEN; g.fillRect(x + cols[ci + 1] - 9, y + RH - 9, 14, 14);
+  }
+  g.restore();
+}
+
 // --- finestre di contorno (grigie, come nel riferimento) ---
 const FW = 1300, FH2 = 850;
 function drawFiller(g, style, seed) {
@@ -459,13 +640,19 @@ function addPanel(P) {
   const root = new THREE.Group(); root.position.copy(v3(P.pos)); root.rotation.set(...(P.rot || [0, 0, 0]));
   const inner = new THREE.Group(); root.add(inner);
   const o = { P, root, inner, seed: hash(Object.keys(panels).length + 1), restPos: v3(P.pos), restRot: new THREE.Euler(...(P.rot || [0, 0, 0])) };
-  if (P.kind === "card" || P.kind === "chat" || P.kind === "filler") {
-    const [cw, ch] = P.kind === "chat" ? [QW, QH] : P.kind === "card" ? [CW, CH] : [FW, FH2];
+  if (P.kind === "link") {
+    o.link = linkTrace(P.points, P.thick || 0.05, P.color); scene.add(o.link.group); o.link.set(0, 0);
+    o.root.visible = false; panels[P.id] = o; return o;
+  }
+  if (["card", "chat", "filler", "wachat", "sheet"].includes(P.kind)) {
+    const [cw, ch] = { chat: [QW, QH], card: [CW, CH], filler: [FW, FH2], wachat: [WAW, WAH], sheet: [SW, SH] }[P.kind];
     const s = slabPanel(P, cw, ch);
     Object.assign(o, s); inner.add(s.slab, s.face, s.trace.group);
     if (P.kind === "card") { o.layout = layoutPage(P.page); s.sideMat.color.set(darken(P.page.color, 0.35)); }
     if (P.kind === "filler") { drawFiller(s.ctx, P.style, o.seed * 10); s.tex.needsUpdate = true; }
-    if (P.kind === "chat") { P.prompt.forEach((w) => { w.at = +w.at; }); }
+    if (P.kind === "chat" || P.kind === "wachat") { P.prompt.forEach((w) => { w.at = +w.at; }); }
+    if (P.kind === "wachat") s.sideMat.color.set("#0B141A");
+    if (P.kind === "sheet") s.sideMat.color.set("#0E5A30");
   } else if (P.kind === "tile") {
     const tm = buildTileMesh(P.type, P.trace != null); const k = P.w / 2.6; tm.group.scale.setScalar(k);
     inner.add(tm.group); Object.assign(o, { tm, w: P.w, h: P.w });
@@ -551,7 +738,12 @@ function panelState(o, t) {
   return { pos, sc, rx, ry, rz, lt };
 }
 function updatePanel(o, t) {
-  const st = panelState(o, t), P = o.P;
+  const P = o.P;
+  if (P.kind === "link") {
+    const p = easeInOut((t - P.at) / (P.dur || 0.8)), a = P.end != null ? 1 - clamp01((t - P.end) / 0.3) : 1;
+    o.link.set(t >= P.at ? p : 0, a, t >= P.at + (P.dur || 0.8) ? t - P.at : null); return;
+  }
+  const st = panelState(o, t);
   const vis = !!st && st.sc > 0.002;
   o.root.visible = vis;
   if (o.blob) { o.blob.visible = o.pool.visible = vis; }
@@ -560,6 +752,8 @@ function updatePanel(o, t) {
   if (o.blob) { const k = clamp01(st.sc) * clamp01(1 - (o.restPos.y - st.pos.y) / 6); o.blob.material.opacity = 0.65 * k; o.pool.material.opacity = 0.28 * k; }
   if (P.kind === "card") { drawCard(o.ctx, P.page, o.layout, t, o.seed); o.tex.needsUpdate = true; }
   if (P.kind === "chat") { drawChat(o.ctx, P, t); o.tex.needsUpdate = true; }
+  if (P.kind === "wachat") { drawWA(o.ctx, P, t); o.tex.needsUpdate = true; }
+  if (P.kind === "sheet") { drawSheet(o.ctx, P, t); o.tex.needsUpdate = true; }
   if (o.trace && P.kind !== "keycap") {
     let tp = 0, ta = 0;
     for (const tr of P.traces || []) if (t >= tr && t < tr + 2.6) { tp = easeInOut((t - tr) / 0.8); ta = 1 - clamp01((t - tr - 2.1) / 0.5); }
@@ -567,7 +761,8 @@ function updatePanel(o, t) {
   }
   if (P.kind === "tile") {
     o.tm.update(st.lt);
-    if (o.tm.trace) o.tm.trace.set(easeInOut((t - P.trace) / 0.8), 1);
+    for (const pt of P.pulses || []) if (t >= pt && t < pt + 1) o.inner.scale.multiplyScalar(1 + 0.25 * Math.exp(-(t - pt) * 5) * Math.sin((t - pt) * 16));
+    if (o.tm.trace && P.trace != null) o.tm.trace.set(easeInOut((t - P.trace) / 0.8), 1);
     if (o.label) { const s = spring((t - P.label_at) / 0.7, 0.4); o.label.mesh.visible = o.labelGlow.visible = s > 0.01;
       o.label.mesh.scale.setScalar(1); const lh = P.w * 0.62; o.label.mesh.scale.set(lh * o.label.aspect * Math.max(1e-3, s), lh * Math.max(1e-3, s), 1); o.labelGlow.material.opacity = 0.3 * clamp01(s); }
   }
@@ -612,7 +807,7 @@ function held(i, t) { // inquadratura tenuta: dolly-in lento e piccola orbita (m
   off.applyAxisAngle(Y, (sh.orbit ?? 0.05) * Math.sin(lt * 0.45 + i));
   off.multiplyScalar(1 - (sh.push ?? 0.07) * easeOut(lt / 4));
   const pos = P0.look.clone().add(off); pos.y += Math.sin(lt * 0.7 + i) * off.length() * 0.008;
-  return { pos, look: P0.look.clone() };
+  return { pos, look: P0.look.clone(), off: [sh.sx || 0, sh.sy || 0] };
 }
 function cameraAt(t) {
   let i = 0;
@@ -627,7 +822,9 @@ function cameraAt(t) {
     const dist = lerp(A.pos.distanceTo(A.look), B.pos.distanceTo(B.look), u);
     pos.addScaledVector(back, Math.sin(u * Math.PI) * dist * (sh.arc ?? 0.45));
     pos.y += Math.sin(u * Math.PI) * (sh.lift || 0);
-    return { pos, look };
+    // il centro ottico scivola verso la metà libera dello schermo (YouTube: grafica a sx/dx/sotto)
+    const off = [lerp(A.off[0], sh.sx || 0, u), lerp(A.off[1], sh.sy || 0, u)];
+    return { pos, look, off };
   }
   return held(i, t);
 }
@@ -667,7 +864,7 @@ function updateWords(wd, t) {
     if (w.fly && panels[w.fly.card] && panels[w.fly.card].root.visible) { // vola dentro la scheda e diventa un chip
       const f = easeInOut((t - w.fly.t) / 0.4);
       if (f > 0) {
-        const tgt = camera.worldToLocal(cardPointWorld(w.fly.card, w.fly.row, w.fly.item));
+        const tgt = camera.worldToLocal(cardPointWorld(w.fly.card, w.fly.row, w.fly.item)).sub(hud.position);
         p.lerp(tgt, f); sc = lerp(1, 0.8, f); alpha *= 1 - clamp01((f - 0.75) / 0.25);
         p.y += Math.sin(f * Math.PI) * wd.hh * 0.9;
       }
@@ -698,7 +895,9 @@ function updateHudTile(T, t) {
   const lt = t - t0, out = 1 - easeIn((t - (it.end - 0.28)) / 0.28);
   if (it.type === "shelf") { const k = Math.max(1e-4, out); g.scale.set(Math.max(1e-4, spring(lt / 0.8, 0.55)) * k, k, k); g.rotation.x = 0.25; return; }
   const s = Math.max(1e-4, spring(lt / 0.95, 0.4) * out);
-  g.scale.setScalar(s);
+  let bump = 1;
+  for (const pt of it.pulses || []) if (t >= pt && t < pt + 1) bump += 0.3 * Math.exp(-(t - pt) * 5) * Math.sin((t - pt) * 16);
+  g.scale.setScalar(s * bump);
   g.position.y = (1 - easeOut(lt / 0.6)) * -size * 0.3 + Math.sin(lt * 1.9 + seed * 6) * size * 0.02;
   g.rotation.y = -0.85 * (1 - easeOut(lt / 1.3)) + Math.sin(lt * 0.9 + seed * 6) * 0.2;
   g.rotation.x = 0.08 + Math.sin(lt * 1.3 + seed) * 0.04;
@@ -729,7 +928,11 @@ function renderAt(t) {
   }
   dustGeo.attributes.position.needsUpdate = true;
   const cam = cameraAt(t);
-  camera.position.copy(cam.pos); camera.lookAt(cam.look); camera.updateMatrixWorld(true);
+  camera.position.copy(cam.pos); camera.lookAt(cam.look);
+  const [ox, oy] = cam.off;
+  if (SHIFT || ox || oy) camera.setViewOffset(W, FH, -ox, -oy, W, H); else camera.clearViewOffset();
+  hud.position.set(-ox * PX(HUD_D), oy * PX(HUD_D), 0); // le didascalie restano dove sono in pixel
+  camera.updateMatrixWorld(true);
   key.position.copy(cam.look).add(new V3(8 + Math.sin(t * 0.6) * 4, 14, 10)); key.target.position.copy(cam.look);
   for (const id in panels) updatePanel(panels[id], t);
   scene.updateMatrixWorld(true);

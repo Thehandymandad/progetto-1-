@@ -1,0 +1,6 @@
+{
+ "_note": "Reel di prova sulla clip IMG_0695 (coreografia: build_hf.py --plan wa_excel).",
+ "variants": [
+  {"id": "v01", "hook": "COLLEGA WHATSAPP A EXCEL CON CLAUDE", "gap": 0.30, "rate": 1.0, "caption_style": "pop", "zoom": 1.0, "foot_y": 30}
+ ]
+}

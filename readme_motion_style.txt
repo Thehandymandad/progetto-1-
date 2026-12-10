@@ -28,8 +28,11 @@ Come lo applichiamo (v2, dopo il feedback: "mai nulla sul volto", "manca l'UI di
   del prompt entrano nel box a tempo di parlato, il tasto invio pulsa, il messaggio sale nella bolla, la
   scintilla "pensa" e la risposta appare parola per parola in serif. La prima scheda vola fuori dalla chat.
 - Mai nulla sul volto:
-  · YouTube 16:9 — la grafica è SOLO a tutto schermo: entrata = push-in + blur/fade del girato, uscita =
-    zoom-out di ritorno al girato pulito. Didascalie 3D in basso solo durante il palco; SRT completo a parte.
+  · YouTube 16:9 — la grafica va DI LATO o SOTTO, oppure A TUTTO SCHERMO se è troppo grande:
+    schede app a sinistra o a destra (alternate) con chi parla in una finestra arrotondata sul lato opposto, che
+    scivola dall'altra parte quando la grafica cambia lato; tasto finale sotto con chi parla in alto; chat di
+    Claude e tunnel (troppo grandi) a tutto schermo, con il girato che sparisce (push-in + blur) e torna pulito.
+    La camera 3D sposta il centro ottico sulla metà libera, le didascalie stanno sotto la grafica. SRT a parte.
   · Reel 9:16 — SCHERMO DIVISO: animazioni sopra (1080×960), chi parla sotto (girato reinquadrato), una linea
     arancio luminosa sulla giuntura e i sottotitoli bouncy parola per parola centrati sulla giuntura.
     Hook leggibile a frame 0 (testo + icone app sulla mensola) nella metà alta.

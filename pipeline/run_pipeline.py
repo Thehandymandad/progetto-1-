@@ -10,6 +10,8 @@ Uso:
   python3 -I pipeline/run_pipeline.py raw_footage/clip.mp4                # tutto
   python3 -I pipeline/run_pipeline.py raw_footage/clip.mp4 --only youtube
   python3 -I pipeline/run_pipeline.py raw_footage/clip.mp4 --only reels --variants v01,v03 --jobs 3
+  python3 -I pipeline/run_pipeline.py raw_footage/IMG_0695.mov --only reels --plan wa_excel --name IMG_0695 \
+          --variants-file brand_kit/reel_variants_IMG_0695.json      # clip diversa dal test
 """
 from __future__ import annotations
 import argparse, json, os, re, subprocess, sys
@@ -75,9 +77,13 @@ def main():
     ap.add_argument("--variants", default="", help="id separati da virgola (default: tutte)")
     ap.add_argument("--jobs", type=int, default=3, help="render HyperFrames in parallelo")
     ap.add_argument("--build-only", action="store_true", help="genera e verifica i progetti senza renderizzare")
+    ap.add_argument("--plan", default="demo", help="coreografia in build_hf.py (demo, wa_excel, …)")
+    ap.add_argument("--variants-file", type=Path, default=ROOT / "brand_kit/reel_variants.json")
+    ap.add_argument("--name", default="", help="clip diversa dal test: cartella di lavoro edit/<name>/ e output in output/*/<name>/")
     a = ap.parse_args()
     src = a.source.resolve()
-    edit = ROOT / "edit"
+    edit = ROOT / "edit" / a.name if a.name else ROOT / "edit"
+    out_sub = Path(a.name) if a.name else Path()
     os.chdir(ROOT)
 
     print("FASE 1 · trascrizione")
@@ -90,11 +96,11 @@ def main():
         base = base_for(src, edit, "youtube", YT_GAP)
         proj = edit / "hf/youtube"
         sh(PY + [ROOT / "pipeline/build_hf.py", "--format", "youtube", "--base", base, "--edl", edit / "edl_youtube.json",
-                 "--words", edit / "words_output_youtube.json", "--out", proj])
+                 "--words", edit / "words_output_youtube.json", "--plan", a.plan, "--out", proj])
         check(proj)
-        jobs.append((proj, ROOT / "output/youtube/YouTube_16x9_v01.mp4"))
+        jobs.append((proj, ROOT / "output/youtube" / out_sub / "YouTube_16x9_v01.mp4"))
     if a.only in ("reels", "all"):
-        variants = json.loads((ROOT / "brand_kit/reel_variants.json").read_text())["variants"]
+        variants = json.loads(a.variants_file.read_text())["variants"]
         if a.variants:
             keep = set(a.variants.split(","))
             variants = [v for v in variants if v["id"] in keep]
@@ -105,11 +111,11 @@ def main():
             base = base_for(src, edit, tag, gap)
             proj = edit / f"hf/reel_{v['id']}"
             sh(PY + [ROOT / "pipeline/build_hf.py", "--format", "reel", "--base", base, "--edl", edit / f"edl_{tag}.json",
-                     "--words", edit / f"words_output_{tag}.json", "--variant", json.dumps(v, ensure_ascii=False), "--out", proj])
+                     "--words", edit / f"words_output_{tag}.json", "--variant", json.dumps(v, ensure_ascii=False), "--plan", a.plan, "--out", proj])
             check(proj)
             # la variante principale va anche in output/reels/, tutte in trial_reels_ab/
             name = f"Reel_9x16_{v['id']}.mp4"
-            jobs.append((proj, ROOT / "output/reels/trial_reels_ab" / name))
+            jobs.append((proj, ROOT / "output/reels" / out_sub / "trial_reels_ab" / name))
     if a.build_only:
         return
     print(f"FASE 3 · render ({len(jobs)} video, {a.jobs} in parallelo)")
@@ -117,7 +123,7 @@ def main():
         results = list(ex.map(lambda j: render(*j), jobs))
     for r in results:
         if "Reel_9x16_v01" in r["file"]:
-            main_reel = ROOT / "output/reels/Reel_9x16_v01.mp4"
+            main_reel = ROOT / "output/reels" / out_sub / "Reel_9x16_v01.mp4"
             main_reel.write_bytes((ROOT / r["file"]).read_bytes())
     report = ROOT / "output/render_report.json"
     old = json.loads(report.read_text()) if report.exists() else []

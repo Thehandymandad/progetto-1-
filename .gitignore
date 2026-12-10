@@ -11,3 +11,9 @@ __pycache__/
 output/**/work-*/
 output/**/.*.hf-transaction-*
 *.premaster.mp4
+# clip personali dell'utente: il repository è pubblico, restano solo in locale
+raw_footage/*
+!raw_footage/test_talking_head.mp4
+edit/IMG_*/
+edit/transcripts/IMG_*.json
+output/**/IMG_*/
