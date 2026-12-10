@@ -80,18 +80,18 @@ function checkShape() {
 const CHECK_GEO = checkShape();
 
 const BUILD = {
-  calendar() {
+  calendar(m) {
     const g = new THREE.Group();
-    g.add(rbox(2.0, 1.9, 0.42, 0.14, mat.paper));
-    const head = rbox(2.04, 0.56, 0.5, 0.14, mat.accent); head.position.y = 0.7; g.add(head);
+    g.add(rbox(2.0, 1.9, 0.42, 0.14, m.paper));
+    const head = rbox(2.04, 0.56, 0.5, 0.14, m.accent); head.position.y = 0.7; g.add(head);
     for (const x of [-0.52, 0.52]) {
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.05, 16, 40), mat.metal);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.05, 16, 40), m.metal);
       ring.position.set(x, 1.0, 0); ring.rotation.y = Math.PI / 2; ring.castShadow = true; g.add(ring);
     }
     const days = [];
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
       const hl = r === 1 && c === 2;
-      const d = rbox(0.32, 0.24, 0.08, 0.04, hl ? mat.accent : mat.muted);
+      const d = rbox(0.32, 0.24, 0.08, 0.04, hl ? m.accent : m.muted);
       d.position.set(-0.62 + c * 0.41, 0.12 - r * 0.36, 0.22); g.add(d); if (hl) days.push(d);
     }
     return { group: g, update(lt) { // il giorno evidenziato "salta fuori" dal calendario
@@ -99,49 +99,49 @@ const BUILD = {
       days[0].position.z = 0.22 + p * 0.22; days[0].scale.setScalar(1 + p * 0.25);
     } };
   },
-  checklist() {
+  checklist(m) {
     const g = new THREE.Group();
-    g.add(rbox(1.7, 2.15, 0.24, 0.12, mat.accent2));
-    const sheet = rbox(1.42, 1.82, 0.06, 0.04, mat.paper); sheet.position.set(0, -0.08, 0.14); g.add(sheet);
-    const clip = rbox(0.72, 0.3, 0.22, 0.08, mat.ink); clip.position.set(0, 1.02, 0.12); g.add(clip);
+    g.add(rbox(1.7, 2.15, 0.24, 0.12, m.accent2));
+    const sheet = rbox(1.42, 1.82, 0.06, 0.04, m.paper); sheet.position.set(0, -0.08, 0.14); g.add(sheet);
+    const clip = rbox(0.72, 0.3, 0.22, 0.08, m.ink); clip.position.set(0, 1.02, 0.12); g.add(clip);
     const checks = [];
     for (let i = 0; i < 3; i++) {
       const y = 0.45 - i * 0.5;
-      const box = rbox(0.3, 0.3, 0.08, 0.05, mat.muted); box.position.set(-0.42, y, 0.2); g.add(box);
-      const line = rbox(0.62, 0.11, 0.05, 0.04, mat.muted); line.position.set(0.24, y, 0.19); g.add(line);
-      const ck = new THREE.Mesh(CHECK_GEO, mat.accent); ck.castShadow = true;
+      const box = rbox(0.3, 0.3, 0.08, 0.05, m.muted); box.position.set(-0.42, y, 0.2); g.add(box);
+      const line = rbox(0.62, 0.11, 0.05, 0.04, m.muted); line.position.set(0.24, y, 0.19); g.add(line);
+      const ck = new THREE.Mesh(CHECK_GEO, m.accent); ck.castShadow = true;
       ck.position.set(-0.42, y + 0.02, 0.3); ck.scale.setScalar(1.6); g.add(ck); checks.push(ck);
     }
     return { group: g, update(lt) { // le spunte arrivano una dopo l'altra
       checks.forEach((ck, i) => { const p = spring((lt - 0.45 - i * 0.28) / 0.8, 0.38); ck.scale.setScalar(Math.max(1e-4, p * 1.6)); });
     } };
   },
-  timer() {
+  timer(m) {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.36, 72), mat.paper);
+    const body = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.36, 72), m.paper);
     body.rotation.x = Math.PI / 2; body.castShadow = true; g.add(body);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.13, 24, 96), mat.accent); ring.castShadow = true; g.add(ring);
-    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.32, 32), mat.accent2);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.13, 24, 96), m.accent); ring.castShadow = true; g.add(ring);
+    const btn = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.32, 32), m.accent2);
     btn.position.y = 1.28; btn.castShadow = true; g.add(btn);
-    const crown = rbox(0.5, 0.14, 0.24, 0.05, mat.accent2); crown.position.y = 1.47; g.add(crown);
+    const crown = rbox(0.5, 0.14, 0.24, 0.05, m.accent2); crown.position.y = 1.47; g.add(crown);
     for (let i = 0; i < 12; i++) {
-      const tk = rbox(0.05, i % 3 ? 0.1 : 0.18, 0.04, 0.01, mat.ink);
+      const tk = rbox(0.05, i % 3 ? 0.1 : 0.18, 0.04, 0.01, m.ink);
       const a = (i / 12) * Math.PI * 2; tk.position.set(Math.sin(a) * 0.76, Math.cos(a) * 0.76, 0.2); tk.rotation.z = -a; g.add(tk);
     }
     const pivot = new THREE.Group(); pivot.position.z = 0.24; g.add(pivot);
-    const hand = rbox(0.07, 0.68, 0.05, 0.02, mat.accent); hand.position.y = 0.3; pivot.add(hand);
-    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 24), mat.ink);
+    const hand = rbox(0.07, 0.68, 0.05, 0.02, m.accent); hand.position.y = 0.3; pivot.add(hand);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.08, 24), m.ink);
     cap.rotation.x = Math.PI / 2; cap.position.z = 0.26; g.add(cap);
     return { group: g, update(lt) { pivot.rotation.z = -lt * 2.4; btn.position.y = 1.28 - Math.max(0, Math.sin(lt * 9)) * (lt < 0.7 ? 0.06 : 0); } };
   },
-  chart() {
+  chart(m) {
     const g = new THREE.Group();
-    const base = rbox(2.3, 0.14, 1.0, 0.06, mat.ink); base.position.y = -0.9; g.add(base);
+    const base = rbox(2.3, 0.14, 1.0, 0.06, m.ink); base.position.y = -0.9; g.add(base);
     const mk = (m, x) => { const p = new THREE.Group(); p.position.set(x, -0.83, 0); const b = rbox(0.68, 1, 0.68, 0.1, m); b.position.y = 0.5; p.add(b); g.add(p); return p; };
-    const b1 = mk(mat.muted, -0.5), b2 = mk(mat.accent, 0.5);
+    const b1 = mk(m.muted, -0.5), b2 = mk(m.accent, 0.5);
     const arrow = new THREE.Group();
-    const shaft = rbox(0.12, 0.5, 0.12, 0.05, mat.accent2); arrow.add(shaft);
-    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.32, 32), mat.accent2); tip.position.y = 0.38; tip.castShadow = true; arrow.add(tip);
+    const shaft = rbox(0.12, 0.5, 0.12, 0.05, m.accent2); arrow.add(shaft);
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.32, 32), m.accent2); tip.position.y = 0.38; tip.castShadow = true; arrow.add(tip);
     g.add(arrow);
     return { group: g, update(lt) { // la seconda barra raddoppia
       b1.scale.y = Math.max(1e-3, 0.85 * spring(lt / 0.7, 0.6));
@@ -159,43 +159,104 @@ function worldAt(px, py) {
 }
 function worldPerPx(py) { return (worldAt(W / 2 + 50, py).x - worldAt(W / 2 - 50, py).x) / 100; }
 
+// --- stile "app tile" (dal riferimento): tessera lucida colorata + simbolo bianco, alone e pozza di luce ---
+const TILE = Object.assign({ calendar: "#22C55E", checklist: "#8B5CF6", timer: "#EF4444", chart: "#3B82F6" }, CFG.tiles || {});
+const WHITE = new THREE.Color(0xffffff);
+function glyphMats(base) {
+  const dark = base.clone().multiplyScalar(0.5);
+  return {
+    paper: new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1 }),
+    accent: new THREE.MeshPhysicalMaterial({ color: dark, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.15 }),
+    accent2: new THREE.MeshPhysicalMaterial({ color: 0xf4f4f4, roughness: 0.3, clearcoat: 1 }),
+    ink: new THREE.MeshPhysicalMaterial({ color: dark.clone().multiplyScalar(0.6), roughness: 0.4, clearcoat: 0.6 }),
+    muted: new THREE.MeshStandardMaterial({ color: base.clone().lerp(WHITE, 0.55), roughness: 0.5 }),
+    metal: mat.metal,
+  };
+}
+// texture radiale procedurale (deterministica) per aloni e pozze di luce
+const GLOW_TEX = (() => {
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d"), r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  r.addColorStop(0, "rgba(255,255,255,1)"); r.addColorStop(0.35, "rgba(255,255,255,0.45)"); r.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = r; g.fillRect(0, 0, 256, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
+const glowMat = (color, opacity) => new THREE.MeshBasicMaterial({ color, map: GLOW_TEX, transparent: true, opacity,
+  blending: THREE.AdditiveBlending, depthWrite: false });
+
+function buildTile(type) {
+  const base = new THREE.Color(TILE[type] || "#F27A1A");
+  const g = new THREE.Group();
+  const tile = rbox(2.6, 2.6, 0.62, 0.56, new THREE.MeshPhysicalMaterial({ color: base, roughness: 0.22, clearcoat: 1,
+    clearcoatRoughness: 0.06, emissive: base, emissiveIntensity: 0.22 }));
+  g.add(tile);
+  // pannello frontale più chiaro: il "gradiente" lucido delle app
+  const face = rbox(2.3, 2.3, 0.08, 0.46, new THREE.MeshPhysicalMaterial({ color: base.clone().lerp(WHITE, 0.18), roughness: 0.18,
+    clearcoat: 1, clearcoatRoughness: 0.05, emissive: base, emissiveIntensity: 0.15 }));
+  face.position.z = 0.29; g.add(face);
+  const glyph = BUILD[type](glyphMats(base));
+  glyph.group.scale.setScalar(0.56); glyph.group.position.z = 0.42; g.add(glyph.group);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(6.5, 6.5), glowMat(base, 0.42)); halo.position.z = -0.6;
+  const pool = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 1.5), glowMat(base, 0.9)); pool.position.set(0, -1.75, 0.2); pool.rotation.x = -1.1;
+  return { group: g, extras: [halo, pool], update: glyph.update };
+}
+function buildShelf(it, unit) {  // mensola di vetro su cui "appoggiano" le icone
+  const w = it.width / (it.size / 2.9);
+  const g = new THREE.Group();
+  const glass = rbox(w, 0.34, 1.9, 0.16, new THREE.MeshPhysicalMaterial({ color: 0xcfe0ff, roughness: 0.12, metalness: 0,
+    clearcoat: 1, transparent: true, opacity: 0.32, emissive: 0x6c86b8, emissiveIntensity: 0.12 }));
+  g.add(glass);
+  const edge = rbox(w * 0.98, 0.05, 0.05, 0.02, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.75 }));
+  edge.position.set(0, 0.17, 0.95); g.add(edge);
+  return { group: g, extras: [], update() {} };
+}
+
 const ICONS = CFG.items.map((it, idx) => {
-  const built = BUILD[it.type]();
   const holder = new THREE.Group(); // posizione + ombra; "built.group" rimbalza dentro
   const center = worldAt(it.x, it.y);
   holder.position.copy(center);
-  const unit = (it.size * worldPerPx(it.y)) / 2.2; // 2.2 = ingombro dell'icona in unità
+  const unit = (it.size * worldPerPx(it.y)) / 2.9; // 2.9 = ingombro della tessera in unità
   holder.scale.setScalar(unit);
+  const built = it.type === "shelf" ? buildShelf(it, unit) : buildTile(it.type);
   holder.add(built.group);
+  for (const x of built.extras) holder.add(x);
   // Catcher d'ombra DIETRO l'icona (rivolto alla camera): la luce key proietta una drop shadow
   // reale e morbida sul girato o sullo sfondo, valida in qualsiasi punto dello schermo.
   const shadowMat = new THREE.ShadowMaterial({ opacity: 0.3, transparent: true });
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(7, 7), shadowMat);
-  floor.position.z = -0.75; floor.receiveShadow = true;
-  if (it.floor !== false) holder.add(floor);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), shadowMat);
+  floor.position.z = -0.9; floor.receiveShadow = true;
+  if (it.floor !== false && it.type !== "shelf") holder.add(floor);
   holder.visible = false; scene.add(holder);
   const seed = ((idx * 2654435761) % 1000) / 1000; // fase seminata per indice
-  return { it, built, holder, floor, shadowMat, seed };
+  const extraOpacity = built.extras.map((x) => x.material.opacity);
+  return { it, built, holder, floor, shadowMat, seed, extraOpacity };
 });
 
 function renderAt(t) {
   key.position.set(6 + Math.sin(t * 0.6) * 3.5, 9, 8); // la luce scorre: riflessi che si muovono sul clearcoat
   key.target.position.set(0, 0, 0);
   for (const I of ICONS) {
-    const { it, built, holder, shadowMat, seed } = I;
+    const { it, built, holder, shadowMat, seed, extraOpacity } = I;
     const t0 = it.start + (it.delay || 0);
     if (t < t0 || t >= it.end) { holder.visible = false; continue; }
     holder.visible = true;
     const lt = t - t0;
     const out = 1 - easeInCubic((t - (it.end - 0.28)) / 0.28); // uscita più rapida dell'entrata
-    const s = Math.max(1e-4, spring(lt / 0.95, 0.4) * out);
     const g = built.group;
+    if (it.type === "shelf") { // la mensola si allarga e si assesta, senza ruotare
+      const k = Math.max(1e-4, out);
+      g.scale.set(Math.max(1e-4, spring(lt / 0.8, 0.55)) * k, k, k);
+      g.rotation.x = 0.18;
+      continue;
+    }
+    const s = Math.max(1e-4, spring(lt / 0.95, 0.4) * out);
     g.scale.setScalar(s);
     g.position.y = (1 - easeOutCubic(lt / 0.6)) * -0.9 + Math.sin(lt * 1.9 + seed * 6) * 0.05;
-    g.rotation.y = -0.95 * (1 - easeOutCubic(lt / 1.3)) + Math.sin(lt * 0.9 + seed * 6) * 0.22 + (it.yaw || 0);
-    g.rotation.x = 0.1 + Math.sin(lt * 1.3 + seed) * 0.04;
-    g.rotation.z = (1 - spring(lt / 0.9, 0.35)) * 0.35;
+    g.rotation.y = -0.85 * (1 - easeOutCubic(lt / 1.3)) + Math.sin(lt * 0.9 + seed * 6) * 0.2 + (it.yaw || 0);
+    g.rotation.x = 0.08 + Math.sin(lt * 1.3 + seed) * 0.04;
+    g.rotation.z = (1 - spring(lt / 0.9, 0.35)) * 0.3;
     shadowMat.opacity = 0.3 * clamp01(s);
+    built.extras.forEach((x, i) => { x.material.opacity = extraOpacity[i] * clamp01(s); });
     built.update(lt);
   }
   renderer.render(scene, camera);

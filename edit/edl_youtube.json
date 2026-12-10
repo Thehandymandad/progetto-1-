@@ -54,7 +54,7 @@
    "reason": "auto: frase continua, pause >= 0.45s rimosse"
   }
  ],
- "grade": "eq=contrast=1.07:saturation=1.08,colorbalance=rs=-0.02:bs=0.03:rm=0.01:rh=0.03:bh=-0.02,curves=master='0/0 0.25/0.23 0.75/0.78 1/1'",
+ "grade": "eq=contrast=1.06:saturation=1.04,colorbalance=rs=0.01:bs=-0.01:rm=0.02:bm=-0.01:rh=0.02:bh=-0.02,curves=master='0/0 0.25/0.22 0.75/0.78 1/1'",
  "overlays": [],
  "total_duration_s": 21.87
 }

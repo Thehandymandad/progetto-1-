@@ -111,15 +111,18 @@ def camera_js(fmt, P, cuts, dur, Wd, Hd, v):
         if s <= 0.001:  # la scena apre il video: parte gia' in card mode
             js.append(f'tl.set("#cam", {{scale:{card["scale"]}, x:{card["x"]}, y:{card["y"]}}}, 0);')
             js.append(f'tl.set("#camclip", {{clipPath:"inset(0px round {radius}px)"}}, 0);')
+            js.append('tl.set("#cardglow", {opacity:1}, 0);')
         else:
             js.append(f'tl.to("#cam", {{scale:{card["scale"]}, x:{card["x"]}, y:{card["y"]}, duration:0.55, ease:"power3.inOut"}}, {r3(s)});')
             js.append(f'tl.to("#camclip", {{clipPath:"inset(0px round {radius}px)", duration:0.4, ease:"power2.out"}}, {r3(s)});')
+            js.append(f'tl.fromTo("#cardglow", {{opacity:0}}, {{opacity:1, duration:0.45, ease:"power2.out"}}, {r3(s + 0.15)});')
         nxt = min((a for a in state if a >= e - 1e-6), default=None)
         if nxt is not None and e < dur - 0.05:
             fr = state[nxt]
             js.append(f'tl.to("#cam", {{scale:{fr["scale"]}, x:{fr["x"]}, y:{fr["y"]}, duration:0.5, ease:"power3.inOut"}}, {r3(e - 0.5)});')
             js.append(f'tl.to("#camclip", {{clipPath:"inset(0px round 0px)", duration:0.35, ease:"power2.in"}}, {r3(e - 0.35)});')
-    js.insert(0, 'tl.set("#cam", {scale:1, x:0, y:0}, 0); tl.set("#punch", {scale:1}, 0);')
+            js.append(f'tl.to("#cardglow", {{opacity:0, duration:0.25, ease:"power2.in"}}, {r3(e - 0.5)});')
+    js.insert(0, 'tl.set("#cam", {scale:1, x:0, y:0}, 0); tl.set("#punch", {scale:1}, 0); tl.set("#cardglow", {opacity:0}, 0);')
     last = -9.0
     for t in P["emph"]:  # micro-zoom elastico sulla parola chiave
         if any(s - 0.1 <= t <= e + 0.1 for s, e in busy) or t - last < 1.2:
@@ -132,10 +135,15 @@ def camera_js(fmt, P, cuts, dur, Wd, Hd, v):
 
 
 # ----------------------------------------------------------------------------- grafica
-def words_html(text, cls, base_id):
-    parts = []
-    for i, w in enumerate(text.split()):
-        parts.append(f'<span class="{cls}" id="{base_id}-w{i}">{html.escape(w)}</span>')
+def words_html(text, cls, base_id, accent=None):
+    """accent(i, word, n) -> True per le parole d'accento: serif corsivo arancio, in Title Case (stile riferimento)."""
+    parts, ws = [], text.split()
+    for i, w in enumerate(ws):
+        if accent and accent(i, w, len(ws)):
+            shown = w if re.search(r"[\d×]", w) else w[:1] + w[1:].lower()
+            parts.append(f'<span class="{cls} acc" id="{base_id}-w{i}">{html.escape(shown)}</span>')
+        else:
+            parts.append(f'<span class="{cls}" id="{base_id}-w{i}">{html.escape(w)}</span>')
     return " ".join(parts), len(text.split())
 
 
@@ -146,6 +154,22 @@ def card_sub(c, js):
     js.append(f'tl.fromTo("#{c["id"]}-sub", {{opacity:0, y:30, scale:0.7}}, {{opacity:1, y:0, scale:1, '
               f'duration:0.55, ease:"elastic.out(1,0.55)"}}, {r3(c["sub_at"])});')
     return f'<div class="sec-sub" id="{c["id"]}-sub">{html.escape(c["sub"])}</div>'
+
+
+CURSOR_SVG = ('<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M4 2.5l6.8 18.2 2.5-7.1 7.2-2.6z" '
+              'fill="#fff" stroke="#111" stroke-width="1.4" stroke-linejoin="round"/></svg>')
+
+
+def cta_button(cid, text, start, end, js, track=2):
+    """Pillola bianca che entra a molla; il cursore arriva e clicca (la pillola si schiaccia e diventa arancio)."""
+    js.append(f'tl.fromTo("#{cid}-pill", {{opacity:0, scale:0.5, y:30}}, {{opacity:1, scale:1, y:0, duration:0.7, ease:"elastic.out(1,0.5)"}}, {r3(start)});')
+    js.append(f'tl.fromTo("#{cid}-cur", {{opacity:0, x:160, y:140}}, {{opacity:1, x:0, y:0, duration:0.7, ease:"power3.out"}}, {r3(start + 0.35)});')
+    js.append(f'tl.to("#{cid}-cur", {{scale:0.82, duration:0.08, ease:"power2.in"}}, {r3(start + 1.1)});')
+    js.append(f'tl.to("#{cid}-cur", {{scale:1, duration:0.25, ease:"back.out(3)"}}, {r3(start + 1.18)});')
+    js.append(f'tl.to("#{cid}-pill", {{scale:0.9, duration:0.08, ease:"power2.in"}}, {r3(start + 1.1)});')
+    js.append(f'tl.to("#{cid}-pill", {{scale:1, backgroundColor:"var(--accent)", color:"#ffffff", duration:0.45, ease:"elastic.out(1,0.45)"}}, {r3(start + 1.18)});')
+    return (f'<div id="{cid}" class="clip ctab" data-start="{r3(start)}" data-duration="{r3(end - start)}" data-track-index="{track}">'
+            f'<div class="pill" id="{cid}-pill">{html.escape(text)}</div><div class="cur" id="{cid}-cur">{CURSOR_SVG}</div></div>')
 
 
 def gfx_composition(fmt, P, Wd, Hd, dur, theme, v):
@@ -173,9 +197,11 @@ def gfx_composition(fmt, P, Wd, Hd, dur, theme, v):
             js.append(f'tl.fromTo("#{lt["id"]}-sub", {{opacity:0, filter:"blur(8px)"}}, {{opacity:1, filter:"blur(0px)", duration:0.2, ease:"power2.out"}}, {r3(s + 0.35)});')
             if lt["end"] < dur - 0.05:
                 js.append(f'tl.to("#{lt["id"]}-in", {{opacity:0, x:-30, filter:"blur(6px)", duration:0.25, ease:"power2.in"}}, {r3(lt["end"] - 0.3)});')
+        last = P["lts"][-1]
+        els.append(cta_button("ctab", "Commenta", last["start"] + 0.4, dur, js))
     else:
         h = P["hook"]
-        tw, n = words_html(h["text"], "hkw", "hook")
+        tw, n = words_html(h["text"], "hkw", "hook", accent=lambda i, w, n: i == n - 1 or bool(re.search(r"[\d×]", w)))
         els.append(f'''<div id="hook" class="clip hook" data-start="{r3(h['start'])}" data-duration="{r3(h['end'] - h['start'])}" data-track-index="0">
   <div class="hook-in" id="hook-in">{tw}</div></div>''')
         # il frame 0 è la miniatura: le parole sono già a schermo e si assestano con un rimbalzo
@@ -191,9 +217,7 @@ def gfx_composition(fmt, P, Wd, Hd, dur, theme, v):
             js.append(f'tl.fromTo("#{c["id"]} .secw", {{opacity:0, y:60, scale:0.6}}, {{opacity:1, y:0, scale:1, duration:0.6, ease:"elastic.out(1,0.55)", stagger:0.06}}, {r3(s + 0.28)});')
             js.append(f'tl.to("#{c["id"]}-in", {{opacity:0, filter:"blur(10px)", duration:0.2, ease:"power2.in"}}, {r3(c["end"] - 0.6)});')
         ct = P["cta"]
-        els.append(f'''<div id="cta" class="clip cta" data-start="{r3(ct['start'])}" data-duration="{r3(ct['end'] - ct['start'])}" data-track-index="0">
-  <div class="cta-in" id="cta-in">{html.escape(ct['text'])}</div></div>''')
-        js.append(f'tl.fromTo("#cta-in", {{opacity:0, y:-60, scale:0.6}}, {{opacity:1, y:0, scale:1, duration:0.7, ease:"elastic.out(1,0.5)"}}, {r3(ct["start"])});')
+        els.append(cta_button("ctab", ct["text"], ct["start"], ct["end"], js, track=0))
 
     font = theme["font"]["family"]
     if fmt == "youtube":
@@ -201,15 +225,21 @@ def gfx_composition(fmt, P, Wd, Hd, dur, theme, v):
 #root {{ position:absolute; inset:0; font-family:"{font}", sans-serif; }}
 .sec {{ position:absolute; left:110px; top:640px; width:820px; }}
 .sec-in {{ color:var(--paper); }}
-.sec-num {{ display:inline-block; font-weight:900; font-size:64px; color:var(--accent); letter-spacing:-0.02em; }}
+.acc {{ font-family:"{theme['font'].get('serif', 'Playfair Display')}", serif; font-style:italic; font-weight:900; color:var(--accent); letter-spacing:-0.01em; }}
+.ctab {{ position:absolute; overflow:visible; }}
+.pill {{ display:inline-block; padding:22px 46px; border-radius:999px; background:#ffffff; color:#0b0d12; font-weight:800; box-shadow:0 14px 40px rgba(0,0,0,0.45), 0 0 0 2px rgba(255,255,255,0.4); }}
+.cur {{ position:absolute; width:70px; height:70px; filter:drop-shadow(0 6px 10px rgba(0,0,0,0.5)); }}
+.sec-num {{ display:inline-block; font-family:"{theme['font'].get('serif', 'Playfair Display')}", serif; font-style:italic; font-weight:900; font-size:96px; line-height:1; color:var(--accent); }}
+#ctab {{ left:1290px; top:850px; }} .pill {{ font-size:40px; }} .cur {{ left:250px; top:66px; }}
 .sec-title {{ font-weight:900; font-size:118px; line-height:0.95; letter-spacing:-0.035em; }}
 .secw, .ltw {{ display:inline-block; }}
 .sec-sub {{ width:fit-content; margin-top:18px; padding:10px 22px; border-radius:14px; background:var(--accent); color:var(--ink); font-weight:900; font-size:44px; }}
 .lt {{ position:absolute; left:110px; top:806px; width:1100px; }}
 .lt-in {{ position:relative; padding:22px 34px 24px 40px; }}
-.lt-bar {{ position:absolute; left:0; top:0; width:100%; height:100%; background:rgba(14,19,32,0.86); border-left:12px solid var(--accent); border-radius:18px; transform-origin:0 50%; }}
+.lt-bar {{ position:absolute; left:0; top:0; width:100%; height:100%; background:rgba(9,11,16,0.82); border-radius:22px; transform-origin:0 50%;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 34px color-mix(in srgb, var(--accent) 45%, transparent); }}
 .lt-title {{ position:relative; font-weight:900; font-size:62px; color:var(--paper); letter-spacing:-0.02em; }}
-.lt-sub {{ position:relative; font-weight:700; font-size:32px; color:var(--accent2); margin-top:4px; }}
+.lt-sub {{ position:relative; font-family:"{theme['font'].get('serif', 'Playfair Display')}", serif; font-style:italic; font-weight:700; font-size:38px; color:var(--accent); margin-top:2px; }}
 '''
     else:
         css = f'''
@@ -217,15 +247,19 @@ def gfx_composition(fmt, P, Wd, Hd, dur, theme, v):
 .hook {{ position:absolute; left:120px; top:300px; width:768px; }}
 .hook-in {{ text-align:center; font-weight:900; font-size:{v.get('hook_size', 76)}px; line-height:1.04; letter-spacing:-0.03em; color:var(--paper); text-shadow:0 6px 24px rgba(0,0,0,0.45); }}
 .hkw {{ display:inline-block; margin:0 0.1em; }}
-.hkw:nth-child(3n+2) {{ color:var(--accent); }}
+.acc {{ font-family:"{theme['font'].get('serif', 'Playfair Display')}", serif; font-style:italic; font-weight:900; color:var(--accent); letter-spacing:-0.01em; }}
+.ctab {{ position:absolute; overflow:visible; }}
+.pill {{ display:inline-block; padding:22px 46px; border-radius:999px; background:#ffffff; color:#0b0d12; font-weight:800; box-shadow:0 14px 40px rgba(0,0,0,0.45), 0 0 0 2px rgba(255,255,255,0.4); }}
+.cur {{ position:absolute; width:70px; height:70px; filter:drop-shadow(0 6px 10px rgba(0,0,0,0.5)); }}
+.hkw.acc {{ font-size:1.12em; }}
 .sec {{ position:absolute; left:120px; top:560px; width:768px; }}
 .sec-in {{ text-align:center; color:var(--paper); font-weight:900; text-shadow:0 6px 24px rgba(0,0,0,0.45); }}
-.sec-num {{ display:block; color:var(--accent); font-size:64px; line-height:1; }}
+.sec-num {{ display:block; font-family:"{theme['font'].get('serif', 'Playfair Display')}", serif; font-style:italic; font-weight:900; color:var(--accent); font-size:84px; line-height:1; }}
+#ctab {{ left:120px; top:300px; width:768px; text-align:center; }} .pill {{ font-size:48px; }} .cur {{ left:560px; top:80px; }}
 .sec-title {{ font-size:84px; letter-spacing:-0.03em; }}
 .secw {{ display:inline-block; }}
 .sec-sub {{ width:fit-content; margin:14px auto 0; padding:8px 24px; border-radius:14px; background:var(--accent); color:var(--ink); font-size:50px; text-shadow:none; }}
 .cta {{ position:absolute; left:120px; top:300px; width:768px; }}
-.cta-in {{ text-align:center; margin:0 auto; width:fit-content; padding:22px 36px; border-radius:999px; background:var(--accent); color:var(--ink); font-weight:900; font-size:52px; }}
 '''
     return f'''<template>
 <style>{css}</style>
@@ -308,12 +342,14 @@ def icon_items(fmt, P, Wd, Hd):
             items.append(dict(type=c["icon"], start=c["start"] + 0.1, end=c["end"] - 0.45, x=500, y=380, size=430))
         for lt in P["lts"]:
             if lt.get("trio"):
+                items.append(dict(type="shelf", start=lt["start"], end=lt["end"], x=1620, y=300, size=160, width=640))
                 for i, ty in enumerate(["calendar", "checklist", "timer"]):
-                    items.append(dict(type=ty, start=lt["start"], delay=0.12 * i, end=lt["end"], x=1430 + i * 190, y=210, size=160, yaw=0.25, floor=False))
+                    items.append(dict(type=ty, start=lt["start"], delay=0.18 + 0.12 * i, end=lt["end"], x=1430 + i * 190, y=205, size=160, yaw=0.15, floor=False))
     else:
         h = P["hook"]
+        items.append(dict(type="shelf", start=h["start"], end=h["end"] - 0.1, x=504, y=800, size=170, width=740))
         for i, ty in enumerate(["calendar", "checklist", "timer"]):
-            items.append(dict(type=ty, start=h["start"], delay=0.1 + 0.12 * i, end=h["end"] - 0.1, x=264 + i * 240, y=700, size=170))
+            items.append(dict(type=ty, start=h["start"], delay=0.05 + 0.1 * i, end=h["end"] - 0.1, x=264 + i * 240, y=690, size=180, floor=False))
         for c in P["cards"]:
             items.append(dict(type=c["icon"], start=c["start"] + 0.05, end=c["end"] - 0.45, x=504, y=400, size=300))
     return items
@@ -366,7 +402,7 @@ def main():
         (out / "compositions/caps.html").write_text(caps_composition(W, Wd, Hd, dur, theme, v))
         caps_host = (f'<div id="caps" data-composition-id="caps" data-composition-src="compositions/caps.html" data-start="0" '
                      f'data-duration="{dur}" data-track-index="3" data-track-kind="captions" data-width="{Wd}" data-height="{Hd}" style="z-index:5"></div>')
-    icons = dict(W=Wd, H=Hd, colors=colors, items=icon_items(a.format, P, Wd, Hd))
+    icons = dict(W=Wd, H=Hd, colors=colors, tiles=theme.get("tiles", {}), items=icon_items(a.format, P, Wd, Hd))
     subj_x = v.get("subject_x", 0.5)
     cam = camera_js(a.format, P, cuts, dur, Wd, Hd, v)
     rate_attr = f' data-playback-rate="{rate}"' if rate != 1.0 else ""
@@ -383,13 +419,16 @@ def main():
 html, body {{ width:{Wd}px; height:{Hd}px; overflow:hidden; background:var(--ink); }}
 #root {{ position:relative; width:100%; height:100%; overflow:hidden; }}
 #backdrop {{ position:absolute; inset:0; z-index:0;
-  background: radial-gradient(circle at 22% 30%, color-mix(in srgb, var(--accent) 38%, transparent) 0%, transparent 42%),
-              radial-gradient(circle at 80% 78%, color-mix(in srgb, var(--accent2) 30%, transparent) 0%, transparent 46%), var(--ink); }}
-#grid {{ position:absolute; left:-200px; top:-200px; width:{Wd + 400}px; height:{Hd + 400}px; opacity:0.16;
+  background: radial-gradient(ellipse at 84% 40%, color-mix(in srgb, var(--accent2) 30%, transparent) 0%, transparent 46%),
+              radial-gradient(ellipse at 12% 88%, color-mix(in srgb, var(--accent) 20%, transparent) 0%, transparent 40%),
+              radial-gradient(circle at 50% 45%, #141925 0%, var(--ink) 72%); }}
+#grid {{ position:absolute; left:-200px; top:-200px; width:{Wd + 400}px; height:{Hd + 400}px; opacity:0.035;
   background-image: linear-gradient(var(--paper) 1px, transparent 1px), linear-gradient(90deg, var(--paper) 1px, transparent 1px);
   background-size: 80px 80px; }}
 #cam {{ position:absolute; left:0; top:0; width:{Wd}px; height:{Hd}px; z-index:1; }}
 #punch {{ position:absolute; left:0; top:0; width:{Wd}px; height:{Hd}px; }}
+#cardglow {{ position:absolute; left:0; top:0; width:{Wd}px; height:{Hd}px; border-radius:{46 if a.format == "youtube" else 60}px; opacity:0;
+  box-shadow: 0 0 0 7px var(--accent), 0 0 50px 12px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 170px 50px color-mix(in srgb, var(--accent) 30%, transparent); }}
 #camclip {{ position:absolute; left:0; top:0; width:{Wd}px; height:{Hd}px; clip-path:inset(0px round 0px); overflow:hidden;
   box-shadow: 0 30px 80px rgba(0,0,0,0.5); }}
 #footage {{ position:absolute; left:0; top:0; width:{Wd}px; height:{Hd}px; object-fit:cover; object-position:{subj_x * 100:.1f}% 50%; }}
@@ -399,7 +438,7 @@ html, body {{ width:{Wd}px; height:{Hd}px; overflow:hidden; background:var(--ink
 <body>
 <div id="root" data-composition-id="main" data-start="0" data-duration="{dur}" data-width="{Wd}" data-height="{Hd}">
   <div id="backdrop"><div id="grid"></div></div>
-  <div id="cam"><div id="punch"><div id="camclip">
+  <div id="cam"><div id="punch"><div id="cardglow"></div><div id="camclip">
     <video id="footage" class="clip" src="assets/footage.mp4" data-start="0" data-duration="{dur}" data-track-index="0" playsinline data-has-audio="true"{rate_attr}></video>
   </div></div></div>
   <canvas id="gl" class="clip" data-start="0" data-duration="{dur}" data-track-index="1" width="{Wd}" height="{Hd}"></canvas>
