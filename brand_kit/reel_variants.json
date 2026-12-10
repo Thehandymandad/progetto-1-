@@ -1,0 +1,15 @@
+{
+ "_note": "Varianti A/B per Trial Reels: cambiano hook, ritmo (soglia di taglio + velocità), colori, stile sottotitoli e intensità zoom.",
+ "variants": [
+  {"id": "v01", "hook": "3 STRUMENTI CHE HANNO RADDOPPIATO LA MIA PRODUTTIVITÀ", "gap": 0.30, "rate": 1.0,  "caption_style": "pop", "zoom": 1.0},
+  {"id": "v02", "hook": "3 STRUMENTI CHE HANNO RADDOPPIATO LA MIA PRODUTTIVITÀ", "gap": 0.30, "rate": 1.0,  "caption_style": "pop", "zoom": 1.0, "accent": "#C6FF3D", "accent2": "#8B5CFF"},
+  {"id": "v03", "hook": "SMETTI DI PERDERE TEMPO", "hook_size": 96, "gap": 0.22, "rate": 1.08, "caption_style": "pop", "zoom": 1.3},
+  {"id": "v04", "hook": "IL MIO SISTEMA ANTI-PROCRASTINAZIONE", "gap": 0.30, "rate": 1.0, "caption_style": "box", "zoom": 1.0, "accent": "#FFD21F", "accent2": "#FF3D8B"},
+  {"id": "v05", "hook": "×2 PRODUTTIVITÀ CON 3 STRUMENTI", "hook_size": 88, "gap": 0.22, "rate": 1.08, "caption_style": "pop", "zoom": 1.3},
+  {"id": "v06", "hook": "LAVORI TANTO MA CONCLUDI POCO?", "hook_size": 84, "gap": 0.30, "rate": 1.0, "caption_style": "box", "zoom": 1.0, "accent": "#3EC6FF", "accent2": "#FF5A1F"},
+  {"id": "v07", "hook": "3 STRUMENTI CHE HANNO RADDOPPIATO LA MIA PRODUTTIVITÀ", "gap": 0.22, "rate": 1.08, "caption_style": "box", "zoom": 1.3},
+  {"id": "v08", "hook": "3 STRUMENTI GRATIS CHE USO OGNI GIORNO", "gap": 0.30, "rate": 1.0, "caption_style": "pop", "zoom": 1.0, "accent": "#2EE59D", "accent2": "#FFB020"},
+  {"id": "v09", "hook": "NESSUNO TE LO DICE: BASTANO 3 STRUMENTI", "gap": 0.26, "rate": 1.04, "caption_style": "pop", "zoom": 1.15, "accent": "#FF3B3B", "accent2": "#F7F5EF"},
+  {"id": "v10", "hook": "DEEP WORK IN 3 MOSSE", "hook_size": 100, "gap": 0.22, "rate": 1.08, "caption_style": "box", "zoom": 1.3, "accent": "#8B5CFF", "accent2": "#3EC6FF"}
+ ]
+}

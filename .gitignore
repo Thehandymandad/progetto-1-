@@ -1,0 +1,9 @@
+# file intermedi rigenerabili dalla pipeline
+edit/hf/
+edit/clips_graded/
+edit/*.mp4
+edit/verify/
+.hyperframes/
+node_modules/
+__pycache__/
+.env

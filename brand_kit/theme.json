@@ -1,0 +1,17 @@
+{
+  "_note": "PROVVISORIO: da sostituire con i valori estratti dal video YouTube di riferimento.",
+  "name": "provisional-electric",
+  "colors": {
+    "ink": "#0E1320",
+    "paper": "#F7F5EF",
+    "accent": "#FF5A1F",
+    "accent2": "#3EC6FF",
+    "muted": "#8A93A6"
+  },
+  "font": { "family": "Inter", "display_weight": 900, "body_weight": 600,
+            "files": ["/usr/share/fonts/opentype/inter/Inter-Black.otf", "/usr/share/fonts/opentype/inter/Inter-SemiBold.otf"] },
+  "grade_filter": "eq=contrast=1.07:saturation=1.08,colorbalance=rs=-0.02:bs=0.03:rm=0.01:rh=0.03:bh=-0.02,curves=master='0/0 0.25/0.23 0.75/0.78 1/1'",
+  "audio": { "voice_chain": "highpass=f=80,lowpass=f=14000,acompressor=threshold=-21dB:ratio=3:attack=5:release=120:makeup=2",
+             "lufs": -14, "true_peak": -1 },
+  "logo_text": "PRODUTTIVITÀ LAB"
+}

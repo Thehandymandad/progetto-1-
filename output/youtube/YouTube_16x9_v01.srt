@@ -1,0 +1,60 @@
+1
+00:00:00,050 --> 00:00:00,950
+Ciao a tutti,
+
+2
+00:00:00,960 --> 00:00:02,510
+oggi vi mostro tre strumenti che uso
+
+3
+00:00:02,520 --> 00:00:04,100
+ogni giorno per lavorare meglio.
+
+4
+00:00:04,110 --> 00:00:05,420
+Il primo è il calendario,
+
+5
+00:00:05,670 --> 00:00:07,280
+blocco ogni mattina due ore solo per
+
+6
+00:00:07,290 --> 00:00:08,380
+il lavoro profondo,
+
+7
+00:00:08,410 --> 00:00:09,330
+senza notifiche.
+
+8
+00:00:09,340 --> 00:00:11,410
+Il secondo strumento è una lista di
+
+9
+00:00:11,420 --> 00:00:13,380
+priorità, massimo tre cose al giorno.
+
+10
+00:00:13,390 --> 00:00:14,590
+Il terzo è il timer.
+
+11
+00:00:14,600 --> 00:00:16,630
+25 minuti di concentrazione,
+
+12
+00:00:16,680 --> 00:00:17,480
+5 di pausa.
+
+13
+00:00:17,490 --> 00:00:19,600
+Con questi tre strumenti ho raddoppiato la
+
+14
+00:00:19,610 --> 00:00:20,560
+mia produttività,
+
+15
+00:00:20,630 --> 00:00:22,860
+provateli e fatemi sapere nei commenti.
+
