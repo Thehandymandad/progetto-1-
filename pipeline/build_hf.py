@@ -87,9 +87,15 @@ def camera_js(fmt, P, cuts, dur, Wd, Hd, v):
         framings = [dict(scale=1.0, x=0, y=0), dict(scale=1 + 0.10 * z, x=0, y=-40), dict(scale=1 + 0.05 * z, x=20, y=-10)]
         card = dict(scale=0.5, x=0, y=Hd * 0.27)
         drift, radius = 0.045 * z, 60
-    busy = [(c["start"], c["end"]) for c in P["cards"]]
+    raw = [(c["start"], c["end"]) for c in P["cards"]]
     if P.get("hook"):
-        busy.insert(0, (P["hook"]["start"], P["hook"]["end"]))
+        raw.insert(0, (P["hook"]["start"], P["hook"]["end"]))
+    busy = []  # scene vicine (< 0.9 s) restano agganciate in card mode: niente "esci e rientra"
+    for s, e in sorted(raw):
+        if busy and s - busy[-1][1] < 0.9:
+            busy[-1] = (busy[-1][0], max(busy[-1][1], e))
+        else:
+            busy.append((s, e))
     js = []
     cut_pts = [c for c in cuts if 0 < c < dur]
     bounds = sorted(set([0.0, dur] + cut_pts + [x for iv in busy for x in iv if 0 <= x <= dur]))

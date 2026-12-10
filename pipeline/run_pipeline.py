@@ -55,6 +55,10 @@ def render(project: Path, out: Path):
     r = subprocess.run(["node", HF_CLI, "render", ".", "-o", out], cwd=project, capture_output=True, text=True)
     if r.returncode != 0 or not out.exists():
         raise RuntimeError(f"render fallito: {project}\n{r.stdout[-2000:]}\n{r.stderr[-2000:]}")
+    # il mix di HyperFrames cambia il livello: ri-normalizza l'export a -14 LUFS / -1 dBTP (video in copia)
+    tmp = out.with_suffix(".premaster.mp4"); out.rename(tmp)
+    sh(PY + [ROOT / "pipeline/audio_master.py", tmp, out, "--loudnorm-only"], stdout=subprocess.DEVNULL)
+    tmp.unlink()
     dur = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", out]).decode().strip()
     lo = subprocess.run(["ffmpeg", "-hide_banner", "-i", out, "-af", "ebur128=peak=true", "-f", "null", "-"],
                         capture_output=True, text=True).stderr

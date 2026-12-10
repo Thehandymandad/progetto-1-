@@ -7,6 +7,7 @@ le pause >= GAP_CUT diventano tagli, le frasi composte solo da intercalari vengo
 Uso: python3 -I pipeline/auto_cut.py --edit-dir edit --source raw_footage/x.mp4 [--gap 0.30]
 """
 import argparse, json, re, subprocess
+import numpy as np
 from pathlib import Path
 
 FILLERS = {"ehm", "uhm", "eh", "ehh", "mmm", "uhm", "cioè", "allora", "ecco", "boh", "um", "uh"}
@@ -24,15 +25,38 @@ def main():
     ap.add_argument("--edit-dir", type=Path, default=Path("edit"))
     ap.add_argument("--source", type=Path, required=True)
     ap.add_argument("--gap", type=float, default=0.30, help="pausa minima che diventa un taglio (s)")
+    ap.add_argument("--threshold-db", type=float, default=-42.0, help="soglia minima di parlato (dBFS)")
     ap.add_argument("--tail", type=float, default=0.9, help="coda dopo l'ultima parola (s), per il finale")
     ap.add_argument("--tag", default="", help="suffisso: edl_<tag>.json / words_output_<tag>.json")
     ap.add_argument("--theme", type=Path, default=Path("brand_kit/theme.json"))
     a = ap.parse_args()
     stem = a.source.stem
     tr = json.loads((a.edit_dir / "transcripts" / f"{stem}.json").read_text())
-    words = [w for w in tr["words"] if w["type"] == "word"]
+    words = [dict(w) for w in tr["words"] if w["type"] == "word"]
     dur = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
                                          "-of", "csv=p=0", str(a.source)]).decode())
+
+    # 0) Whisper allunga spesso la prima parola dopo una pausa inglobando silenzio (e a volte l'ultima):
+    #    rifinisco i bordi di ogni parola sull'energia reale dell'audio (RMS a 10 ms).
+    pcm = np.frombuffer(subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(a.source), "-vn", "-ac", "1",
+                                                 "-ar", "16000", "-f", "s16le", "-"]), np.int16).astype(np.float32) / 32768
+    hop = 160
+    rms = np.sqrt(np.convolve(pcm ** 2, np.ones(hop * 2) / (hop * 2), mode="same")[::hop] + 1e-12)
+    db = 20 * np.log10(rms)
+    thr = max(a.threshold_db, float(np.percentile(db, 10)) + 12)  # sopra il rumore di fondo della stanza
+    active = db > thr
+    moved = 0.0
+    for w in words:
+        i0, i1 = int(w["start"] * 100), max(int(w["start"] * 100) + 1, int(w["end"] * 100))
+        idx = np.flatnonzero(active[i0:i1])
+        if idx.size == 0:
+            continue
+        ns, ne = (i0 + idx[0]) / 100, (i0 + idx[-1] + 1) / 100
+        if ns - w["start"] > 0.03 and ns < w["end"] - 0.05:
+            moved += ns - w["start"]; w["start"] = round(ns, 3)
+        if w["end"] - ne > 0.03 and ne > w["start"] + 0.05:
+            moved += w["end"] - ne; w["end"] = round(ne, 3)
+    print(f"  bordi rifiniti sull'energia (soglia {thr:.1f} dBFS): {moved:.2f}s di silenzio tolto dalle parole")
 
     # 1) frasi = gruppi di parole separati da pause >= gap
     groups, cur = [], [words[0]]

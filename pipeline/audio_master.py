@@ -4,9 +4,12 @@ import argparse, json, re, subprocess
 from pathlib import Path
 
 ap = argparse.ArgumentParser(); ap.add_argument("inp"); ap.add_argument("out")
-ap.add_argument("--theme", default="brand_kit/theme.json"); a = ap.parse_args()
+ap.add_argument("--theme", default="brand_kit/theme.json")
+ap.add_argument("--loudnorm-only", action="store_true", help="solo loudnorm (export finali: niente doppia compressione)")
+a = ap.parse_args()
 au = json.loads(Path(a.theme).read_text())["audio"]
-base = f"{au['voice_chain']},loudnorm=I={au['lufs']}:TP={au['true_peak']}:LRA=11"
+chain = "" if a.loudnorm_only else au["voice_chain"] + ","
+base = f"{chain}loudnorm=I={au['lufs']}:TP={au['true_peak']}:LRA=11"
 err = subprocess.run(["ffmpeg", "-hide_banner", "-i", a.inp, "-af", base + ":print_format=json", "-f", "null", "-"],
                      capture_output=True, text=True).stderr
 m = json.loads(re.findall(r"\{[^{}]*\}", err)[-1])
