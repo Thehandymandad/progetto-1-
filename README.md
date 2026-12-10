@@ -60,5 +60,3 @@ cartella di output sue:
 
     python3 -I pipeline/run_pipeline.py raw_footage/IMG_0695.mov --only reels --plan wa_excel --name IMG_0695 \
         --variants-file brand_kit/reel_variants_IMG_0695.json
-
-Le clip personali (`raw_footage/IMG_*`, `edit/IMG_*/`, `output/**/IMG_*/`) sono escluse da git: il repository è pubblico.

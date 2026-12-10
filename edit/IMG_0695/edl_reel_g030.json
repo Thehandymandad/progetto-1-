@@ -1,0 +1,53 @@
+{
+ "version": 1,
+ "sources": {
+  "IMG_0695": "/home/user/progetto-1-/raw_footage/IMG_0695.mov"
+ },
+ "ranges": [
+  {
+   "source": "IMG_0695",
+   "start": 0.0,
+   "end": 2.34,
+   "quote": "Apri Whatsapp e scrivi.",
+   "reason": "auto: frase continua, pause >= 0.30s rimosse"
+  },
+  {
+   "source": "IMG_0695",
+   "start": 2.75,
+   "end": 3.84,
+   "quote": "Io sono Luca.",
+   "reason": "auto: frase continua, pause >= 0.30s rimosse"
+  },
+  {
+   "source": "IMG_0695",
+   "start": 4.55,
+   "end": 5.61,
+   "quote": "Poi, una volta fatto,",
+   "reason": "auto: frase continua, pause >= 0.30s rimosse"
+  },
+  {
+   "source": "IMG_0695",
+   "start": 6.07,
+   "end": 7.4,
+   "quote": "apri Cloud e scrivi.",
+   "reason": "auto: frase continua, pause >= 0.30s rimosse"
+  },
+  {
+   "source": "IMG_0695",
+   "start": 7.71,
+   "end": 9.4,
+   "quote": "Ciao, adesso vieni qui con me.",
+   "reason": "auto: frase continua, pause >= 0.30s rimosse"
+  },
+  {
+   "source": "IMG_0695",
+   "start": 10.09,
+   "end": 13.533,
+   "quote": "Ora vedrai che Whatsapp si collega direttamente ad Excel.",
+   "reason": "auto: frase continua, pause >= 0.30s rimosse"
+  }
+ ],
+ "grade": "eq=contrast=1.06:saturation=1.04,colorbalance=rs=0.01:bs=-0.01:rm=0.02:bm=-0.01:rh=0.02:bh=-0.02,curves=master='0/0 0.25/0.22 0.75/0.78 1/1'",
+ "overlays": [],
+ "total_duration_s": 10.953
+}

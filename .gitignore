@@ -11,9 +11,7 @@ __pycache__/
 output/**/work-*/
 output/**/.*.hf-transaction-*
 *.premaster.mp4
-# clip personali dell'utente: il repository è pubblico, restano solo in locale
-raw_footage/*
-!raw_footage/test_talking_head.mp4
-edit/IMG_*/
-edit/transcripts/IMG_*.json
-output/**/IMG_*/
+# intermedi rigenerabili anche per le clip in edit/<nome>/ (stessa regola del video di test)
+edit/*/hf/
+edit/*/clips_graded/
+edit/*/*.mp4

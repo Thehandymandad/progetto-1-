@@ -1,0 +1,297 @@
+{
+ "language_code": "it",
+ "language_probability": 1,
+ "text": "Apri Whatsapp e scrivi. Io sono Luca. Poi, una volta fatto, apri Cloud e scrivi. Ciao, adesso vieni qui con me. Ora vedrai che Whatsapp si collega direttamente ad Excel.",
+ "words": [
+  {
+   "text": "Apri",
+   "start": 0.0,
+   "end": 0.82,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.543
+  },
+  {
+   "text": "Whatsapp",
+   "start": 0.82,
+   "end": 1.34,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.688
+  },
+  {
+   "text": "e",
+   "start": 1.34,
+   "end": 1.8,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.903
+  },
+  {
+   "text": "scrivi.",
+   "start": 1.8,
+   "end": 2.26,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.979
+  },
+  {
+   "text": " ",
+   "start": 2.26,
+   "end": 2.8,
+   "type": "spacing",
+   "speaker_id": "speaker_0"
+  },
+  {
+   "text": "Io",
+   "start": 2.8,
+   "end": 2.96,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.941
+  },
+  {
+   "text": "sono",
+   "start": 2.96,
+   "end": 3.36,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.975
+  },
+  {
+   "text": "Luca.",
+   "start": 3.36,
+   "end": 3.76,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.964
+  },
+  {
+   "text": " ",
+   "start": 3.76,
+   "end": 4.6,
+   "type": "spacing",
+   "speaker_id": "speaker_0"
+  },
+  {
+   "text": "Poi,",
+   "start": 4.6,
+   "end": 4.78,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.959
+  },
+  {
+   "text": " ",
+   "start": 4.78,
+   "end": 4.82,
+   "type": "spacing",
+   "speaker_id": "speaker_0"
+  },
+  {
+   "text": "una",
+   "start": 4.82,
+   "end": 5.02,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.981
+  },
+  {
+   "text": "volta",
+   "start": 5.02,
+   "end": 5.22,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.998
+  },
+  {
+   "text": "fatto,",
+   "start": 5.22,
+   "end": 5.6,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.986
+  },
+  {
+   "text": " ",
+   "start": 5.6,
+   "end": 6.12,
+   "type": "spacing",
+   "speaker_id": "speaker_0"
+  },
+  {
+   "text": "apri",
+   "start": 6.12,
+   "end": 6.36,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.96
+  },
+  {
+   "text": "Cloud",
+   "start": 6.36,
+   "end": 6.64,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.339
+  },
+  {
+   "text": "e",
+   "start": 6.64,
+   "end": 6.96,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.966
+  },
+  {
+   "text": "scrivi.",
+   "start": 6.96,
+   "end": 7.32,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.991
+  },
+  {
+   "text": " ",
+   "start": 7.32,
+   "end": 7.76,
+   "type": "spacing",
+   "speaker_id": "speaker_0"
+  },
+  {
+   "text": "Ciao,",
+   "start": 7.76,
+   "end": 7.88,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.94
+  },
+  {
+   "text": " ",
+   "start": 7.88,
+   "end": 8.12,
+   "type": "spacing",
+   "speaker_id": "speaker_0"
+  },
+  {
+   "text": "adesso",
+   "start": 8.12,
+   "end": 8.48,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.994
+  },
+  {
+   "text": "vieni",
+   "start": 8.48,
+   "end": 8.84,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.926
+  },
+  {
+   "text": "qui",
+   "start": 8.84,
+   "end": 8.98,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.997
+  },
+  {
+   "text": "con",
+   "start": 8.98,
+   "end": 9.18,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.995
+  },
+  {
+   "text": "me.",
+   "start": 9.18,
+   "end": 9.32,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.996
+  },
+  {
+   "text": " ",
+   "start": 9.32,
+   "end": 10.14,
+   "type": "spacing",
+   "speaker_id": "speaker_0"
+  },
+  {
+   "text": "Ora",
+   "start": 10.14,
+   "end": 10.3,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.993
+  },
+  {
+   "text": "vedrai",
+   "start": 10.3,
+   "end": 10.6,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.923
+  },
+  {
+   "text": "che",
+   "start": 10.6,
+   "end": 10.82,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.996
+  },
+  {
+   "text": "Whatsapp",
+   "start": 10.82,
+   "end": 11.5,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.949
+  },
+  {
+   "text": "si",
+   "start": 11.5,
+   "end": 11.84,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.997
+  },
+  {
+   "text": "collega",
+   "start": 11.84,
+   "end": 12.18,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.906
+  },
+  {
+   "text": "direttamente",
+   "start": 12.18,
+   "end": 12.82,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.993
+  },
+  {
+   "text": "ad",
+   "start": 12.82,
+   "end": 13.18,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.991
+  },
+  {
+   "text": "Excel.",
+   "start": 13.18,
+   "end": 13.42,
+   "type": "word",
+   "speaker_id": "speaker_0",
+   "logprob": 0.922
+  }
+ ],
+ "engine": "faster-whisper/small"
+}
