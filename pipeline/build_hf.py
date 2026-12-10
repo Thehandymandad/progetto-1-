@@ -304,7 +304,8 @@ def words_items(W, dur, intervals, flies, layout, x=None, y=1006, px=46, max_wor
         gs = r3(g[0]["start"] - 0.05)
         nxt = groups[gi + 1][0]["start"] - 0.07 if gi + 1 < len(groups) else dur
         lim = min(b for a, b in intervals if a <= g[0]["start"] < b)
-        ge = r3(min(max(g[-1]["end"] + 0.35, gs + 0.6), nxt, lim, dur))
+        nlay = min((t for t, m in layout if t > g[0]["start"] + 1e-6), default=dur) + 0.1  # mai sotto la finestra che entra
+        ge = r3(min(max(g[-1]["end"] + 0.35, gs + 0.6), nxt, lim, nlay, dur))
         out.append(dict(type="words", start=gs, end=ge, x=x if x is not None else YT_CAP_X.get(mode_at(g[0]["start"]), 960), y=y, px=px,
                         words=[dict(text=re.sub(r"[.,;:]+$", "", w["text"]), at=r3(w["start"]), **({"fly": fly[w["id"]]} if w["id"] in fly else {}))
                                for w in g]))
