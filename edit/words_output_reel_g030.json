@@ -3,432 +3,432 @@
   "id": "w0",
   "text": "Ciao",
   "start": 0.05,
-  "end": 0.49
+  "end": 0.15
  },
  {
   "id": "w1",
   "text": "a",
-  "start": 0.49,
-  "end": 0.65
+  "start": 0.15,
+  "end": 0.26
  },
  {
   "id": "w2",
   "text": "tutti,",
-  "start": 0.65,
-  "end": 0.83
+  "start": 0.31,
+  "end": 0.45
  },
  {
   "id": "w3",
   "text": "oggi",
-  "start": 0.96,
-  "end": 1.12
+  "start": 0.58,
+  "end": 0.74
  },
  {
   "id": "w4",
   "text": "vi",
-  "start": 1.12,
-  "end": 1.26
+  "start": 0.74,
+  "end": 0.88
  },
  {
   "id": "w5",
   "text": "mostro",
-  "start": 1.26,
-  "end": 1.58
+  "start": 0.88,
+  "end": 1.2
  },
  {
   "id": "w6",
   "text": "tre",
-  "start": 1.58,
-  "end": 1.78
+  "start": 1.2,
+  "end": 1.4
  },
  {
   "id": "w7",
   "text": "strumenti",
-  "start": 1.78,
-  "end": 2.24
+  "start": 1.4,
+  "end": 1.86
  },
  {
   "id": "w8",
   "text": "che",
-  "start": 2.24,
-  "end": 2.34
+  "start": 1.86,
+  "end": 1.96
  },
  {
   "id": "w9",
   "text": "uso",
-  "start": 2.34,
-  "end": 2.52
+  "start": 1.96,
+  "end": 2.14
  },
  {
   "id": "w10",
   "text": "ogni",
-  "start": 2.52,
-  "end": 2.74
+  "start": 2.14,
+  "end": 2.36
  },
  {
   "id": "w11",
   "text": "giorno",
-  "start": 2.74,
-  "end": 3.02
+  "start": 2.36,
+  "end": 2.64
  },
  {
   "id": "w12",
   "text": "per",
-  "start": 3.02,
-  "end": 3.24
+  "start": 2.64,
+  "end": 2.86
  },
  {
   "id": "w13",
   "text": "lavorare",
-  "start": 3.24,
-  "end": 3.64
+  "start": 2.86,
+  "end": 3.26
  },
  {
   "id": "w14",
   "text": "meglio.",
-  "start": 3.64,
-  "end": 3.98
+  "start": 3.26,
+  "end": 3.6
  },
  {
   "id": "w15",
   "text": "Il",
-  "start": 4.11,
-  "end": 4.33
+  "start": 3.73,
+  "end": 3.84
  },
  {
   "id": "w16",
   "text": "primo",
-  "start": 4.33,
-  "end": 4.51
+  "start": 3.88,
+  "end": 4.02
  },
  {
   "id": "w17",
   "text": "è",
-  "start": 4.51,
-  "end": 4.63
+  "start": 4.02,
+  "end": 4.14
  },
  {
   "id": "w18",
   "text": "il",
-  "start": 4.63,
-  "end": 4.73
+  "start": 4.14,
+  "end": 4.24
  },
  {
   "id": "w19",
   "text": "calendario,",
-  "start": 4.73,
-  "end": 5.27
+  "start": 4.24,
+  "end": 4.78
  },
  {
   "id": "w20",
   "text": "blocco",
-  "start": 5.4,
-  "end": 5.68
+  "start": 4.91,
+  "end": 5.19
  },
  {
   "id": "w21",
   "text": "ogni",
-  "start": 5.68,
-  "end": 5.88
+  "start": 5.19,
+  "end": 5.39
  },
  {
   "id": "w22",
   "text": "mattina",
-  "start": 5.88,
-  "end": 6.24
+  "start": 5.39,
+  "end": 5.75
  },
  {
   "id": "w23",
   "text": "due",
-  "start": 6.24,
-  "end": 6.42
+  "start": 5.75,
+  "end": 5.93
  },
  {
   "id": "w24",
   "text": "ore",
-  "start": 6.42,
-  "end": 6.56
+  "start": 5.93,
+  "end": 6.07
  },
  {
   "id": "w25",
   "text": "solo",
-  "start": 6.56,
-  "end": 6.82
+  "start": 6.07,
+  "end": 6.33
  },
  {
   "id": "w26",
   "text": "per",
-  "start": 6.82,
-  "end": 7.02
+  "start": 6.33,
+  "end": 6.53
  },
  {
   "id": "w27",
   "text": "il",
-  "start": 7.02,
-  "end": 7.14
+  "start": 6.53,
+  "end": 6.65
  },
  {
   "id": "w28",
   "text": "lavoro",
-  "start": 7.14,
-  "end": 7.34
+  "start": 6.65,
+  "end": 6.85
  },
  {
   "id": "w29",
   "text": "profondo,",
-  "start": 7.34,
-  "end": 7.96
+  "start": 6.85,
+  "end": 7.47
  },
  {
   "id": "w30",
   "text": "senza",
-  "start": 8.14,
-  "end": 8.32
+  "start": 7.65,
+  "end": 7.83
  },
  {
   "id": "w31",
   "text": "notifiche.",
-  "start": 8.32,
-  "end": 8.94
+  "start": 7.83,
+  "end": 8.45
  },
  {
   "id": "w32",
   "text": "Il",
-  "start": 9.07,
-  "end": 9.51
+  "start": 8.58,
+  "end": 8.69
  },
  {
   "id": "w33",
   "text": "secondo",
-  "start": 9.51,
-  "end": 9.75
+  "start": 8.69,
+  "end": 8.93
  },
  {
   "id": "w34",
   "text": "strumento",
-  "start": 9.75,
-  "end": 10.41
+  "start": 8.93,
+  "end": 9.59
  },
  {
   "id": "w35",
   "text": "è",
-  "start": 10.41,
-  "end": 10.57
+  "start": 9.59,
+  "end": 9.75
  },
  {
   "id": "w36",
   "text": "una",
-  "start": 10.57,
-  "end": 10.73
+  "start": 9.75,
+  "end": 9.91
  },
  {
   "id": "w37",
   "text": "lista",
-  "start": 10.73,
-  "end": 10.97
+  "start": 9.91,
+  "end": 10.15
  },
  {
   "id": "w38",
   "text": "di",
-  "start": 10.97,
-  "end": 11.15
+  "start": 10.15,
+  "end": 10.33
  },
  {
   "id": "w39",
   "text": "priorità,",
-  "start": 11.15,
-  "end": 11.63
+  "start": 10.33,
+  "end": 10.81
  },
  {
   "id": "w40",
   "text": "massimo",
-  "start": 11.87,
-  "end": 12.19
+  "start": 11.05,
+  "end": 11.37
  },
  {
   "id": "w41",
   "text": "tre",
-  "start": 12.19,
-  "end": 12.33
+  "start": 11.37,
+  "end": 11.51
  },
  {
   "id": "w42",
   "text": "cose",
-  "start": 12.33,
-  "end": 12.51
+  "start": 11.51,
+  "end": 11.69
  },
  {
   "id": "w43",
   "text": "al",
-  "start": 12.51,
-  "end": 12.69
+  "start": 11.69,
+  "end": 11.87
  },
  {
   "id": "w44",
   "text": "giorno.",
-  "start": 12.69,
-  "end": 12.99
+  "start": 11.87,
+  "end": 12.17
  },
  {
   "id": "w45",
   "text": "Il",
-  "start": 13.12,
-  "end": 13.56
+  "start": 12.3,
+  "end": 12.4
  },
  {
   "id": "w46",
   "text": "terzo",
-  "start": 13.56,
-  "end": 13.84
+  "start": 12.4,
+  "end": 12.68
  },
  {
   "id": "w47",
   "text": "è",
-  "start": 13.84,
-  "end": 13.94
+  "start": 12.68,
+  "end": 12.78
  },
  {
   "id": "w48",
   "text": "il",
-  "start": 13.94,
-  "end": 14.02
+  "start": 12.78,
+  "end": 12.86
  },
  {
   "id": "w49",
   "text": "timer.",
-  "start": 14.02,
-  "end": 14.2
+  "start": 12.89,
+  "end": 13.04
  },
  {
   "id": "w50",
   "text": "25",
-  "start": 14.33,
-  "end": 14.71
+  "start": 13.17,
+  "end": 13.49
  },
  {
   "id": "w51",
   "text": "minuti",
-  "start": 14.71,
-  "end": 15.31
+  "start": 13.49,
+  "end": 14.09
  },
  {
   "id": "w52",
   "text": "di",
-  "start": 15.31,
-  "end": 15.41
+  "start": 14.09,
+  "end": 14.19
  },
  {
   "id": "w53",
   "text": "concentrazione,",
-  "start": 15.41,
-  "end": 16.21
+  "start": 14.19,
+  "end": 14.99
  },
  {
   "id": "w54",
   "text": "5",
-  "start": 16.41,
-  "end": 16.59
+  "start": 15.19,
+  "end": 15.37
  },
  {
   "id": "w55",
   "text": "di",
-  "start": 16.59,
-  "end": 16.77
+  "start": 15.37,
+  "end": 15.55
  },
  {
   "id": "w56",
   "text": "pausa.",
-  "start": 16.77,
-  "end": 17.09
+  "start": 15.59,
+  "end": 15.87
  },
  {
   "id": "w57",
   "text": "Con",
-  "start": 17.22,
-  "end": 17.82
+  "start": 16.0,
+  "end": 16.08
  },
  {
   "id": "w58",
   "text": "questi",
-  "start": 17.82,
-  "end": 18.08
+  "start": 16.08,
+  "end": 16.34
  },
  {
   "id": "w59",
   "text": "tre",
-  "start": 18.08,
-  "end": 18.26
+  "start": 16.34,
+  "end": 16.52
  },
  {
   "id": "w60",
   "text": "strumenti",
-  "start": 18.26,
-  "end": 18.7
+  "start": 16.52,
+  "end": 16.96
  },
  {
   "id": "w61",
   "text": "ho",
-  "start": 18.7,
-  "end": 18.78
+  "start": 16.96,
+  "end": 17.04
  },
  {
   "id": "w62",
   "text": "raddoppiato",
-  "start": 18.78,
-  "end": 19.22
+  "start": 17.04,
+  "end": 17.48
  },
  {
   "id": "w63",
   "text": "la",
-  "start": 19.22,
-  "end": 19.34
+  "start": 17.48,
+  "end": 17.6
  },
  {
   "id": "w64",
   "text": "mia",
-  "start": 19.34,
-  "end": 19.46
+  "start": 17.6,
+  "end": 17.72
  },
  {
   "id": "w65",
   "text": "produttività,",
-  "start": 19.46,
-  "end": 20.14
+  "start": 17.72,
+  "end": 18.4
  },
  {
   "id": "w66",
   "text": "provateli",
-  "start": 20.36,
-  "end": 20.92
+  "start": 18.53,
+  "end": 19.0
  },
  {
   "id": "w67",
   "text": "e",
-  "start": 20.92,
-  "end": 21.08
+  "start": 19.0,
+  "end": 19.16
  },
  {
   "id": "w68",
   "text": "fatemi",
-  "start": 21.08,
-  "end": 21.38
+  "start": 19.22,
+  "end": 19.46
  },
  {
   "id": "w69",
   "text": "sapere",
-  "start": 21.38,
-  "end": 21.7
+  "start": 19.46,
+  "end": 19.78
  },
  {
   "id": "w70",
   "text": "nei",
-  "start": 21.7,
-  "end": 21.9
+  "start": 19.78,
+  "end": 19.98
  },
  {
   "id": "w71",
   "text": "commenti.",
-  "start": 21.9,
-  "end": 22.44
+  "start": 19.98,
+  "end": 20.52
  }
 ]

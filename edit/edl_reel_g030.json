@@ -6,8 +6,8 @@
  "ranges": [
   {
    "source": "test_talking_head",
-   "start": 0.53,
-   "end": 1.44,
+   "start": 0.87,
+   "end": 1.4,
    "quote": "Ciao a tutti,",
    "reason": "auto: frase continua, pause >= 0.30s rimosse"
   },
@@ -20,7 +20,7 @@
   },
   {
    "source": "test_talking_head",
-   "start": 8.77,
+   "start": 8.88,
    "end": 10.06,
    "quote": "Il primo è il calendario,",
    "reason": "auto: frase continua, pause >= 0.30s rimosse"
@@ -34,34 +34,41 @@
   },
   {
    "source": "test_talking_head",
-   "start": 15.99,
+   "start": 16.32,
    "end": 20.04,
    "quote": "Il secondo strumento è una lista di priorità, massimo tre cose al giorno.",
    "reason": "auto: frase continua, pause >= 0.30s rimosse"
   },
   {
    "source": "test_talking_head",
-   "start": 21.43,
+   "start": 21.77,
    "end": 22.64,
    "quote": "Il terzo è il time,",
    "reason": "auto: frase continua, pause >= 0.30s rimosse"
   },
   {
    "source": "test_talking_head",
-   "start": 23.11,
+   "start": 23.17,
    "end": 26.0,
    "quote": "25 minuti di concentrazione, 5 di pausa.",
    "reason": "auto: frase continua, pause >= 0.30s rimosse"
   },
   {
    "source": "test_talking_head",
-   "start": 27.65,
+   "start": 28.17,
+   "end": 30.7,
+   "quote": "Con questi tre strumenti ho raddupeato la mia produttività,",
+   "reason": "auto: frase continua, pause >= 0.30s rimosse"
+  },
+  {
+   "source": "test_talking_head",
+   "start": 30.88,
    "end": 33.82,
-   "quote": "Con questi tre strumenti ho raddupeato la mia produttività, provateli e fatemi sapere nei commenti.",
+   "quote": "provateli e fatemi sapere nei commenti.",
    "reason": "auto: frase continua, pause >= 0.30s rimosse"
   }
  ],
  "grade": "eq=contrast=1.07:saturation=1.08,colorbalance=rs=-0.02:bs=0.03:rm=0.01:rh=0.03:bh=-0.02,curves=master='0/0 0.25/0.23 0.75/0.78 1/1'",
  "overlays": [],
- "total_duration_s": 23.34
+ "total_duration_s": 21.42
 }
