@@ -41,7 +41,7 @@ LAYOUT = {  # posizioni in px dello schermo (centri)
     "youtube": dict(card=(960, 590, 880), cap_stage=(960, 212, 46), cap_face=(560, 150, 44), tile=(960, 560, 380),
                     x2=(1330, 560, 170), badge=(190, 175, 150), key=(1440, 820, 560), tunnel=(960, 540),
                     shelf=(1620, 300), trio_y=205, trio_x0=1430, trio_dx=190, trio_size=160),
-    "reel": dict(card=(540, 780, 940), tile=(540, 800, 400), x2=(540, 520, 130), badge=(240, 400, 150),
+    "reel": dict(card=(540, 800, 780), tile=(540, 800, 400), x2=(540, 520, 130), badge=(240, 400, 150),
                  key=(540, 380, 560), tunnel=(540, 800), shelf=(504, 990), trio_y=880, trio_x0=264, trio_dx=240, trio_size=180),
 }
 
