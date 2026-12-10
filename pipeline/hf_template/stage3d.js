@@ -284,7 +284,102 @@ function sweepTextures() {
   return { mask, band };
 }
 let SWEEP = null;
-function buildTileMesh(type, withTrace) { // tessera alta 2.6 unità: piena, lucida, con ombra e riflesso
+
+// ---- icone app in stile Apple: squircle spesso e smussato, faccia dipinta con gradiente, simbolo bianco in rilievo
+const APP = {
+  whatsapp: { top: "#67F286", bot: "#1DB954", edge: "#139A43" },
+  claude: { top: "#F0A07F", bot: "#C9603D", edge: "#A94C2E" },
+  excel: { top: "#2DB36E", bot: "#0E6B37", edge: "#0A5A2D" },
+};
+function squirclePts(size, n = 5, N = 96) { // superellisse |x|^n + |y|^n = r^n (la forma delle icone iOS)
+  const r = size / 2, pts = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2, c = Math.cos(a), s_ = Math.sin(a);
+    pts.push([Math.sign(c) * Math.pow(Math.abs(c), 2 / n) * r, Math.sign(s_) * Math.pow(Math.abs(s_), 2 / n) * r]);
+  }
+  return pts;
+}
+function squircleCtx(g, x, y, S) { const p = squirclePts(S); g.beginPath(); p.forEach(([px, py], i) => (i ? g.lineTo : g.moveTo).call(g, x + S / 2 + px, y + S / 2 + py)); g.closePath(); }
+function squircleShape(size) { const sh = new THREE.Shape(); squirclePts(size).forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y))); return sh; }
+function paintAppFace(type) {
+  const S = 1024, c = document.createElement("canvas"); c.width = c.height = S; const g = c.getContext("2d"), A = APP[type];
+  squircleCtx(g, 0, 0, S); g.save(); g.clip();
+  const bg = g.createLinearGradient(0, 0, 0, S); bg.addColorStop(0, A.top); bg.addColorStop(1, A.bot); g.fillStyle = bg; g.fillRect(0, 0, S, S);
+  const gl = g.createRadialGradient(S * 0.5, -S * 0.1, S * 0.1, S * 0.5, -S * 0.1, S * 0.95); // luce morbida dall'alto
+  gl.addColorStop(0, "rgba(255,255,255,0.38)"); gl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gl; g.fillRect(0, 0, S, S);
+  const vg = g.createLinearGradient(0, S * 0.6, 0, S); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.18)"); g.fillStyle = vg; g.fillRect(0, 0, S, S);
+  // simbolo bianco con ombra (rilievo)
+  g.shadowColor = "rgba(0,0,0,0.32)"; g.shadowBlur = 36; g.shadowOffsetY = 18;
+  const W_ = "#ffffff"; g.fillStyle = W_; g.strokeStyle = W_; g.lineCap = "round"; g.lineJoin = "round";
+  const cx = S / 2, cy = S / 2;
+  if (type === "whatsapp") {
+    g.lineWidth = S * 0.06; // fumetto con codina in basso a sinistra
+    g.beginPath(); g.arc(cx, cy - S * 0.01, S * 0.285, Math.PI * 0.74, Math.PI * 2.6);
+    g.lineTo(cx - S * 0.31, cy + S * 0.3); g.closePath(); g.stroke();
+    // cornetta piena (sagoma classica del telefono, viewBox 24×24), centrata nel fumetto
+    const PH = new Path2D("M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z");
+    g.save(); const k = S * 0.0135; g.translate(cx - 12 * k, cy - S * 0.01 - 12 * k); g.scale(k, k); g.fill(PH); g.restore();
+  } else if (type === "claude") {
+    g.lineWidth = S * 0.07; g.beginPath(); // scintilla: un unico tracciato (una sola ombra, niente grigi sovrapposti)
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.13, len = S * (i % 3 === 0 ? 0.31 : i % 3 === 1 ? 0.27 : 0.24);
+      g.moveTo(cx, cy); g.lineTo(cx + Math.cos(a) * len, cy + Math.sin(a) * len);
+    }
+    g.stroke();
+  } else if (type === "excel") {
+    rr(g, S * 0.40, S * 0.2, S * 0.4, S * 0.6, S * 0.05); g.fill(); // foglio
+    g.shadowColor = "transparent"; g.strokeStyle = "#1E8E52"; g.lineWidth = S * 0.012;
+    for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(S * 0.42, S * 0.2 + i * S * 0.12); g.lineTo(S * 0.78, S * 0.2 + i * S * 0.12); g.stroke(); }
+    g.beginPath(); g.moveTo(S * 0.6, S * 0.22); g.lineTo(S * 0.6, S * 0.78); g.stroke();
+    g.shadowColor = "rgba(0,0,0,0.35)"; g.shadowBlur = 30; g.shadowOffsetY = 14;
+    rr(g, S * 0.18, S * 0.3, S * 0.4, S * 0.4, S * 0.06); const xg = g.createLinearGradient(0, S * 0.3, 0, S * 0.7);
+    xg.addColorStop(0, "#1A9A57"); xg.addColorStop(1, "#0B5A2E"); g.fillStyle = xg; g.fill();
+    g.shadowColor = "transparent"; g.strokeStyle = "#ffffff"; g.lineWidth = S * 0.055;
+    g.beginPath(); g.moveTo(S * 0.27, S * 0.39); g.lineTo(S * 0.49, S * 0.61); g.moveTo(S * 0.49, S * 0.39); g.lineTo(S * 0.27, S * 0.61); g.stroke();
+  }
+  g.restore();
+  // bordo interno: luce in alto, ombra in basso
+  g.lineWidth = S * 0.012; const eg = g.createLinearGradient(0, 0, 0, S);
+  eg.addColorStop(0, "rgba(255,255,255,0.55)"); eg.addColorStop(0.5, "rgba(255,255,255,0.05)"); eg.addColorStop(1, "rgba(0,0,0,0.25)");
+  squircleCtx(g, S * 0.006, S * 0.006, S * 0.988); g.strokeStyle = eg; g.stroke();
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 8; return tx;
+}
+function shapeUV(geo) { // ShapeGeometry: uv normalizzati sul riquadro
+  geo.computeBoundingBox(); const b = geo.boundingBox, pos = geo.attributes.position, uv = geo.attributes.uv;
+  for (let i = 0; i < pos.count; i++) uv.setXY(i, (pos.getX(i) - b.min.x) / (b.max.x - b.min.x), (pos.getY(i) - b.min.y) / (b.max.y - b.min.y));
+  uv.needsUpdate = true; return geo;
+}
+function buildAppIcon(type, withTrace) {
+  const A = APP[type], SZ = 2.6, D = 0.42, BEV = 0.16;
+  const g = new THREE.Group();
+  const geo = new THREE.ExtrudeGeometry(squircleShape(SZ - BEV * 2), { depth: D, bevelEnabled: true, bevelThickness: BEV, bevelSize: BEV, bevelSegments: 10, curveSegments: 96 });
+  geo.translate(0, 0, -D / 2);
+  const body = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(A.edge), roughness: 0.18, clearcoat: 1, clearcoatRoughness: 0.04,
+    envMapIntensity: 1.2, toneMapped: false }));
+  body.castShadow = true; g.add(body);
+  const fz = D / 2 + BEV + 0.004;
+  const face = new THREE.Mesh(shapeUV(new THREE.ShapeGeometry(squircleShape(SZ - 0.06), 96)), new THREE.MeshBasicMaterial({ map: paintAppFace(type), toneMapped: false }));
+  face.position.z = fz; g.add(face);
+  // ombra: alone scuro dietro (come le icone iOS) + ombra a terra
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 4.2), glowMat(0x000000, 0.6, false)); back.position.set(0, -0.35, -0.5); g.add(back);
+  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 1.2), glowMat(0x000000, 0.6, false)); shadow.rotation.x = -Math.PI / 2; shadow.position.set(0, -1.75, 0.1); g.add(shadow);
+  const halo = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 5.4), glowMat(new THREE.Color(A.bot), 0.22)); halo.position.z = -0.7; g.add(halo);
+  // riflesso di luce che attraversa la faccia
+  if (!SWEEP) SWEEP = sweepTextures();
+  const band = SWEEP.band.clone(); band.needsUpdate = true;
+  const sheenM = new THREE.Mesh(shapeUV(new THREE.ShapeGeometry(squircleShape(SZ - 0.06), 96)), new THREE.MeshBasicMaterial({ map: band, transparent: true, opacity: 0.5,
+    blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  sheenM.position.z = fz + 0.003; g.add(sheenM);
+  let trace = null;
+  if (withTrace) { trace = neonTrace(3.15, 3.15, 1.15, 0.022); trace.group.position.z = 0.0; g.add(trace.group); }
+  const seed = hash(type.length * 7 + 3);
+  return { group: g, halo, trace, update(lt) {
+    const u = ((lt + 0.25 + seed * 0.6) % 2.4) / 1.0;
+    band.offset.x = lerp(0.85, -0.85, clamp01(u)); sheenM.visible = u <= 1;
+  } };
+}
+function buildTileMesh(type, withTrace) {
+  if (APP[type]) return buildAppIcon(type, withTrace); // tessera alta 2.6 unità: piena, lucida, con ombra e riflesso
   const base = new THREE.Color(TILE[type] || "#F27A1A");
   const g = new THREE.Group();
   const bodyMat = new THREE.MeshPhysicalMaterial({ color: base.clone().multiplyScalar(0.82), roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.08, toneMapped: false });
