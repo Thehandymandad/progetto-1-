@@ -1,0 +1,14 @@
+[
+ {
+  "file": "output/reels/trial_reels_ab/Reel_9x16_v01.mp4",
+  "duration": 21.61,
+  "lufs": -14.0,
+  "true_peak": -4.0
+ },
+ {
+  "file": "output/youtube/YouTube_16x9_v01.mp4",
+  "duration": 22.037,
+  "lufs": -14.0,
+  "true_peak": -4.0
+ }
+]
