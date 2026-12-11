@@ -1,0 +1,151 @@
+{
+ "format": "youtube",
+ "rename": {
+  "cloud": "Claude",
+  "code": "Code",
+  "whatsapp": "WhatsApp",
+  "stare": "stai"
+ },
+ "brand": {
+  "Code": "#FF8A5B",
+  "laser": "#FF5A4D",
+  "voce": "#F472B6"
+ },
+ "captions": {
+  "pages": [
+   [
+    0
+   ],
+   [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   [
+    6,
+    7,
+    8,
+    9
+   ],
+   [
+    10
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    13,
+    14,
+    15
+   ],
+   [
+    16,
+    17,
+    18
+   ],
+   [
+    19,
+    20
+   ],
+   [
+    21,
+    22
+   ],
+   [
+    23,
+    24,
+    25
+   ],
+   [
+    26,
+    27
+   ],
+   [
+    28,
+    29,
+    30
+   ]
+  ]
+ },
+ "scenes": [
+  {
+   "block": "title",
+   "at": "proveremo",
+   "kicker": "OGGI",
+   "text": "Il *software* per il nostro *laser*",
+   "icon": "code",
+   "accent": "#FF5A4D",
+   "until": "utilizzeremo"
+  },
+  {
+   "block": "window",
+   "app": "terminal",
+   "at": "utilizzeremo",
+   "accent": "#D97757",
+   "title_bar": "Claude Code — ~/laser",
+   "login": "Ultimo accesso: gio 11 dic 18:43 su ttys001",
+   "text": "claude",
+   "type": "utilizzeremo",
+   "quote": false,
+   "send": "Claude",
+   "output": [
+    "✻ Benvenuto in Claude Code!",
+    "✓ Pronto per il laser"
+   ],
+   "outputAt": [
+    {
+     "t": 4.5
+    },
+    {
+     "t": 4.85
+    }
+   ],
+   "zoom": "Claude",
+   "focus": "done",
+   "zoomScale": 1.75,
+   "until": "comanderemo",
+   "zoomOut": "comanderemo"
+  },
+  {
+   "block": "icon_pop",
+   "at": "comanderemo",
+   "icon": "mic",
+   "label": "Con la voce",
+   "sub": "diamo i comandi a Claude Code parlando",
+   "accent": "#F472B6",
+   "until": "siete",
+   "outLead": 0.3
+  },
+  {
+   "block": "emoji",
+   "at": "pronti?",
+   "items": [
+    "🚀",
+    "🔥",
+    "🚀"
+   ],
+   "count": 5,
+   "every": 0.16,
+   "dur": 1.5
+  },
+  {
+   "block": "phone",
+   "app": "home",
+   "at": "aprire",
+   "open": "whatsapp",
+   "tap": "WhatsApp",
+   "keyboard": "scrivere",
+   "type": "ciao..stai",
+   "text": "Ciao, come stai?",
+   "contact": "Claude Code",
+   "avatar": "CC",
+   "avatarColor": "#D97757",
+   "accent": "#25D366",
+   "until": "end",
+   "scale": 0.91
+  }
+ ]
+}
