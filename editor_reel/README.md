@@ -11,32 +11,38 @@ Dallo a Claude Code come base per il tuo editor.
 
 ## Uso
 ```
-./run.sh mio_video.mov      →  out/finale.mp4
+./run.sh mio_video.mov                          # 1) trascrive e taglia: stampa le parole numerate
+./run.sh mio_video.mov scenes/mio_video.json    # 2) video finito in out/mio_video_<formato>.mp4
+./run.sh mio_video.mov scenes/mio_video.json youtube   # stesso video in 16:9
+tools/prova.sh scenes/prove/x.json reel         # provino di un file scene senza video
 ```
+Esempio completo: `scenes/IMG_0695.json` rifà il reel "WhatsApp → Claude → Excel" (uguale all'originale).
 
 ## Come funziona (in ordine)
 | Passo | File | Cosa fa |
 |---|---|---|
 | 1 | `pipeline/transcribe.py` | Trascrive con faster-whisper e salva i tempi di ogni parola |
-| 2 | `pipeline/plan.py` | Trova le pause con silencedetect, decide i tagli e rimappa i tempi delle parole sul video tagliato → `plan.json` |
-| 3 | `pipeline/cut.py` | Taglia le pause con micro-fade audio (niente click) e aggiunge 1 s di coda per l'outro |
-| 4 | `gfx/index.html` + `render.mjs` | Three.js in Chromium headless: telefoni 3D, cubi app, tubo luminoso, foglio Excel, spunta 3D, pannello split e sottotitoli. Esporta un PNG trasparente per fotogramma |
-| 5 | `pipeline/comp.py` | Color grade + vignetta, zoom alternato a ogni stacco, sposta il video in alto nello split, sovrappone le grafiche |
-| 6 | `pipeline/audio.py` | Crea effetti (whoosh, pop, tasti, riser, impatto, ding) e una base musicale originale |
-| 7 | `run.sh` | Mix voce + musica in ducking + effetti, encode finale |
+| 2 | `pipeline/plan.py` | Trova le pause con silencedetect, decide i tagli e rimappa i tempi delle parole → `plan.json` |
+| 3 | `pipeline/cut.py` | Taglia le pause con micro-fade audio e aggiunge 1 s di coda |
+| 4 | `scenes/<video>.json` | Quali **blocchi** e su quali **parole** (tempi, split, colori, effetti si calcolano da soli) |
+| 5 | `gfx/` + `render.mjs` | Motore three.js in Chromium headless (`gfx/core/engine.js`): PNG trasparenti + `sfx.json` |
+| 6 | `pipeline/comp.py` | Color grade + vignetta, zoom a ogni stacco, sposta il volto nello split, sovrappone le grafiche |
+| 7 | `pipeline/audio.py` | Effetti sonori dagli eventi di `sfx.json` + base musicale originale |
+| 8 | `run.sh` | Mix voce + musica in ducking + effetti, encode finale |
 
-## Cosa è specifico di QUEL video (da rendere generico)
-`gfx/index.html` e `pipeline/audio.py` hanno i **tempi delle scene scritti a mano**: finestre dello split (`SPLITS`), ingressi e uscite dei telefoni, testi digitati ("Io sono Luca"…), momenti degli effetti.
-Il passo successivo da far fare a Claude Code:
+## Formati
+- **reel** 9:16: pannello dal basso, volto sopra (come il tuo video).
+- **youtube** 16:9: pannello da sinistra, volto a destra; oggetti in scala 0.84 così restano interi.
 
-1. Un file `scenes.json` per video, per esempio `{ "tipo": "phone-whatsapp", "parola_inizio": 1, "parola_fine": 6, "testo": "Io sono Luca" }`.
-2. Calcolare i tempi **dalle parole** (`plan.json`) invece di scriverli a mano.
-3. Generare gli effetti audio dalle stesse scene, così restano sempre sincronizzati.
-4. Una libreria di "blocchi" riusabili: telefono WhatsApp, chat Claude, cubi collegati, foglio Excel, spunta 3D, sottotitoli in stile.
+## Libreria
+Telefono con app (`gfx/screens/`), finestre desktop e portatile (`gfx/blocks/desktop/`), dati e grafici
+(`gfx/blocks/data/`), infografiche e social (`gfx/blocks/info/`), circa 120 icone 3D (`gfx/core/icons.js`,
+catalogo in `catalogo/icone.png`). Come si usano e come se ne aggiungono: **`LIBRERIA.md`**. Catalogo dei
+blocchi: `catalogo/`.
 
-Il tuo stile fisso (font, colori, stile sottotitoli, colori del pannello) è tutto in `index.html`: `drawCaptions`, `BRAND`, `drawStage`.
-
-Riferimento della versione originale: `pipeline/plan_originale_video_luca.py` (tagli scelti a mano).
+Il tuo stile fisso (font, colori, sottotitoli, pannello) è in `gfx/core/captions.js`, `gfx/core/stage.js`,
+`gfx/core/layouts.js`. La versione originale a mano è conservata in `gfx/legacy_index_luca.html` e
+`pipeline/plan_originale_video_luca.py`.
 
 ## Note
 - Le UI delle app sono ricostruzioni in stile, non screenshot. Per risultati ancora più veri usa registrazioni reali dello schermo come texture del telefono (`THREE.VideoTexture`).
