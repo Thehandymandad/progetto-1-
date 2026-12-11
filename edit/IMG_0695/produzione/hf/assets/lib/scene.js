@@ -151,6 +151,9 @@ function renderAt(t) {
 
   // polvere: sale piano
   dust.position.y = t * 6;
+  // A4: la polvere non scende mai sulla banda delle didascalie (si spegne sotto y 826 a schermo)
+  S.camera.updateMatrixWorld(true); dust.updateMatrixWorld(true);
+  for (const d of dust.children) { const v = d.getWorldPosition(new THREE.Vector3()).project(S.camera); d.visible = (1 - v.y) / 2 * GH < 826; }
 
   // ================= WHATSAPP =================
   const fw = float(t, 0.3);
