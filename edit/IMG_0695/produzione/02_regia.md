@@ -61,7 +61,7 @@ Coordinate nel riquadro grafico 1080×960 (x da sinistra, y dall'alto). "Molla" 
 
 | # | Tempo (s) | Parole dette | Cosa si vede | Perché | Entrata | Uscita / transizione | Camera |
 |---|---|---|---|---|---|---|---|
-| 1 | **0,000–1,967** | "Apri WhatsApp e scrivi:" | **0,000** l'icona 3D di WhatsApp (300 px) è già al centro (540, 400), galleggia sul palco scuro: il primo fotogramma non è mai vuoto. **0,45** (fine di "Apri") l'icona viene toccata: si schiaccia a 0,92 e un'onda bianca di tocco si allarga e svanisce. **0,587** ("WhatsApp") l'icona si apre: la finestra chat cresce da lei (0,45 s, molla) fino a 780×760 (x 150–930, y 50–810) mentre l'icona si riduce a 96 px e si aggancia all'angolo in alto a sinistra. Chat vuota: intestazione verde con nome "Luca (tu)", sfondo beige con i disegnini, barra in basso con campo "Messaggio" e tasto verde col microfono. **1,407** ("scrivi") la camera va sul campo di testo, il segnaposto "Messaggio" si attenua e compare il cursore verde che lampeggia (anche nella pausa 1,86–2,05). | "Apri" = tocco sull'icona; "WhatsApp" = l'app si apre ed è riconoscibile; "scrivi" = il campo è pronto per scrivere. | Icona già presente al fotogramma 0; finestra che cresce dall'icona con molla. | Nessuna uscita: si resta sul campo di testo per la battuta 2. | Galleggio leggero; **1,40–1,80** push-in morbido (×1,25) centrato sulla barra di scrittura. |
+| 1 | **0,000–1,967** | "Apri WhatsApp e scrivi:" | **0,000** l'icona 3D di WhatsApp (300 px) è già al centro (540, 400), galleggia sul palco scuro: il primo fotogramma non è mai vuoto. **0,45** (fine di "Apri") l'icona viene toccata: si schiaccia a 0,92 e un'onda bianca di tocco si allarga e svanisce. **0,587** ("WhatsApp") l'icona si apre: la finestra chat cresce da lei (0,45 s, molla) fino a 780×760 (x 150–930, y 50–810) mentre l'icona si riduce a 96 px e si aggancia all'angolo in alto a sinistra. Chat vuota: intestazione verde con nome "Claude", sfondo beige con i disegnini, barra in basso con campo "Messaggio" e tasto verde col microfono. **1,407** ("scrivi") la camera va sul campo di testo, il segnaposto "Messaggio" si attenua e compare il cursore verde che lampeggia (anche nella pausa 1,86–2,05). | "Apri" = tocco sull'icona; "WhatsApp" = l'app si apre ed è riconoscibile; "scrivi" = il campo è pronto per scrivere. | Icona già presente al fotogramma 0; finestra che cresce dall'icona con molla. | Nessuna uscita: si resta sul campo di testo per la battuta 2. | Galleggio leggero; **1,40–1,80** push-in morbido (×1,25) centrato sulla barra di scrittura. |
 | 2 | **1,967–3,300** | "Io sono Luca." | Nel campo di WhatsApp si scrive **"Io sono Luca."** lettera per lettera a tempo: "Io" 2,055–2,36, "sono" 2,36–2,77, "Luca." 2,83–3,19. Alla prima lettera il tasto verde passa da microfono a freccia di invio (come nell'app vera). **3,19** il tasto si schiaccia (0,9) e il testo **sale** dal campo diventando la bolla verde chiaro a destra (x 470–900, y 570–670) con "9:41" e **due spunte grigie**. Il campo torna vuoto con "Messaggio". | Il testo che lui detta è esattamente quello che si vede scritto e inviato: si capisce senza audio. | Lettere che appaiono a tempo (senza effetti); bolla che sale dal campo con molla. | La bolla resta: è l'oggetto principale del video. | **3,19–3,50** pull-back alla finestra intera, la bolla al centro dell'attenzione. |
 | 3 | **3,300–4,837** | "Poi, una volta fatto," | Finestra WhatsApp intera, ferma, con la bolla "Io sono Luca.". **4,157** ("fatto") le due spunte diventano **blu** con un piccolo pop (×1,4 → 1, molla): il messaggio è arrivato, il passo 1 è fatto. **4,57–4,84** (pausa dopo "fatto,") la finestra si fa da parte: scivola a sinistra, scende a scala 0,5, ruota di ~8° verso il centro, si scurisce al 60% e si parcheggia per metà fuori campo (x −200–190, y 250–630). | "Una volta fatto" = spunte blu, il gesto più chiaro di "messaggio consegnato". La finestra non sparisce perché tornerà nel finale. | Pop delle spunte. | Parcheggio a sinistra in 0,27 s (uscita breve), resta visibile in parte. | **3,30–4,15** push lentissimo sulla bolla; poi pan a destra che accompagna lo spostamento. |
 | 4 | **4,837–6,233** | "apri Claude e scrivi:" | **4,837** ("apri") l'icona 3D di Claude (300 px, terracotta con la scintilla bianca) sale dal basso e si posa al centro (560, 400) con molla. **5,10** tocco (schiacciata + onda). **5,147** ("Claude") si apre la finestra di Claude con la stessa regola di WhatsApp (cresce dall'icona, 780×760, x 170–950, y 50–810; l'icona diventa l'etichetta in alto a sinistra). Dentro: barra in alto con "Claude", al centro la scintilla arancio e il saluto in serif "Come posso aiutarti oggi?", sotto il box di scrittura bianco con "Scrivi a Claude…". **5,547** ("scrivi") camera sul box, segnaposto attenuato, cursore che lampeggia (anche nella pausa 6,12–6,32). | Stessa grammatica del passo 1: chi guarda capisce subito "secondo passo, altra app". | Icona dal basso con molla; finestra che cresce dall'icona. | Nessuna: si resta sul box per la battuta 5. | Pan dalla posizione del parcheggio al centro; **5,55–5,95** push-in (×1,2) sul box di scrittura. |
@@ -104,7 +104,7 @@ UI chiare e fedeli alle app vere sul palco scuro. Testi da leggere ≥ 40 px; so
 1. **Icona WhatsApp 3D**: squircle pieno verde (#25D366 → #1DA851), fumetto bianco con cornetta, smalto lucido,
    ombra sotto, riflesso che la attraversa. 300 px in scena, 96 px come etichetta della finestra.
 2. **Chat WhatsApp** (780×760): intestazione verde #008069 alta 110 px con freccia indietro, avatar grigio rotondo
-   64 px e nome **"Luca (tu)"** (40 px, bianco, semibold); corpo beige #EFEAE2 con i disegnini tenui tipici di
+   64 px e nome **"Claude"** (40 px, bianco, semibold); corpo beige #EFEAE2 con i disegnini tenui tipici di
    WhatsApp; barra in basso con campo bianco a pillola, segnaposto **"Messaggio"** (40 px, grigio #667781), testo
    scritto 44 px #111B21, cursore verde #00A884; tasto rotondo verde #00A884 da 96 px con microfono bianco, che
    diventa freccia di invio quando c'è testo. **Bolla** in uscita verde chiaro #D9FDD3 a destra, con la codina,
@@ -158,7 +158,7 @@ Niente suoni originali delle app.
 ```
 ┌────────────────────────────────────────┐
 │ [WA]┌──────────────────────────────┐   │ y 50
-│     │ ←  (o)  Luca (tu)            │   │ intestazione verde
+│     │ ←  (o)  Claude               │   │ intestazione verde
 │     ├──────────────────────────────┤   │ y 160
 │     │  beige con disegnini         │   │
 │     │                              │   │
@@ -176,7 +176,7 @@ Niente suoni originali delle app.
 ```
 ┌────────────────────────────────────────┐
 │     ┌──────────────────────────────┐   │
-│     │ ←  (o)  Luca (tu)            │   │
+│     │ ←  (o)  Claude               │   │
 │     │                              │   │
 │     │         │ Io sono Luca.    │ │   │
 │     │         │      9:41 ✓✓ blu │ │   │ ← unico movimento
@@ -209,7 +209,7 @@ dopo 7,96:  bolla beige "Ciao, adesso vieni qui con me." in alto a destra,
 ```
 ┌────────────────────────────────────────┐
 │     ┌──────────────────────────────┐   │
-│     │ ←  (o)  Luca (tu)          ✳ │   │ scintilla-distintivo (860,105)
+│     │ ←  (o)  Claude             ✳ │   │ scintilla-distintivo (860,105)
 │     │                              │   │
 │     │                              │   │
 │     │       ╔══════════════════╗   │   │
@@ -227,7 +227,7 @@ dopo 7,96:  bolla beige "Ciao, adesso vieni qui con me." in alto a destra,
 ```
 ┌────────────────────────────────────────┐ y 0
 │ [WA]┌──────────────────────────────┐   │ y 20
-│     │ ←  (o)  Luca (tu)            │   │ intestazione
+│     │ ←  (o)  Claude               │   │ intestazione
 │     │         │ Io sono Luca. ✓✓ │ │   │ bolla (l'originale resta qui)
 │     └───────────────────┬──────────┘   │ y 240
 │                         ┃              │
@@ -277,11 +277,10 @@ dopo 7,96:  bolla beige "Ciao, adesso vieni qui con me." in alto a destra,
 - Niente sul volto, nemmeno le didascalie o l'ombra di una finestra; nulla nella banda y 850–940 tranne le didascalie.
 - Niente rotazioni gratuite: galleggio massimo ±2°, nessuna capriola; niente dissolvenza al nero finale.
 
-## Decisioni da confermare con l'utente
+## Decisioni confermate dall'utente (2026-12-11)
 
-1. **Nome nella chat WhatsApp: "Luca (tu)"** (chat con sé stessi), scelto per non inventare un secondo personaggio.
-   Se il messaggio va a un numero preciso (per esempio un contatto collegato a Claude), dimmi il nome e lo cambio.
-2. **Il foglio:** nome file "Messaggi WhatsApp.xlsx", colonne "Ora" e "Messaggio". Se nel flusso vero le colonne
-   sono altre, si usano quelle.
-3. **Durata 12,40 s** con 0,77 s di tenuta finale e fermo sul volto (il girato finisce su "Excel").
-4. **Didascalie spente durante le due citazioni**, perché il testo si vede già scritto nelle app.
+1. **Contatto nella chat WhatsApp: "Claude"** (il messaggio va al numero collegato a Claude), con avatar rotondo
+   terracotta #D97757 e la scintilla bianca al posto dell'avatar grigio.
+2. **Il foglio:** "Messaggi WhatsApp.xlsx", colonne "Ora" e "Messaggio". Va bene così.
+3. **Durata 12,40 s** con 0,77 s di tenuta finale e fermo sul volto. Approvata.
+4. **Didascalie spente durante le due citazioni.** Approvato.
