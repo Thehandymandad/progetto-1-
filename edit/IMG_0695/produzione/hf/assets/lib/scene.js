@@ -2,7 +2,7 @@
 // Ogni fotogramma è funzione pura del tempo t (evento hf-seek): niente clock, niente random non seminato.
 // Coordinate in px del riquadro (x da sinistra, y dall'alto), come nello storyboard.
 import * as THREE from "three";
-import { createStage, makeWindow, makeAppIcon, makeSpark, makeDust, makeRipple, makeCard, glowSprite, P, GW, GH } from "./stage.js";
+import { createStage, makeWindow, makeAppIcon, makeSpark, makeDust, makeRipple, makeCard, glowSprite, P, GW, GH, DIST } from "./stage.js";
 import { drawWA, drawClaude, drawExcel, drawWABubble, waBubbleRect, bubbleOutline, outlineAt, CL_RESP, XL, WA, C, FONT_UI, FONT, SERIF } from "./ui.js";
 
 // ------------------------------------------------------------------ tempo
@@ -365,6 +365,37 @@ function renderAt(t) {
 
   S.render();
 }
+
+// ------------------------------------------------------------------ misura dei margini (regola 5: finestre sempre intere)
+// rettangolo a schermo (px del riquadro 1080×960) di ogni finestra visibile: faccia + fianco + retro della lastra,
+// allargato dell'ombra (16 px ai lati e in alto, 40 px in basso). Icone: scatola 3D proiettata.
+const SH_PAD = { l: 16, r: 16, t: 16, b: 40 };
+function screenBox(pts) {
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const p of pts) { const v = p.clone().project(S.camera); const x = (v.x + 1) / 2 * GW, y = (1 - v.y) / 2 * GH; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  return [x0, y0, x1, y1];
+}
+function hfBounds() {
+  S.camera.updateMatrixWorld(true);
+  const out = {};
+  for (const [k, w] of [["wa", wa], ["claude", cl_], ["excel", xl]]) {
+    if (!w.group.visible) continue;
+    w.group.updateMatrixWorld(true);
+    const pts = [];
+    for (const x of [0, w.w]) for (const y of [0, w.h]) for (const z of [0, -w.depth]) pts.push(w.group.localToWorld(w.local(x, y, z)));
+    const b = screenBox(pts), zf = DIST / S.camera.position.z, f = w.group.scale.x * zf; // ombra: in scala con finestra e zoom
+    out[k] = { slab: b.map((v) => +v.toFixed(1)), hull: [b[0] - SH_PAD.l * f, b[1] - SH_PAD.t * f, b[2] + SH_PAD.r * f, b[3] + SH_PAD.b * f].map((v) => +v.toFixed(1)) };
+  }
+  for (const [k, ic] of [["iWA", iWA], ["iCL", iCL], ["iXL", iXL]]) {
+    if (!ic.group.visible) continue;
+    const bb = new THREE.Box3().setFromObject(ic.group.children[0].children[0], true); if (bb.isEmpty()) continue; // solo il corpo dell'icona
+    const pts = []; for (const x of [bb.min.x, bb.max.x]) for (const y of [bb.min.y, bb.max.y]) for (const z of [bb.min.z, bb.max.z]) pts.push(new THREE.Vector3(x, y, z));
+    out[k] = { slab: screenBox(pts).map((v) => +v.toFixed(1)) };
+  }
+  out.zoom = +(DIST / S.camera.position.z).toFixed(4);
+  return out;
+}
+window.__hfBounds = hfBounds;
 
 // ------------------------------------------------------------------ avvio
 window.__hf = window.__hf || {};
