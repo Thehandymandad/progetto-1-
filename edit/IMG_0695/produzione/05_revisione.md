@@ -401,3 +401,92 @@ Fattori minimi da applicare al font attuale:
   - margini;
   - fotogrammi 246–261;
   - misura dei testi.
+
+---
+
+# Giro 4 (G3-1 testi ≥ 40 px, G3-2 uscita di Claude)
+
+Controllo mirato sul render nuovo (372 fotogrammi, 12,40 s), più un foglio d'insieme ogni 8 fotogrammi.
+
+## Margini: OK
+
+Misura su tutti i 372 fotogrammi:
+
+| Bordo | Minimo misurato |
+|---|---|
+| Sinistro | 97 px (82 la WhatsApp parcheggiata) |
+| Alto | 70 px |
+| Destro | 137 px |
+| Basso | y max 837 |
+
+Finestre e zoom invariati: nessun bordo tagliato.
+
+## G3-1, leggibilità: RISOLTO
+
+Altezza delle maiuscole a finestra ferma. Font a schermo ≈ maiuscola / 0,727; per la C c'è da togliere ~1 px di
+sporgenza.
+
+| Testo | Tempo | Maiuscola | ≈ Font |
+|---|---|---|---|
+| «Io sono Luca.» nel fumetto | 3,67 / 9,0 / 12,17 s | 32 / 30 / 30 | 41–44 ✔ |
+| Fumetto nella striscia | climax 11,5 s | 30 | 41 ✔ |
+| B2 «Io sono Luca.» | climax 11,5 s | 30 | 41 ✔ |
+| «9:41» in A2 | climax 11,5 s | 31 | 42 ✔ |
+| «Ora» | climax 11,5 s | 31 | 42 ✔ |
+| «Messaggio» | climax 11,5 s | 30 | 41 ✔ |
+| Titolo Excel | climax 11,5 s | 30 | 41 ✔ |
+| Intestazione WA «Claude» | 1,0 / 11,5 s | 31–32 con sporgenza | ≈ 42 ✔ |
+| Segnaposto «Messaggio» | 1,0 s | 29 | 40 ✔ |
+| Saluto «Come posso aiutarti oggi?» | 7,17 s | — | ≥ 44 ✔ |
+| Testo digitato | 7,17 s | — | ≥ 44 ✔ |
+| Fumetto di Claude | 8,2 s | 31 con sporgenza | ≈ 41 ✔ |
+| «Rispondi a Claude…» | 8,2 s | 31 | 42 ✔ |
+| Titolo «Claude» (serif) | 8,2 s | 30 | ≥ 40 ✔ |
+
+Bolle e celle sono state allargate dentro le finestre. Nessun testo tagliato o sovrapposto.
+
+## G3-2, uscita di Claude (fotogrammi 246–261): RISOLTO
+
+| Tempo | Cosa si vede |
+|---|---|
+| 8,17–8,23 | Claude pulita a tutto quadro. |
+| 8,27 | La WhatsApp parcheggiata passa davanti (effetto collaterale dichiarato). |
+| 8,27–8,50 | WhatsApp cresce e torna al suo posto, portando la scintilla verso l'avatar. Claude, dietro, arretra a destra (+50) e svanisce: è sparita a 8,50. |
+| 8,53 | WhatsApp ferma, pulita. |
+
+- Claude non copre mai il fumetto.
+- Si legge «si torna a WhatsApp», con un solo protagonista: WhatsApp con la scintilla.
+- È quello che chiede lo storyboard.
+
+**Nota non bloccante, accettata.** Il passaggio di WhatsApp davanti a Claude avviene in un fotogramma: a 8,27 la
+finestrella intera compare sopra il testo di Claude. Cade sulla parola «Ora» ed è l'inizio del ritorno di WhatsApp,
+quindi a velocità normale si legge come uno stacco voluto e non come un errore. Non chiedo un altro giro per questo.
+
+## Copia del fumetto che atterra in B2 (fotogrammi 335–342): OK
+
+- Il testo della copia si posa esattamente sopra il testo della cella: stessa posizione e stesso corpo, quindi niente
+  doppio testo sfalsato.
+- A 11,23–11,27 si dissolvono solo l'ora e le spunte della copia, in 2 fotogrammi.
+- Da 11,30 la cella B2 è pulita.
+
+## Regressioni: nessuna
+
+- **Audio** identico campione per campione al giro 3 (differenza 0,0): -14,0 LUFS, LRA 1,5 LU, picco vero -1,7 dBTP.
+- **Volto** identico al giro 3 (scarto medio massimo 0,73 livelli, rumore di codifica). R1 e sincrono labiale invariati.
+- **Foglio d'insieme:** tempi sulle parole, parcheggio, scintilla, didascalie centrate e climax come al giro 3.
+
+## Voti (giro 4)
+
+| Voce | Voto |
+|---|---|
+| Senso | 9 |
+| Fedeltà | 9 |
+| Leggibilità | 9 |
+| Movimento | 8 |
+| Qualità visiva | 9 |
+| Audio | 9 |
+
+## Verdetto: **APPROVATO**
+
+Tutti i voti sono ≥ 8. Finestre sempre intere, testi di senso ≥ 40 px, volto mai coperto, audio a norma. Il video si
+può consegnare all'utente.
