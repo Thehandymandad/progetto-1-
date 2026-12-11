@@ -1,0 +1,74 @@
+<template>
+<style>
+@font-face { font-family:"Inter Display"; font-weight:600; src:url(assets/fonts/InterDisplay-SemiBold.otf) format("opentype"); }
+#root { position:absolute; inset:0; pointer-events:none; }
+/* centro a x 500 (non 540): così anche la riga più lunga resta nella zona sicura delle app (x ≤ 780 sotto y 840) */
+/* didascalie: banda y 850–940 del riquadro grafico, sopra la linea arancio, mai sul volto */
+.cap { position:absolute; left:0; top:850px; width:1080px; height:90px; overflow:visible; }
+.capin { box-sizing:border-box; padding-right:80px; width:100%; height:100%; display:flex; align-items:center; justify-content:center; gap:14px;
+  font:600 52px/1 "Inter Display", sans-serif; color:#fff; letter-spacing:-0.2px; white-space:nowrap;
+  text-shadow:0 3px 14px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.6); }
+.w { display:inline-block; transform-origin:50% 80%; }
+</style>
+<div id="root" data-composition-id="caps" data-width="1080" data-height="1920">
+    <div id="cap1" class="clip cap" data-start="0.067" data-duration="1.79" data-track-index="2"><div id="cap1-in" class="capin"><span id="cap1-w0" class="w">Apri</span> <span id="cap1-w1" class="w" style="color:#25D366">WhatsApp</span> <span id="cap1-w2" class="w">e</span> <span id="cap1-w3" class="w">scrivi:</span></div></div>
+    <div id="cap2" class="clip cap" data-start="3.352" data-duration="1.215" data-track-index="2"><div id="cap2-in" class="capin"><span id="cap2-w0" class="w">Poi,</span> <span id="cap2-w1" class="w">una</span> <span id="cap2-w2" class="w">volta</span> <span id="cap2-w3" class="w" style="color:#53BDEB">fatto,</span></div></div>
+    <div id="cap3" class="clip cap" data-start="4.837" data-duration="1.285" data-track-index="2"><div id="cap3-in" class="capin"><span id="cap3-w0" class="w">apri</span> <span id="cap3-w1" class="w" style="color:#D97757">Claude</span> <span id="cap3-w2" class="w">e</span> <span id="cap3-w3" class="w">scrivi:</span></div></div>
+    <div id="cap4" class="clip cap" data-start="8.25" data-duration="1.3" data-track-index="2"><div id="cap4-in" class="capin"><span id="cap4-w0" class="w">Ora</span> <span id="cap4-w1" class="w">vedrai</span> <span id="cap4-w2" class="w">che</span> <span id="cap4-w3" class="w" style="color:#25D366">WhatsApp</span></div></div>
+    <div id="cap5" class="clip cap" data-start="9.55" data-duration="1.32" data-track-index="2"><div id="cap5-in" class="capin"><span id="cap5-w0" class="w">si</span> <span id="cap5-w1" class="w" style="color:#FF9A4A">collega</span> <span id="cap5-w2" class="w">direttamente</span></div></div>
+    <div id="cap6" class="clip cap" data-start="10.88" data-duration="1.52" data-track-index="2"><div id="cap6-in" class="capin"><span id="cap6-w0" class="w">ad</span> <span id="cap6-w1" class="w" style="color:#21A366">Excel.</span></div></div>
+</div>
+<script>
+gsap.set(["#cap1-w0", "#cap1-w1", "#cap1-w2", "#cap1-w3", "#cap2-w0", "#cap2-w1", "#cap2-w2", "#cap2-w3", "#cap3-w0", "#cap3-w1", "#cap3-w2", "#cap3-w3", "#cap4-w0", "#cap4-w1", "#cap4-w2", "#cap4-w3", "#cap5-w0", "#cap5-w1", "#cap5-w2", "#cap6-w0", "#cap6-w1"], { opacity: 0 });
+const tl = gsap.timeline({ paused: true });
+// parola per parola: entrata con molla su posizione e scala, opacità a scatto; uscita breve del gruppo
+tl.set("#cap1-w0", {opacity:1}, 0.067);
+tl.fromTo("#cap1-w0", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 0.067);
+tl.set("#cap1-w1", {opacity:1}, 0.587);
+tl.fromTo("#cap1-w1", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 0.587);
+tl.set("#cap1-w2", {opacity:1}, 1.247);
+tl.fromTo("#cap1-w2", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 1.247);
+tl.set("#cap1-w3", {opacity:1}, 1.407);
+tl.fromTo("#cap1-w3", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 1.407);
+tl.fromTo("#cap1-in", {y:0, opacity:1}, {y:-10, opacity:0, duration:0.14, ease:"power2.in"}, 1.717);
+tl.set("#cap2-w0", {opacity:1}, 3.352);
+tl.fromTo("#cap2-w0", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 3.352);
+tl.set("#cap2-w1", {opacity:1}, 3.657);
+tl.fromTo("#cap2-w1", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 3.657);
+tl.set("#cap2-w2", {opacity:1}, 3.847);
+tl.fromTo("#cap2-w2", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 3.847);
+tl.set("#cap2-w3", {opacity:1}, 4.157);
+tl.fromTo("#cap2-w3", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 4.157);
+tl.fromTo("#cap2-in", {y:0, opacity:1}, {y:-10, opacity:0, duration:0.14, ease:"power2.in"}, 4.427);
+tl.set("#cap3-w0", {opacity:1}, 4.837);
+tl.fromTo("#cap3-w0", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 4.837);
+tl.set("#cap3-w1", {opacity:1}, 5.147);
+tl.fromTo("#cap3-w1", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 5.147);
+tl.set("#cap3-w2", {opacity:1}, 5.427);
+tl.fromTo("#cap3-w2", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 5.427);
+tl.set("#cap3-w3", {opacity:1}, 5.547);
+tl.fromTo("#cap3-w3", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 5.547);
+tl.fromTo("#cap3-in", {y:0, opacity:1}, {y:-10, opacity:0, duration:0.14, ease:"power2.in"}, 5.982);
+tl.set("#cap4-w0", {opacity:1}, 8.25);
+tl.fromTo("#cap4-w0", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 8.25);
+tl.set("#cap4-w1", {opacity:1}, 8.43);
+tl.fromTo("#cap4-w1", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 8.43);
+tl.set("#cap4-w2", {opacity:1}, 8.83);
+tl.fromTo("#cap4-w2", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 8.83);
+tl.set("#cap4-w3", {opacity:1}, 9.08);
+tl.fromTo("#cap4-w3", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 9.08);
+tl.fromTo("#cap4-in", {y:0, opacity:1}, {y:-10, opacity:0, duration:0.14, ease:"power2.in"}, 9.41);
+tl.set("#cap5-w0", {opacity:1}, 9.55);
+tl.fromTo("#cap5-w0", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 9.55);
+tl.set("#cap5-w1", {opacity:1}, 9.74);
+tl.fromTo("#cap5-w1", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 9.74);
+tl.set("#cap5-w2", {opacity:1}, 10.28);
+tl.fromTo("#cap5-w2", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 10.28);
+tl.fromTo("#cap5-in", {y:0, opacity:1}, {y:-10, opacity:0, duration:0.14, ease:"power2.in"}, 10.73);
+tl.set("#cap6-w0", {opacity:1}, 10.88);
+tl.fromTo("#cap6-w0", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 10.88);
+tl.set("#cap6-w1", {opacity:1}, 11.17);
+tl.fromTo("#cap6-w1", {y:14, scale:0.82}, {y:0, scale:1, duration:0.34, ease:"back.out(2.2)"}, 11.17);
+window.__timelines["caps"] = tl;
+</script>
+</template>

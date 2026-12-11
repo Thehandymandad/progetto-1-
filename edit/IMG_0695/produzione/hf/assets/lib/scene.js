@@ -1,0 +1,368 @@
+// IMG_0695 · grafica del Reel (riquadro alto 1080×960), storyboard 02_regia.md.
+// Ogni fotogramma è funzione pura del tempo t (evento hf-seek): niente clock, niente random non seminato.
+// Coordinate in px del riquadro (x da sinistra, y dall'alto), come nello storyboard.
+import * as THREE from "three";
+import { createStage, makeWindow, makeAppIcon, makeSpark, makeDust, makeRipple, makeCard, glowSprite, P, GW, GH } from "./stage.js";
+import { drawWA, drawClaude, drawExcel, drawWABubble, waBubbleRect, bubbleOutline, outlineAt, CL_RESP, XL, WA, C, FONT_UI, FONT, SERIF } from "./ui.js";
+
+// ------------------------------------------------------------------ tempo
+const cl = (x) => Math.min(1, Math.max(0, x));
+const lerp = (a, b, k) => a + (b - a) * k;
+const prog = (t, a, d) => cl((t - a) / d);
+const eio = (x) => { x = cl(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eout = (x) => 1 - Math.pow(1 - cl(x), 3);
+const ein = (x) => Math.pow(cl(x), 3);
+// molla sottosmorzata in secondi (rimbalzo leggero): 0 → 1 con ~10% di sovraelongazione, ferma in ~0,45 s
+function spr(t, t0, w = 16, z = 0.58) {
+  const x = t - t0; if (x <= 0) return 0;
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * x) * (Math.cos(wd * x) + (z * w / wd) * Math.sin(wd * x));
+}
+const D = Math.PI / 180;
+const lerp3 = (a, b, k) => [lerp(a[0], b[0], k), lerp(a[1], b[1], k), lerp(a[2], b[2], k)];
+
+// parole (parole_montate.json, timeline montata)
+const W_ = {
+  apri: 0.067, whatsapp: 0.587, e1: 1.247, scrivi1: 1.407, io: [2.055, 2.36], sono: [2.36, 2.77], luca: [2.83, 3.19],
+  fatto: 4.157, apri2: 4.837, claude: 5.147, scrivi2: 5.547,
+  ciao: [6.315, 6.6], adesso: [6.71, 7.09], vieni: [7.09, 7.48], qui: [7.48, 7.64], con: [7.64, 7.76], me: [7.76, 7.955],
+  ora: 8.25, wa2: 9.08, collega: 9.74, direttamente: 10.28, excel: 11.17, END: 12.4,
+};
+// scrittura lettera per lettera a tempo di parlato: ogni parola distribuisce le sue lettere nel proprio intervallo
+function typed(t, words, sep = " ") {
+  let out = "";
+  words.forEach(([w, a, b, br], i) => {
+    if (t < a) return;
+    if (i > 0) out += br ? "\n" : sep;
+    const n = w.length, k = Math.min(n, Math.floor(((t - a) / Math.max(0.01, b - a)) * n) + 1);
+    out += w.slice(0, k);
+  });
+  return out;
+}
+const WA_WORDS = [["Io", ...W_.io], ["sono", ...W_.sono], ["Luca.", ...W_.luca]];
+const CL_WORDS = [["Ciao,", ...W_.ciao], ["adesso", ...W_.adesso], ["vieni", ...W_.vieni], ["qui", ...W_.qui], ["con", ...W_.con, true], ["me.", ...W_.me]];
+const blink = (t, t0) => ((t - t0) % 1.0) < 0.55; // cursore: 0,55 s acceso, 0,45 spento
+
+// galleggio leggero (≤ ±1°, ±2 px): mai fermo, mai una capriola; tenuto basso per la banda didascalie (A4)
+const float = (t, ph) => ({ rx: 0.6 * D * Math.sin(t * 0.8 + ph), ry: 0.8 * D * Math.sin(t * 0.55 + ph * 1.7), dy: 2 * Math.sin(t * 0.9 + ph * 0.6) });
+
+// ------------------------------------------------------------------ costruzione
+const canvas = document.getElementById("gl");
+const S = createStage(canvas);
+const dust = makeDust(26, 3); S.scene.add(dust);
+let wa, cl_, xl, iWA, iCL, iXL, rip, spark, copy, avGlow, pulse, wireA, wireB;
+const WA_RECT = [150, 50, 930, 810], CL_RECT = [170, 50, 950, 810], XL_RECT = [120, 462, 960, 830], STRIP = [150, 34, 930, 278];
+const rc = (r) => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
+
+// filo al neon: segmento verticale stirabile (texture uniforme in verticale), con anima chiara e alone
+function makeSeg() {
+  const c = document.createElement("canvas"); c.width = 320; c.height = 16; const g = c.getContext("2d");
+  const lg = (stops) => { const gr = g.createLinearGradient(0, 0, 320, 0); stops.forEach(([o, col]) => gr.addColorStop(o, col)); return gr; };
+  g.fillStyle = lg([[0, "rgba(255,154,74,0)"], [0.32, "rgba(255,154,74,0.10)"], [0.44, "rgba(255,154,74,0.45)"], [0.482, "rgba(255,154,74,1)"], [0.5, "rgba(255,240,222,1)"], [0.518, "rgba(255,154,74,1)"], [0.56, "rgba(255,154,74,0.45)"], [0.68, "rgba(255,154,74,0.10)"], [1, "rgba(255,154,74,0)"]]);
+  g.fillRect(0, 0, 320, 16);
+  const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(160, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false }));
+  S.scene.add(m);
+  return { set(x, y0, y1, z, a = 1) { const L = y1 - y0; m.visible = L > 1 && a > 0.003; if (!m.visible) return; const p = P(x, (y0 + y1) / 2, z); m.position.copy(p); m.scale.set(1, L, 1); m.material.opacity = a; } };
+}
+
+function build() {
+  wa = makeWindow({ w: 780, h: 760, paint: drawWA, state: {} }); S.scene.add(wa.group);
+  cl_ = makeWindow({ w: 780, h: 760, paint: drawClaude, state: {} }); S.scene.add(cl_.group);
+  xl = makeWindow({ w: 840, h: 368, paint: drawExcel, state: {} }); S.scene.add(xl.group);
+  iWA = makeAppIcon("whatsapp", 300); iCL = makeAppIcon("claude", 300); iXL = makeAppIcon("excel", 200);
+  [iWA, iCL, iXL].forEach((i) => S.scene.add(i.group));
+  rip = makeRipple(); S.scene.add(rip.mesh);
+  spark = makeSpark(72, { glowR: 90, glowA: 0.5 }); S.scene.add(spark.group);
+  avGlow = glowSprite(new THREE.Color("#FF9A4A"), 150, 0); S.scene.add(avGlow);
+  pulse = new THREE.Group(); const pc = glowSprite(new THREE.Color("#FFFFFF"), 34, 1), ph = glowSprite(new THREE.Color("#FF9A4A"), 130, 0.8); pc.position.z = 1; pulse.add(ph, pc); S.scene.add(pulse);
+  wireA = makeSeg(); wireB = makeSeg();
+  // la copia della bolla (stessa grafica dell'originale)
+  const g0 = document.createElement("canvas").getContext("2d");
+  const b = waBubbleRect(g0, 0, 0, WA.BUB_H_C), CW = Math.ceil(-b.x) + 60, CH = WA.BUB_H_C + 30;
+  copy = makeCard(CW, CH, (g) => drawWABubble(g, { x: 24, y: 12, w: -b.x, h: WA.BUB_H_C }, { ticks: "blue" }));
+  copy.bw = -b.x; S.scene.add(copy.group);
+}
+
+// trasformazione di una finestra: centro (px), z, scala, rotazioni
+function setXf(obj, cx, cy, z = 0, s = 1, rx = 0, ry = 0, rz = 0) {
+  obj.position.copy(P(cx, cy, z)); obj.scale.setScalar(s); obj.rotation.set(rx, ry, rz);
+}
+// punto della faccia UI di una finestra (px della UI) → mondo
+const W2 = (win, x, y, z = 4) => { win.group.updateMatrixWorld(true); return win.group.localToWorld(win.local(x, y, z)); };
+const DOCK = (win) => W2(win, -14, 48, 26); // dove si aggancia l'icona (angolo in alto a sinistra)
+function placeIcon(icon, pos, size, base, rx = 0, ry = 0, sq = 1) {
+  icon.group.visible = size > 1;
+  icon.setPool(cl((size - 110) / (base - 110))); // la pozza di luce calda resta solo sotto l'icona grande
+  icon.group.position.copy(pos); icon.group.scale.set(size / base * sq, size / base * (2 - sq), size / base * sq); icon.group.rotation.set(rx, ry, 0);
+}
+const V = (x, y, z = 0) => P(x, y, z);
+// A4: nessuna grafica sotto y 842 (anche nel rimbalzo d'apertura e nel galleggio). Proietta il bordo basso
+// della finestra (spessore compreso) con la camera attuale e, se sfora, la alza di quel tanto.
+function keepAbove(win, lim = 840) {
+  if (!win.group.visible) return;
+  S.camera.updateMatrixWorld(true); win.group.updateMatrixWorld(true);
+  const sy = (v) => (1 - v.clone().project(S.camera).y) / 2 * GH;
+  let maxY = -1e9;
+  for (const x of [0, win.w / 2, win.w]) maxY = Math.max(maxY, sy(win.group.localToWorld(win.local(x, win.h, 0))));
+  if (maxY <= lim) return;
+  const p = win.group.position.clone(), q = p.clone(); q.y -= 10;
+  const perUnit = (sy(q) - sy(p)) / 10; // px di schermo per unità di mondo
+  win.group.position.y += (maxY - lim) / perUnit;
+}
+// tocco: schiacciata a 0,92 e ritorno con molla
+const press = (t, t0) => (t < t0 ? 1 : t < t0 + 0.07 ? 1 - 0.08 * eout((t - t0) / 0.07) : 0.92 + 0.08 * spr(t, t0 + 0.07, 18, 0.5));
+
+// ------------------------------------------------------------------ un fotogramma
+function renderAt(t) {
+  // ---------- camera (centro px, zoom)
+  let cam = [540, 480, 1];
+  const K = {
+    full: [540, 480, 1], bar: [540, 562, 1.25], b3a: [556, 481, 1.025], b3: [570, 482, 1.06], box: [560, 560, 1.2],
+    b6a: [530, 474, 1], b6: [558, 478, 1.03], cl7: [540, 486, 1],
+  };
+  if (t < 1.4) cam = K.full;
+  else if (t < 3.19) cam = lerp3(K.full, K.bar, eio(prog(t, 1.4, 0.4)));
+  else if (t < 3.55) cam = lerp3(K.bar, K.b3a, eio(prog(t, 3.19, 0.36)));
+  else if (t < 4.57) cam = lerp3(K.b3a, K.b3, eout(prog(t, 3.55, 0.6)));
+  else if (t < 5.55) cam = lerp3(K.b3, K.full, eio(prog(t, 4.57, 0.4)));
+  else if (t < 7.96) cam = lerp3(K.full, K.box, eio(prog(t, 5.55, 0.4)));
+  else if (t < 8.25) cam = lerp3(K.box, K.full, eio(prog(t, 7.96, 0.26)));
+  else if (t < 8.75) cam = lerp3(K.full, K.b6a, eio(prog(t, 8.25, 0.5)));
+  else if (t < 9.74) cam = lerp3(K.b6a, K.b6, eio(prog(t, 8.75, 0.95)));
+  else if (t < 11.2) cam = lerp3(K.b6, K.cl7, eio(prog(t, 9.74, 0.56)));
+  else cam = [540, 486, lerp(1, 1.015, eio(prog(t, 11.2, 1.2)))]; // push lentissimo (≤ ×1,015 per la banda, A4)
+  let shake = 0;
+  if (t >= W_.excel && t < W_.excel + 0.15) shake = 1.6 * Math.sin((t - W_.excel) * 70) * (1 - (t - W_.excel) / 0.15);
+  S.setCamera(cam[0], cam[1] + shake, cam[2]);
+
+  // polvere: sale piano
+  dust.position.y = t * 6;
+
+  // ================= WHATSAPP =================
+  const fw = float(t, 0.3);
+  const tOpenWA = W_.whatsapp;
+  let waVis = t >= tOpenWA;
+  let waS = 1, waC = rc(WA_RECT), waZ = 0, waRY = 0, waRZ = 0, waDim = 0;
+  if (t < tOpenWA + 0.6) { const q = spr(t, tOpenWA); waS = lerp(0.3, 1, q); waC = [540, lerp(400, waC[1], q)]; }
+  // parcheggio (4,57–4,84) e ritorno (8,25–8,75)
+  const PARK = { c: [-5, 440], z: -20, s: 0.5, ry: 8 * D, rz: -1 * D, dim: 0.68 };
+  const pk = eio(prog(t, 4.57, 0.27)), back = spr(t, W_.ora, 13, 0.62), backDim = eio(prog(t, W_.ora, 0.5));
+  if (t >= 4.57 && t < W_.ora) {
+    waC = [lerp(waC[0], PARK.c[0], pk), lerp(waC[1], PARK.c[1], pk)]; waZ = PARK.z * pk; waS = lerp(1, PARK.s, pk); waRY = PARK.ry * pk; waRZ = PARK.rz * pk; waDim = PARK.dim * pk;
+  } else if (t >= W_.ora) {
+    const k = back;
+    waC = [lerp(PARK.c[0], waC[0], k), lerp(PARK.c[1], waC[1], k)]; waZ = lerp(PARK.z - 40, 0, eio(prog(t, W_.ora, 0.5))); waS = lerp(PARK.s, 1, k); waRY = lerp(PARK.ry, 0, k); waRZ = lerp(PARK.rz, 0, k); waDim = PARK.dim * (1 - backDim);
+  }
+  // climax: la finestra si accorcia e sale (9,74–10,04)
+  const cmp = eio(prog(t, W_.collega, 0.3));
+  let waH = 760;
+  if (t >= W_.collega) {
+    waH = lerp(760, STRIP[3] - STRIP[1], cmp);
+    const top = lerp(WA_RECT[1], STRIP[1], cmp);
+    waC = [waC[0], top + waH / 2];
+  }
+  wa.setSize(780, waH);
+  wa.group.visible = waVis;
+  setXf(wa.group, waC[0], waC[1] + fw.dy * (1 - cmp), waZ, waS, fw.rx * (1 - cmp * 0.5), fw.ry * (1 - cmp * 0.5) + waRY, waRZ);
+  keepAbove(wa);
+  wa.setDim(waDim);
+  // stato UI di WhatsApp
+  const st = { compact: cmp };
+  st.phA = 1 - 0.55 * eio(prog(t, W_.scrivi1, 0.2));
+  if (t >= W_.scrivi1 && t < W_.luca[1]) st.cursor = t < W_.io[0] ? blink(t, W_.scrivi1) : true;
+  if (t >= W_.io[0] && t < W_.luca[1]) st.typed = typed(t, WA_WORDS);
+  st.btnSend = t >= W_.io[0] && t < W_.luca[1] + 0.12;
+  st.btnPress = press(t, W_.luca[1]) * (t < W_.io[0] ? 1 : 1);
+  if (t >= W_.luca[1]) { st.phA = t < W_.luca[1] + 0.25 ? eio(prog(t, W_.luca[1] + 0.05, 0.2)) : 1; }
+  if (t >= W_.luca[1]) {
+    st.bubble = true; st.sendP = +spr(t, W_.luca[1], 14, 0.62).toFixed(4);
+    st.ticks = t >= W_.fatto ? "blue" : "grey";
+    st.tickPop = t >= W_.fatto ? +(1.4 - 0.4 * spr(t, W_.fatto, 18, 0.45)).toFixed(4) : 1;
+  }
+  // contorno al neon (9,28–9,68), poi 70% dopo l'atterraggio in Excel; a 11,80 si riaccende ≤ 0,2 s (A5)
+  const TR0 = 9.28, TR1 = 9.68;
+  if (t >= TR0) {
+    st.outline = +eio(prog(t, TR0, TR1 - TR0)).toFixed(4);
+    let k = 1 - 0.3 * eio(prog(t, W_.excel, 0.2));
+    if (t >= 11.8) k = 0.7 + 0.25 * Math.sin(Math.PI * prog(t, 11.8, 0.2));
+    st.outlineK = +k.toFixed(3);
+  }
+  wa.set(st);
+  wa.setSweep(t > tOpenWA + 0.35 && t < tOpenWA + 1.0 ? lerp(0.9, -0.9, prog(t, tOpenWA + 0.35, 0.6)) : null);
+
+  // ---------- icona WhatsApp: grande sul palco → tocco → si apre e si aggancia
+  {
+    const fi = float(t, 1.1);
+    const big = V(540, 400 + 4 * Math.sin(t * 1.6), 40);
+    const sq = press(t, 0.45);
+    if (t < tOpenWA) {
+      placeIcon(iWA, big, 300, 300, 2 * D * Math.sin(t * 1.2) - 3 * D, 2 * D * Math.sin(t * 0.9 + 1), sq);
+    } else {
+      const k = eio(prog(t, tOpenWA, 0.42)), dock = DOCK(wa);
+      const pos = big.clone().lerp(dock, k);
+      placeIcon(iWA, pos, lerp(300, 96 * waS, k), 300, lerp(-3 * D, fi.rx, k), lerp(0, waRY, k), sq);
+    }
+    iWA.sweep(t < 0.45 ? lerp(1, -1, prog(t, 0, 0.45)) : null);
+  }
+
+  // ================= CLAUDE =================
+  const tOpenCL = W_.claude;
+  const fc = float(t, 2.2);
+  let clS = 1, clC = rc(CL_RECT), clA = 1, clX = 0;
+  if (t < tOpenCL + 0.6) { const q = spr(t, tOpenCL); clS = lerp(0.3, 1, q); clC = [lerp(560, clC[0], q), lerp(400, clC[1], q)]; }
+  if (t >= W_.ora) { const k = prog(t, W_.ora, 0.3); clX = 920 * k * k; clS = lerp(1, 0.85, eout(k)); clA = k >= 1 ? 0 : 1; } // esce a destra fuori campo (0,3 s, accelera)
+  cl_.group.visible = t >= tOpenCL && clA > 0.003;
+  setXf(cl_.group, clC[0] + clX, clC[1] + fc.dy, 0, clS, fc.rx, fc.ry, 0);
+  keepAbove(cl_);
+  cl_.setOpacity(t >= tOpenCL ? clA : 0);
+  const cs = {};
+  cs.phA = 1 - 0.5 * eio(prog(t, W_.scrivi2, 0.2));
+  if (t >= W_.scrivi2 && t < W_.me[1] + 0.01) cs.cursor = t < W_.ciao[0] ? blink(t, W_.scrivi2) : true;
+  if (t >= W_.ciao[0] && t < 7.96) cs.typed = typed(t, CL_WORDS);
+  if (t >= 7.96) {
+    cs.sendP = +spr(t, 7.96, 14, 0.62).toFixed(4); cs.fadeP = +eio(prog(t, 7.96, 0.14)).toFixed(4); cs.boxP = +eio(prog(t, 7.96, 0.3)).toFixed(4);
+    cs.respA = +eout(prog(t, 8.04, 0.15)).toFixed(3); cs.respGlow = +(0.55 + 0.45 * Math.sin((t - 8.04) * 2 * Math.PI / 0.7)).toFixed(3);
+    cs.respHide = t >= W_.ora; // a 8,25 la scintilla si stacca: da qui è l'oggetto 3D
+  }
+  cl_.set(cs);
+  cl_.setSweep(t > tOpenCL + 0.35 && t < tOpenCL + 1.0 ? lerp(0.9, -0.9, prog(t, tOpenCL + 0.35, 0.6)) : null);
+  {
+    // icona Claude: sale dal basso (4,837), tocco (5,10), si apre (5,147)
+    // sale dal basso restando sopra la banda delle didascalie (parte piccola a y 660, A4)
+    const up = spr(t, W_.apri2, 15, 0.6);
+    const big = V(560, lerp(660, 400, up) + 4 * Math.sin(t * 1.6), 40);
+    const upS = lerp(0.45, 1, Math.min(1.05, up));
+    const sq = press(t, 5.1);
+    if (t < tOpenCL) placeIcon(iCL, big, 300 * upS, 300, -3 * D + 2 * D * Math.sin(t * 1.2), 2 * D * Math.sin(t * 0.9), sq);
+    else { const k = eio(prog(t, tOpenCL, 0.42)), dock = DOCK(cl_); placeIcon(iCL, big.clone().lerp(dock, k), lerp(300, 96 * clS, k), 300, 0, 0, sq); }
+    // la visibilità va decisa DOPO placeIcon (che la imposta in base alla sola dimensione)
+    iCL.group.visible = t >= W_.apri2 && t < W_.ora + 0.3;
+    if (t >= W_.ora) iCL.group.visible = clA > 0.02;
+    iCL.sweep(null);
+  }
+  // onda di tocco (WhatsApp 0,45; Claude 5,10)
+  {
+    let diam = 0, a = 0, pos = null;
+    for (const [t0, c] of [[0.45, [540, 400]], [5.1, [560, 400]]]) if (t >= t0 && t < t0 + 0.3) { const k = prog(t, t0, 0.3); diam = 480 * eout(k); a = 0.4 * (1 - k); pos = V(c[0], c[1], 120); }
+    if (pos) rip.mesh.position.copy(pos); rip.set(diam, a);
+  }
+
+  // ================= SCINTILLA (oggetto che viaggia) =================
+  let sp = null; // { pos, size, glowR, glowA }
+  const avatar = () => W2(wa, 140, 55, 8);
+  if (t >= W_.ora && t < 8.62) {
+    // si stacca dalla finestra di Claude e vola sull'avatar del contatto "Claude"
+    const from = V(170 + 10 + CL_RESP.x, 50 + 10 + CL_RESP.y, 40), to = avatar(), k = eio(prog(t, W_.ora, 0.37));
+    to.z += 30; const p = from.clone().lerp(to, k); p.y += 70 * Math.sin(Math.PI * k); p.z += 60 * Math.sin(Math.PI * k);
+    sp = { pos: p, size: lerp(72, 40, k), glowR: lerp(90, 50, k), glowA: 0.5 };
+  } else if (t >= W_.wa2 && t < TR0) {
+    // esce dall'avatar e scende sul fondo della bolla
+    const b = wa.info.bubble, O = bubbleOutline(b, 8), st0 = outlineAt(O, 0);
+    const to = W2(wa, st0[0], st0[1], 10), k = eio(prog(t, W_.wa2, TR0 - W_.wa2));
+    const p = avatar().lerp(to, k); p.z += 30 * Math.sin(Math.PI * k);
+    sp = { pos: p, size: lerp(40, 64, k), glowR: lerp(50, 64, k), glowA: 0.45 };
+  } else if (t >= TR0 && t < 9.95) {
+    // traccia il contorno e si ferma al centro del lato basso (poi segue la bolla mentre la finestra si accorcia)
+    const b = wa.info.bubble, O = bubbleOutline(b, 8), q = outlineAt(O, st.outline);
+    sp = { pos: W2(wa, q[0], q[1], 10), size: 64, glowR: 64, glowA: 0.45 };
+  }
+  // avatar acceso: impulso arancio quando la scintilla ci entra (8,62), alone tenue fino a 9,08
+  {
+    let a = 0;
+    if (t >= 8.6 && t < W_.wa2 + 0.15) a = (0.35 + 0.65 * Math.exp(-(t - 8.6) * 7)) * (1 - prog(t, W_.wa2, 0.15)) * prog(t, 8.58, 0.04);
+    avGlow.visible = a > 0.003; if (avGlow.visible) { avGlow.position.copy(avatar()); avGlow.material.opacity = 0.9 * a; avGlow.scale.setScalar(1 + 0.25 * Math.exp(-(t - 8.6) * 7)); }
+  }
+
+  // ================= CLIMAX: filo, Excel, copia =================
+  const wireX = () => { const b = wa.info.bubble; return W2(wa, b.x + b.w / 2, b.y + b.h + 8, 10); };
+  let wire = null; // { y0, y1 } px
+  const toPx = (v) => [v.x + GW / 2, GH / 2 - v.y];
+  const EXL_C = rc(XL_RECT), ICON_XL = [668, 600];
+  // Excel: icona 10,05, si apre 10,28
+  const xq = spr(t, W_.direttamente);
+  let xlS = lerp(0.24, 1, xq), xlC = [lerp(ICON_XL[0], EXL_C[0], xq), lerp(ICON_XL[1], EXL_C[1], xq)];
+  if (t >= W_.excel) xlS *= 1 + 0.025 * Math.exp(-(t - W_.excel) * 7) * Math.sin((t - W_.excel) * 22); // piccolo rimbalzo all'atterraggio
+  const fx = float(t, 4.1);
+  xl.group.visible = t >= W_.direttamente;
+  setXf(xl.group, xlC[0], xlC[1] + fx.dy * 0.5, 0, xlS, fx.rx * 0.5, fx.ry * 0.5, 0);
+  keepAbove(xl);
+  const xs = {};
+  if (t >= W_.excel) {
+    xs.filledA = +eio(prog(t, W_.excel, 0.14)).toFixed(3);
+    xs.timeDX = +(lerp(40, 0, eout(prog(t, W_.excel, 0.3)))).toFixed(1);
+    xs.selA = 1; xs.flash = +(1 - prog(t, W_.excel, 0.6)).toFixed(3);
+  }
+  // arrivo dell'impulso (12,10): la riga 2 si riaccende di verde chiaro e resta accesa fino alla fine
+  if (t >= 12.1) xs.flash = +Math.max(xs.flash || 0, 0.85 * eout(prog(t, 12.1, 0.12)) - 0.25 * prog(t, 12.22, 0.18)).toFixed(3);
+  xl.set(xs);
+  xl.setSweep(t > 10.62 && t < 11.1 ? lerp(0.9, -0.9, prog(t, 10.62, 0.45)) : null);
+  {
+    const app = spr(t, 10.05, 16, 0.55);
+    const big = V(ICON_XL[0], ICON_XL[1], 40);
+    if (t < W_.direttamente) placeIcon(iXL, big, 200 * Math.max(0.001, app), 200, -3 * D, 2 * D * Math.sin(t), 1);
+    else { const k = eio(prog(t, W_.direttamente, 0.42)); placeIcon(iXL, big.clone().lerp(DOCK(xl), k), lerp(200, 96 * xlS, k), 200, 0, 0, 1); }
+    iXL.group.visible = iXL.group.visible && t >= 10.05;
+  }
+  // filo: la testa (la scintilla) scende dal fondo della bolla fino all'icona (9,95–10,28), poi il filo arriva al bordo di Excel
+  if (t >= 9.95) {
+    const s0 = toPx(wireX());
+    const headY = lerp(s0[1], ICON_XL[1] - 100, eio(prog(t, 9.95, W_.direttamente - 9.95)));
+    let endY = headY;
+    if (t >= W_.direttamente) { const top = toPx(W2(xl, 0, -10, 0))[1]; endY = Math.min(top, ICON_XL[1] - 100); }
+    wire = { x: s0[0], y0: s0[1], y1: endY };
+    // la scintilla: testa del filo, poi a metà del filo (10,28–10,58) dove resta e brilla
+    let sy = headY;
+    if (t >= W_.direttamente) sy = lerp(ICON_XL[1] - 100, (wire.y0 + wire.y1) / 2, eio(prog(t, W_.direttamente, 0.3)));
+    const glowA = 0.5 + (t >= 10.58 ? 0.1 * Math.sin((t - 10.58) * 5) : 0);
+    sp = { pos: V(wire.x, sy, 44), size: lerp(64, 72, prog(t, 9.95, 0.2)), glowR: 90, glowA };
+  } else if (t >= 9.74 && sp) {
+    sp.pos = wireX(); sp.pos.z += 30;
+  }
+  if (wire) {
+    const gy = sp ? toPx(sp.pos)[1] : null, R = 28;
+    const z = 30;
+    if (gy != null && gy > wire.y0 + R && gy < wire.y1 + R) { wireA.set(wire.x, wire.y0, Math.min(wire.y1, gy - R), z); wireB.set(wire.x, gy + R, wire.y1, z); }
+    else { wireA.set(wire.x, wire.y0, wire.y1, z); wireB.set(0, 0, 0, z, 0); }
+  } else { wireA.set(0, 0, 0, 0, 0); wireB.set(0, 0, 0, 0, 0); }
+  if (sp) { spark.group.position.copy(sp.pos); spark.set(sp.size, sp.glowR, sp.glowA, 1); spark.spark.rotation.z = 0.15 * Math.sin(t * 1.3); }
+  else spark.set(0, 1, 0, 0);
+
+  // copia della bolla: si stacca (10,55), scala 0,6, scende lungo il filo, atterra in B2 (11,17) e diventa la riga
+  if (t >= 10.55 && t < W_.excel + 0.2 && wire) {
+    const b = wa.info.bubble, o = W2(wa, b.x + b.w / 2, b.y + b.h / 2, 30), op = toPx(o);
+    xl.group.updateMatrixWorld(true);
+    const b2 = toPx(W2(xl, XL.CW0 + XL.CWA + XL.CWB / 2, XL.TB + XL.HDR + XL.RH * 1.5, 30));
+    // all'atterraggio il testo della copia combacia con quello della cella B2 (40 px = 44 px × 0,91), così il passaggio è pulito
+    const sEnd = 40 / 44, CW = copy.bw + 60, textL = toPx(W2(xl, XL.CW0 + XL.CWA + 16, 0, 30))[0];
+    const xEnd = textL - sEnd * (24 + 26 - CW / 2);
+    const k1 = eio(prog(t, 10.55, 0.18)), k2 = eio(prog(t, 10.7, W_.excel - 10.7 - 0.03)), kx = eio(prog(t, 10.92, 0.25));
+    const x = lerp(lerp(op[0], wire.x, k1), xEnd, kx), y = lerp(op[1] + 60 * k1, b2[1] + 2, k2);
+    const sc = lerp(lerp(1, 0.6, k1), sEnd, eio(prog(t, 10.92, 0.25)));
+    copy.group.position.copy(V(x, y, 70)); copy.group.scale.setScalar(sc);
+    copy.setOpacity(1 - eio(prog(t, W_.excel, 0.14)));
+  } else copy.setOpacity(0);
+
+  // impulso di luce lungo il filo fino a B2 (11,85–12,25)
+  if (t >= 11.85 && t < 12.3 && wire) {
+    // l'impulso corre sul filo fino al bordo di Excel (sul bianco della tabella non si vedrebbe): lì si accende la riga 2
+    const k = prog(t, 11.85, 0.27), y = lerp(wire.y0, wire.y1, k * k * (3 - 2 * k));
+    pulse.visible = k < 1; pulse.position.copy(V(wire.x, y, 50)); const a = Math.min(1, 3 * Math.sin(Math.PI * Math.min(1, k * 0.85 + 0.0001))); pulse.children[0].material.opacity = 0.8 * a; pulse.children[1].material.opacity = a;
+  } else pulse.visible = false;
+
+  S.render();
+}
+
+// ------------------------------------------------------------------ avvio
+window.__hf = window.__hf || {};
+window.__hf.buildReady = window.__hf.buildReady || {};
+let ready;
+window.__hf.buildReady["stage"] = new Promise((r) => (ready = r));
+const FONTS = [`400 44px ${FONT_UI}`, `600 40px ${FONT_UI}`, `700 40px ${FONT_UI}`, `400 48px ${SERIF}`, `500 40px ${SERIF}`, `600 52px ${FONT}`];
+Promise.all(FONTS.map((f) => document.fonts.load(f))).catch(() => {}).finally(() => {
+  build();
+  window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+  window.__renderAt = renderAt;
+  renderAt(0);
+  S.renderer.compileAsync ? S.renderer.compileAsync(S.scene, S.camera).then(() => { renderAt(0); ready(); }) : ready();
+});
