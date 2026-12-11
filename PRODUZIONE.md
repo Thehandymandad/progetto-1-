@@ -26,9 +26,12 @@ I ruoli sono definiti in `.claude/agents/`: Claude Code li carica come sotto-age
    la regia li giustifica con la frase.
 4. **Mai nulla sul volto.** Reel 9:16: schermo diviso, grafica sopra e chi parla sotto. YouTube 16:9: grafica di
    lato o sotto, a tutto schermo solo se è troppo grande.
-5. **Le UI devono sembrare vere**: WhatsApp sembra WhatsApp, Claude sembra Claude, Excel sembra Excel. Testi
+5. **Le finestre si vedono sempre intere**: in ogni inquadratura, anche durante zoom e push della camera, tutti e
+   quattro i bordi di ogni UI (angoli arrotondati, spessore e ombra compresi) restano dentro il riquadro, con almeno
+   40 px di margine. Per questo le UI si disegnano piccole e si avvicina la camera, mai il contrario.
+6. **Le UI devono sembrare vere**: WhatsApp sembra WhatsApp, Claude sembra Claude, Excel sembra Excel. Testi
    leggibili su telefono (minimo 40 px nel Reel).
-6. Il lavoro si salva sempre in git: clip, trascrizioni, documenti di ogni passo e video finali.
+7. Il lavoro si salva sempre in git: clip, trascrizioni, documenti di ogni passo e video finali.
 
 ## Come si lancia
 

@@ -33,6 +33,9 @@ alla scena dopo.
 - **UI credibili**: proporzioni, colori e dettagli dell'app vera (WhatsApp: intestazione #075E54/#008069, bolle
   #D9FDD3 o #005C4B in tema scuro, spunte blu #53BDEB; Claude: sfondo #262624 o crema #FAF9F5, scintilla
   #D97757, risposta in serif; Excel: griglia, intestazioni A/B/C e 1/2/3, verde #107C41).
+- **Finestre sempre intere**: anche nei momenti di zoom/push più stretti, tutti i bordi di ogni UI (angoli,
+  spessore, ombra) restano nel riquadro con ≥ 40 px di margine. Se uno zoom taglia un bordo, rimpicciolisci la UI o
+  riduci lo zoom: non far mai uscire una finestra dal quadro.
 - **Testi**: minimo 40 px nel Reel, sempre leggibili, mai tagliati dal bordo, mai sopra altri testi.
 - **Movimento con un motivo**: la camera si muove solo per accompagnare l'occhio da un elemento al successivo.
   Entrate con molla (back.out / elastic leggero) su posizione e scala, mai su opacità e colori. Uscite più

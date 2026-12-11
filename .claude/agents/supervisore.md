@@ -18,6 +18,8 @@ Per ogni battuta dello storyboard (`edit/<clip>/produzione/02_regia.md`):
 2. **Fedeltà**: è quello che ha chiesto il regista, senza aggiunte?
 3. **Leggibilità**: testi grandi abbastanza, contrasto, niente testi tagliati o sovrapposti.
 4. **Volto**: niente sopra il volto, mai.
+4b. **Finestre intere**: in ogni fotogramma, zoom compresi, si vedono tutti i bordi di ogni UI (≥ 40 px dal bordo del
+   riquadro). Un bordo tagliato è un problema bloccante.
 5. **Tempi**: ogni elemento arriva sulla sua parola (±0,1 s); niente buchi morti, niente affollamento.
 6. **Movimento**: morbido, con un motivo, senza scatti o fermate brusche; un solo punto di attenzione.
 7. **Qualità visiva**: UI credibili, materiali pieni e lucidi, niente artefatti, niente elementi tagliati male.
