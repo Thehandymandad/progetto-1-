@@ -172,3 +172,64 @@ Solo il nuovo render (stessa composizione con R1–R5). Il supervisore ricontrol
 - il climax 10,5–12,4 a piena risoluzione e schiarito;
 - le didascalie centrate;
 - le misure audio, che non devono cambiare (-14,0 LUFS, -1,7 dBTP, sincrono 0).
+
+---
+
+# Giro 2 (render rifatto con R1–R5)
+
+**Video controllato:** `output/reels/IMG_0695/IMG_0695_reel_troupe.mp4`, nuovo render: 1080×1920, 30 fps, 372
+fotogrammi, 12,40 s.
+
+**Metodo:**
+- Estratti di nuovo tutti i 372 fotogrammi.
+- Ognuno confrontato pixel per pixel con quello del giro 1, così si vede esattamente cosa è cambiato.
+- Controllati fotogramma per fotogramma 57–61 (R1), 236–247 (R5) e 316–337 (R4).
+- Climax schiarito ×3,5 a 10,7, 11,5 e 12,3 s (R2).
+- Misurata la posizione di ogni gruppo di didascalie (R3).
+- Rifogli ogni 0,25 s su tutto il video, per cercare regressioni.
+- Ripetute tutte le misure audio e di sincrono.
+
+## Correzioni
+
+| # | Esito | Verifica |
+|---|---|---|
+| R1 doppio scatto del volto | **risolto** | Unico salto del volto tra 58 e 59 (differenza 33,5), poi 59→60 normale (2,0). Gli altri tagli restano a 98→99, 186→187, 243→244. Tra i fotogrammi del volto l'unico cambiato rispetto al giro 1 è il 59. |
+| R2 rettangolo attorno alla scintilla | **risolto** | Anche schiarito ×3,5 non c'è più nessun bordo orizzontale: il bagliore del filo passa continuo sotto la scintilla, che resta sopra e piena. Uguale a 10,7, 11,5 e 12,3 s. |
+| R3 didascalie centrate | **risolto** | Centro misurato dei gruppi: 539,5 / 540 / 539 / 540 / 540 / 539 px. Riga più lunga x 240–840. L'avviso `outside_safe_zone` su "direttamente" non riguarda questa banda: a y 850–940 nei Reel non ci sono elementi dell'app. Lo confermo **non pertinente**. |
+| R4 copia sotto la scintilla | **risolto** | 10,80–10,90: la copia passa sopra la scintilla e il testo "Io sono Luca." resta sempre intero. Tra 10,60 e 10,70 la copia si stacca e copre in parte l'originale per 2–3 fotogrammi: è il gesto dello "staccarsi", accettato. |
+| R5 testi sovrapposti all'invio su Claude | **risolto** | A 8,03 il saluto è già tenue e sta sopra la bolla senza toccarla; a 8,07 è sparito. Nessun fotogramma con due testi sovrapposti. |
+
+## Regressioni
+
+Nessuna.
+- I fotogrammi cambiati rispetto al giro 1 sono solo quelli attesi:
+  - 18–55, 101–136, 147–183: didascalie ricentrate;
+  - 59: R1;
+  - 239–371: R5, didascalie, filo, copia.
+- Banda delle didascalie pulita in tutti i fotogrammi; punto più basso della grafica y 836, come prima.
+- Tempi sulle parole invariati (tabella del giro 1).
+- Volto mai coperto.
+
+## Audio (invariato)
+
+- -14,0 LUFS integrati, LRA 1,5 LU, picco vero -1,7 dBTP.
+- Traccia audio **identica campione per campione** a quella del giro 1 (differenza massima 0,0).
+- Scarto con `04_voce.wav` 0 campioni.
+- Sincrono labiale: correlazione massima a 0 fotogrammi (r 0,81).
+- Giunte senza click, come misurato al giro 1.
+
+## Voti (giro 2)
+
+| Voce | Voto |
+|---|---|
+| Senso | 9 |
+| Fedeltà | 9 |
+| Leggibilità | 9 |
+| Movimento | 9 |
+| Qualità visiva | 9 |
+| Audio | 9 |
+
+## Verdetto: **APPROVATO**
+
+Tutti i voti sono ≥ 8. Niente sul volto, testi leggibili e centrati, audio a norma e in sincrono. Il video si può
+consegnare all'utente.
