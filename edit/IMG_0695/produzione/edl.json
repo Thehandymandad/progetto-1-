@@ -1,0 +1,56 @@
+{
+ "version": 1,
+ "sources": {
+  "IMG_0695": "/home/user/progetto-1-/raw_footage/IMG_0695.mov"
+ },
+ "ranges": [
+  {
+   "source": "IMG_0695",
+   "start": 0.4333,
+   "end": 2.4,
+   "quote": "Apri WhatsApp e scrivi.",
+   "reason": "Attacco subito sulla voce: tolti 0,43 s di silenzio iniziale (con un rumore/scatto a 0,00). Inizio 67 ms prima della 'A' (0,50). La micro-pausa interna tra 'WhatsApp' ed 'e' (0,18 s) resta: è naturale. Fine 110 ms dopo 'scrivi' (0,29 s di coda originale ridotti): insieme alla testa del pezzo dopo fa una pausa di ~0,2 s che suona come i due punti prima del testo da scrivere."
+  },
+  {
+   "source": "IMG_0695",
+   "start": 2.6667,
+   "end": 4.0,
+   "quote": "Io sono Luca.",
+   "reason": "È il messaggio da scrivere su WhatsApp (citazione). Inizio 88 ms prima di 'Io' (2,755). Fine 110 ms dopo 'Luca' (3,89): la 'a' finale scende piano, non va mangiata. Tolti 0,53 s di silenzio fino a 'Poi'."
+  },
+  {
+   "source": "IMG_0695",
+   "start": 4.5333,
+   "end": 7.4667,
+   "quote": "Poi, una volta fatto, apri Claude e scrivi.",
+   "reason": "Un pezzo unico: la pausa dopo 'fatto,' (0,27 s) è una virgola dentro la stessa frase; tagliarla farebbe guadagnare 0,1 s al prezzo di un salto d'immagine a metà frase. Inizio 52 ms prima di 'Poi' (4,585). Il montaggio automatico qui tagliava dentro 'fatto' (fine a 5,61 mentre '-to' dura fino a 5,77) e mangiava l'attacco di 'apri' (6,07): corretto. Fine 112 ms dopo 'scrivi' (7,355), per la stessa pausa-due-punti di ~0,2 s prima della citazione."
+  },
+  {
+   "source": "IMG_0695",
+   "start": 7.6333,
+   "end": 9.5333,
+   "quote": "Ciao, adesso vieni qui con me.",
+   "reason": "È il messaggio da scrivere su Claude (citazione). Inizio 82 ms prima di 'Ciao' (7,715: la 'c' è morbida e parte piano, serve margine). La pausa dopo 'Ciao,' (0,11 s) resta. Fine 178 ms dopo 'me' (9,355): coda lasciata più lunga di proposito, vedi pezzo successivo."
+  },
+  {
+   "source": "IMG_0695",
+   "start": 10.0333,
+   "end": 13.5333,
+   "quote": "Ora vedrai che WhatsApp si collega direttamente ad Excel.",
+   "reason": "Frase chiave: la pausa originale prima di 'Ora' (0,79 s) è ridotta a ~0,3 s invece che azzerata, per dare enfasi alla promessa del video. Inizio 117 ms prima di 'Ora' (10,15), nessun respiro nel tratto. Tenuta fino all'ultimo fotogramma: la registrazione finisce mentre dice '-cel' di 'Excel' (audio fino a 13,518), quindi non c'è niente da togliere in coda; dissolvenza audio di 40 ms che si chiude dove finisce l'audio (13,518) per evitare il click finale."
+  }
+ ],
+ "grade": null,
+ "overlays": [],
+ "jump_cuts": [
+  {"at": 1.9667, "from_scale": 1.0, "to_scale": 1.08, "note": "entra la citazione 'Io sono Luca.'"},
+  {"at": 3.3, "from_scale": 1.08, "to_scale": 1.0, "note": "nuovo passo 'Poi, una volta fatto...'"},
+  {"at": 6.2333, "from_scale": 1.0, "to_scale": 1.08, "note": "entra la citazione 'Ciao, adesso vieni qui con me.'"},
+  {"at": 8.1333, "from_scale": 1.08, "to_scale": 1.0, "note": "frase chiave 'Ora vedrai...'"}
+ ],
+ "transcript_corrections": [
+  {"source_text": "Cloud", "correct_text": "Claude", "source_time": 6.38, "note": "solo didascalie, l'audio non si tocca"},
+  {"source_text": "Whatsapp", "correct_text": "WhatsApp", "note": "maiuscola corretta del marchio, due occorrenze"}
+ ],
+ "total_duration_s": 11.6333
+}
