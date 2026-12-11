@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { rrShape, shapeGeoUV, phys, shade } from './util.js';
 
 const TAU = Math.PI * 2;
+let CUR_BG = '#000'; // colore di fondo dell'icona in disegno (per i fori)
 // ---------- primitive di disegno (coordinate 0..512, centro 256) ----------
 const P = {
   st(x, w = 30, c = '#fff') { x.strokeStyle = c; x.lineWidth = w; x.lineCap = 'round'; x.lineJoin = 'round'; },
@@ -48,8 +49,7 @@ function star4(x, cx, cy, r, c = '#fff') {
 function gear(x, cx, cy, r, c = '#fff', hole = 'rgba(0,0,0,0)') {
   x.fillStyle = c; x.beginPath(); const n = 8;
   for (let i = 0; i < n * 4; i++) { const a = i * TAU / (n * 4); const rr = (i % 4 < 2) ? r : r * 0.78; x.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
-  x.closePath(); x.fill(); x.globalCompositeOperation = 'destination-out'; P.circ(x, cx, cy, r * 0.36, '#000'); x.globalCompositeOperation = 'source-over';
-  if (hole !== 'rgba(0,0,0,0)') P.circ(x, cx, cy, r * 0.36, hole);
+  x.closePath(); x.fill(); P.circ(x, cx, cy, r * 0.36, hole === 'rgba(0,0,0,0)' ? CUR_BG : hole);
 }
 function person(x, cx, cy, s, c = '#fff') { P.circ(x, cx, cy - s * 0.42, s * 0.3, c); x.fillStyle = c; x.beginPath(); x.ellipse(cx, cy + s * 0.5, s * 0.58, s * 0.42, 0, Math.PI, 0); x.fill(); }
 function play(x, cx, cy, s, c = '#fff') { P.poly(x, [[cx - s * 0.4, cy - s * 0.5], [cx + s * 0.55, cy], [cx - s * 0.4, cy + s * 0.5]], c); }
@@ -75,7 +75,7 @@ export const ICONS = {
   calendar: { bg: ['#FFFFFF', '#EEF0F4'], g: x => { P.rect(x, 0, 0, 512, 150, 0, '#FF3B30'); P.text(x, 'GIO', 256, 84, 70, '#fff', 'Inter', 800); P.text(x, '17', 256, 320, 230, '#1c1c1e', 'Inter', 300); } },
   drive: { bg: ['#FFFFFF', '#EEF0F4'], g: x => { P.poly(x, [[200, 120], [312, 120], [430, 330], [374, 400]], '#FFC107'); P.poly(x, [[200, 120], [256, 222], [138, 420], [82, 330]], '#1FA463'); P.poly(x, [[138, 420], [196, 330], [430, 330], [374, 420]], '#4688F4'); } },
   notion: { bg: ['#FFFFFF', '#F1F1EF'], g: x => { P.srect(x, 130, 110, 252, 292, 24, 20, '#111'); P.text(x, 'N', 256, 262, 210, '#111', 'Lora', 500); } },
-  slack: { bg: ['#4A154B', '#2C0B2D'], g: x => { const cs = ['#36C5F0', '#2EB67D', '#ECB22E', '#E01E5A']; [[200, 130, 0], [312, 200, 1], [256, 382, 2], [130, 256, 3]].forEach(([a, b], i) => { x.save(); x.translate(256, 256); x.rotate(i * Math.PI / 2); x.fillStyle = cs[i]; x.beginPath(); x.roundRect(-92, -150, 56, 190, 28); x.fill(); x.beginPath(); x.arc(-64 + 0, -150 - 6, 0, 0, TAU); x.restore(); }); } },
+  slack: { bg: ['#FFFFFF', '#F1EEF3'], g: x => { const cs = ['#36C5F0', '#2EB67D', '#ECB22E', '#E01E5A']; cs.forEach((col, i) => { x.save(); x.translate(256, 256); x.rotate(i * Math.PI / 2); x.fillStyle = col; x.beginPath(); x.roundRect(-82, -170, 64, 150, 32); x.fill(); x.beginPath(); x.roundRect(-170, -82, 88, 64, [32, 0, 0, 32]); x.fill(); x.restore(); }); } },
   telegram: { bg: ['#4FC3F7', '#1E88E5'], g: x => { P.poly(x, [[100, 250], [400, 130], [350, 400], [250, 330]]); P.poly(x, [[400, 130], [210, 300], [230, 400], [250, 330]], 'rgba(200,225,245,1)'); } },
   instagram: { bg: ['#FEDA75', '#D62976'], grad: ['#FEDA75', '#FA7E1E', '#D62976', '#962FBF', '#4F5BD5'], g: x => { P.srect(x, 116, 116, 280, 280, 84, 32); P.ring(x, 256, 256, 66, 32); P.circ(x, 340, 172, 20); } },
   youtube: { bg: ['#FF3B3B', '#CC0000'], g: x => { P.rect(x, 96, 146, 320, 220, 60); play(x, 266, 256, 120, '#E00000'); } },
@@ -101,7 +101,7 @@ export const ICONS = {
   facebook: { bg: ['#3B8BFF', '#1663D6'], g: x => P.text(x, 'f', 270, 290, 330, '#fff', 'Inter', 800) },
   messages: { bg: ['#6EF07D', '#14B82B'], g: x => { x.fillStyle = '#fff'; x.beginPath(); x.ellipse(256, 240, 170, 136, 0, 0, TAU); x.fill(); P.poly(x, [[120, 360], [170, 300], [210, 340]]); } },
   mail: { bg: ['#4FB2FF', '#1170F2'], g: x => envelope(x, '#fff', '#1170F2') },
-  phone: { bg: ['#6EF07D', '#14B82B'], g: x => { x.save(); x.translate(256, 256); x.rotate(-0.75); P.rect(x, -46, -150, 92, 300, 30); P.rect(x, -84, -150, 168, 70, 30); P.rect(x, -84, 80, 168, 70, 30); x.restore(); } },
+  phone: { bg: ['#6EF07D', '#14B82B'], g: x => { x.fillStyle = '#fff'; x.beginPath(); x.moveTo(150, 110); x.quadraticCurveTo(110, 120, 112, 180); x.quadraticCurveTo(130, 300, 220, 380); x.quadraticCurveTo(300, 420, 350, 402); x.quadraticCurveTo(400, 384, 398, 352); x.lineTo(392, 320); x.quadraticCurveTo(388, 300, 360, 292); x.lineTo(318, 280); x.quadraticCurveTo(296, 276, 280, 300); x.lineTo(268, 316); x.quadraticCurveTo(230, 300, 196, 248); x.lineTo(214, 232); x.quadraticCurveTo(234, 214, 228, 192); x.lineTo(214, 146); x.quadraticCurveTo(206, 118, 180, 112); x.closePath(); x.fill(); } },
   facetime: { bg: ['#6EF07D', '#14B82B'], g: x => { P.rect(x, 100, 170, 220, 172, 36); P.poly(x, [[336, 226], [412, 180], [412, 332], [336, 286]]); } },
   notes: { bg: ['#FFFFFF', '#F2F2F2'], g: x => { P.rect(x, 0, 0, 512, 120, 0, '#FFD60A'); P.st(x, 8, '#d1d1d6'); for (let i = 0; i < 6; i++) P.line(x, [[60, 190 + i * 50], [452, 190 + i * 50]]); } },
   photos: { bg: ['#FFFFFF', '#F2F2F2'], g: x => { const c = ['#FF9500', '#FFCC00', '#34C759', '#5AC8FA', '#007AFF', '#AF52DE', '#FF2D55', '#FF3B30']; x.globalCompositeOperation = 'multiply'; c.forEach((col, i) => { x.save(); x.translate(256, 256); x.rotate(i * TAU / 8); x.fillStyle = col; x.globalAlpha = 0.85; x.beginPath(); x.ellipse(0, -80, 52, 92, 0, 0, TAU); x.fill(); x.restore(); }); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; } },
@@ -110,7 +110,7 @@ export const ICONS = {
   appstore: { bg: ['#36C5FF', '#0A84FF'], g: x => { P.st(x, 34); P.line(x, [[200, 120], [330, 360]]); P.line(x, [[312, 120], [182, 360]]); P.line(x, [[120, 300], [392, 300]]); } },
   safari: { bg: ['#FFFFFF', '#E9EEF5'], g: x => { P.ring(x, 256, 256, 170, 18, '#0A84FF'); P.poly(x, [[330, 180], [276, 276], [236, 236]], '#FF3B30'); P.poly(x, [[182, 332], [236, 236], [276, 276]], '#c7c7cc'); } },
   chrome: { bg: ['#FFFFFF', '#EEF0F4'], g: x => { const c = ['#EA4335', '#FBBC05', '#34A853']; c.forEach((col, i) => { x.fillStyle = col; x.beginPath(); x.moveTo(256, 256); x.arc(256, 256, 180, -Math.PI / 2 - Math.PI / 6 + i * TAU / 3, -Math.PI / 2 - Math.PI / 6 + (i + 1) * TAU / 3); x.fill(); }); P.circ(x, 256, 256, 86, '#fff'); P.circ(x, 256, 256, 66, '#4285F4'); } },
-  spotify: { bg: ['#2BE06A', '#169C46'], g: x => { P.st(x, 36, '#0c0c0c'); [[150, 0.42], [110, 0.38], [70, 0.32]].forEach(([r], i) => { x.beginPath(); x.arc(256, 380 - i * 10, r + 70, Math.PI * 1.2, Math.PI * 1.8); x.lineWidth = 40 - i * 6; x.stroke(); }); } },
+  spotify: { bg: ['#222', '#0c0c0c'], g: x => { P.circ(x, 256, 256, 180, '#1ED760'); P.st(x, 30, '#0c0c0c'); [[170, 36], [130, 30], [92, 24]].forEach(([r, w], i) => { x.lineWidth = w; x.beginPath(); x.arc(256, 400 - i * 6, r + 40, Math.PI * 1.25, Math.PI * 1.75); x.stroke(); x.translate(0, 62); }); x.setTransform(1, 0, 0, 1, 0, 0); } },
   netflix: { bg: ['#1a1a1a', '#000'], g: x => { P.rect(x, 170, 110, 56, 300, 4, '#B20710'); P.rect(x, 286, 110, 56, 300, 4, '#B20710'); P.poly(x, [[170, 110], [226, 110], [342, 410], [286, 410]], '#E50914'); } },
   amazon: { bg: ['#232F3E', '#131A22'], g: x => { P.st(x, 30, '#FF9900'); x.beginPath(); x.moveTo(120, 320); x.quadraticCurveTo(256, 400, 392, 320); x.stroke(); P.line(x, [[360, 300], [396, 318], [370, 352]]); P.text(x, 'a', 256, 220, 220, '#fff', 'Inter', 700); } },
   airbnb: { bg: ['#FF5A5F', '#E0484D'], g: x => { P.st(x, 30); x.beginPath(); x.moveTo(256, 140); x.lineTo(140, 360); x.quadraticCurveTo(160, 420, 256, 330); x.quadraticCurveTo(352, 420, 372, 360); x.closePath(); x.stroke(); P.ring(x, 256, 280, 44, 28); } },
@@ -203,7 +203,7 @@ export const ICONS = {
   sync: { bg: ['#34D399', '#047857'], g: x => { P.st(x, 32); x.beginPath(); x.arc(256, 256, 130, Math.PI * 0.1, Math.PI * 0.9); x.stroke(); x.beginPath(); x.arc(256, 256, 130, Math.PI * 1.1, Math.PI * 1.9); x.stroke(); P.poly(x, [[100, 270], [160, 210], [80, 200]]); P.poly(x, [[412, 242], [352, 302], [432, 312]]); } },
   filter: { bg: ['#94A3B8', '#334155'], g: x => P.poly(x, [[96, 120], [416, 120], [296, 270], [296, 400], [216, 360], [216, 270]]) },
   sun: { bg: ['#FDE047', '#F59E0B'], g: x => { P.circ(x, 256, 256, 90); P.st(x, 28); for (let i = 0; i < 8; i++) { const a = i * TAU / 8; P.line(x, [[256 + Math.cos(a) * 130, 256 + Math.sin(a) * 130], [256 + Math.cos(a) * 180, 256 + Math.sin(a) * 180]]); } } },
-  moon: { bg: ['#6366F1', '#1E1B4B'], g: x => { P.circ(x, 256, 256, 160); x.globalCompositeOperation = 'destination-out'; P.circ(x, 330, 200, 140, '#000'); x.globalCompositeOperation = 'source-over'; } },
+  moon: { bg: ['#6366F1', '#312E81'], g: x => { x.save(); x.beginPath(); x.arc(256, 256, 160, 0, TAU); x.clip(); P.circ(x, 256, 256, 160); x.shadowColor = 'transparent'; P.circ(x, 336, 196, 140, '#4744B0'); x.restore(); } },
 };
 function pin(x, cx, cy, s, c = '#fff', hole = null) {
   x.fillStyle = c; x.beginPath(); x.arc(cx, cy, s * 0.62, Math.PI * 0.85, Math.PI * 0.15); x.lineTo(cx, cy + s * 1.15); x.closePath(); x.fill();
@@ -230,6 +230,7 @@ export function iconCanvas(name, withBg = true) {
     // luce morbida in alto (effetto vetro stile app iOS)
     const hl = x.createLinearGradient(0, 0, 0, 260); hl.addColorStop(0, 'rgba(255,255,255,0.22)'); hl.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = hl; x.fillRect(0, 0, 512, 260);
   }
+  CUR_BG = Array.isArray(I.bg) ? I.bg[1] : I.bg;
   x.save(); x.shadowColor = 'rgba(0,0,0,0.18)'; x.shadowBlur = 18; x.shadowOffsetY = 8; I.g(x); x.restore();
   return c;
 }

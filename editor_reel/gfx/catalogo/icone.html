@@ -1,0 +1,12 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../fonts.css">
+<script type="importmap">{"imports":{"three":"../node_modules/three/build/three.module.js","three/addons/":"../node_modules/three/examples/jsm/"}}</script></head>
+<body style="margin:0;background:#15181e"><canvas id="c"></canvas><script type="module">
+import { drawIcon, ICON_NAMES } from '../core/icons.js';
+await Promise.all(['900 100px Montserrat','400 30px Lora','500 30px Lora','800 30px Inter','700 30px Inter','300 30px Inter','900 30px Inter','500 16px Inter'].map(f=>document.fonts.load(f)));
+const n=ICON_NAMES.length, cols=12, S=150, rows=Math.ceil(n/cols);
+const c=document.getElementById('c');c.width=cols*S;c.height=rows*(S+30);const x=c.getContext('2d');
+x.fillStyle='#15181e';x.fillRect(0,0,c.width,c.height);
+ICON_NAMES.forEach((name,i)=>{const cx=(i%cols)*S+S/2, cy=Math.floor(i/cols)*(S+30)+S/2;drawIcon(x,name,cx,cy,110);
+ x.fillStyle='#ccc';x.font='500 16px Inter, sans-serif';x.textAlign='center';x.fillText(name,cx,cy+75);});
+window.DONE=true;
+</script></body></html>
