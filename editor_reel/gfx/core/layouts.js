@@ -17,7 +17,7 @@ export const LAYOUTS = {
   },
   youtube: {
     name: 'youtube', W: 1920, H: 1080,
-    stage: { x: 0, y: 0, w: 1100, h: 1080 },
+    stage: { x: 0, y: 0, w: 1100, h: 1080, scale: 0.84 },   // oggetti più piccoli: restano interi col margine
     side: 'left',
     video: { dx: 510, dy: 0 },
     captions: { full: { x: 960, y: 930, fs: 76, maxW: 1500 }, split: { x: 1510, y: 930, fs: 64, maxW: 760 }, maxChars: 22 },
@@ -29,7 +29,7 @@ export const LAYOUTS = {
 export function makeLayout(name) {
   const L = structuredClone(LAYOUTS[name] || LAYOUTS.reel);
   const st = L.stage;
-  L.stage.s = Math.min(st.w / STAGE_W, st.h / STAGE_H);          // scala del palco
+  L.stage.s = st.scale ?? Math.min(st.w / STAGE_W, st.h / STAGE_H);   // scala del palco
   L.stage.cx = st.x + st.w / 2; L.stage.cy = st.y + st.h / 2;
   // palco (u,v) -> fotogramma (x,y)
   L.toFrame = (u, v) => [L.stage.cx + (u - STAGE_W / 2) * L.stage.s, L.stage.cy + (v - STAGE_H / 2) * L.stage.s];

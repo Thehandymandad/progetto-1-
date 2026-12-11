@@ -1,0 +1,9 @@
+{
+  "script": "Apri WhatsApp e scrivi io sono Luca. Poi una volta fatto apri Claude e scrivi ciao adesso vieni qui con me. Ora vedrai che WhatsApp si collega direttamente ad Excel.",
+  "scenes": [
+    { "block": "phone", "app": "whatsapp", "at": "WhatsApp", "keyboard": "scrivi", "type": "io..luca", "until": "poi" },
+    { "block": "badge", "at": "fatto" },
+    { "block": "phone", "app": "claude", "at": "Claude", "keyboard": "scrivi", "type": "ciao..me", "reply": "Eccomi! Collego WhatsApp al tuo foglio Excel.", "until": "vedrai" },
+    { "block": "app_link", "at": "WhatsApp#2", "from": "whatsapp", "to": "excel", "grow": "si..ad", "until": "end" }
+  ]
+}

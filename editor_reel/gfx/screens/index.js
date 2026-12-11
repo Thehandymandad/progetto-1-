@@ -1,6 +1,6 @@
-// Registro degli schermi per telefono. Per aggiungerne uno: crea screens/nome.js e aggiungilo qui.
+// Registro degli schermi per il blocco "phone" (scenes.json: "app": "<nome>").
 import whatsapp from './whatsapp.js';
 import claude from './claude.js';
+import { MORE } from './more/index.js';
 
-export const SCREENS = { whatsapp, claude };
-export function addScreens(mods) { for (const m of mods) SCREENS[m.name] = m; }
+export const SCREENS = { whatsapp, claude, ...MORE };

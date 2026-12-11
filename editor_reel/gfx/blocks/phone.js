@@ -28,6 +28,8 @@ export default {
       c.sfx('pop', st.send, 0.9, { f: r.app === 'claude' ? 1000 : 1100 });
       if (st.reply) { st.replyA = st.send + (r.replyDelay ?? 0.27); st.replyB = st.replyA + (r.replyDur ?? clamp(st.reply.length * 0.0075, 0.45, 2.5)); }
     }
+    st.t0 = s.t0; st.tOut = s.tOut; st.at = (ref, dflt) => { const sp = c.span(ref, s.at?.i); return sp ? sp[0] : dflt; };
+    scr.prepare?.(c, s, r, st);
     c.sfx('thud', s.t0 + 0.32, 0.8);
     return { st, scr, dir: r.dir ?? (count++ % 2 ? -1 : 1), accent: r.accent || scr.accent };
   },

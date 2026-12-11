@@ -22,6 +22,9 @@ fs.writeFileSync(`${outDir}/scenes_timing.json`, JSON.stringify({ dur: info.dur,
 if (ts[0] === 'info') { console.log(JSON.stringify({ splits: info.splits, scenes: info.scenes }, null, 1)); await b.close(); process.exit(0); }
 let frames;
 if (ts[0] === 'all') { const n = Math.round(info.dur * FPS); frames = [...Array(n).keys()]; }
+else if (ts[0] === 'scenes') { // 3 fotogrammi per scena: appena entrata, a metà, prima dell'uscita
+  const set = new Set(); for (const s of info.scenes) for (const t of [s.t0 + 0.5, (s.t0 + s.tOut) / 2, s.tOut - 0.05]) if (t > 0 && t < info.dur) set.add(Math.round(t * FPS));
+  frames = [...set].sort((a, b) => a - b); }
 else frames = ts.map(s => Math.round(parseFloat(s) * FPS));
 const ks = {}; const t0 = Date.now();
 for (const f of frames) {

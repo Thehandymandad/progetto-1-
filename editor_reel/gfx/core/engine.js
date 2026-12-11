@@ -11,11 +11,18 @@ import { BLOCKS } from '../blocks/index.js';
 
 const FONTS = ['900 100px Montserrat', '400 30px Lora', '500 30px Lora', '400 30px Inter', '500 30px Inter', '600 30px Inter', '700 30px Inter', '800 30px Inter', '900 30px Inter', '400 30px "JetBrains Mono"', '700 30px "JetBrains Mono"'];
 
+function fakePlan(text, wd = 0.32) {
+  const words = []; let t = 0.4;
+  for (const w of text.split(/\s+/).filter(Boolean)) { const d = wd * (0.7 + Math.min(w.length, 10) * 0.06); words.push([+t.toFixed(3), +(t + d).toFixed(3), w]); t += d + (/[.,!?;:]$/.test(w) ? 0.3 : 0.02); }
+  return { words: words.map(([s, e, w]) => [s, e, w.replace(/[.,!?;:]+$/, '')]), dur: +(t + 0.4).toFixed(3), cuts: [[0, 0, t]], segs: [[0, t]] };
+}
+
 export async function start({ plan, scenes, format } = {}) {
   const q = new URLSearchParams(location.search);
   await Promise.all(FONTS.map(f => document.fonts.load(f)));
-  const PLAN = plan || await (await fetch(q.get('plan') || 'plan.json')).json();
   const SC = scenes || await (await fetch(q.get('scenes') || 'scenes.json')).json().catch(() => ({ scenes: [] }));
+  // per le prove: "script" nel file scene = testo finto, parole ogni 0.32 s (pause sulla punteggiatura)
+  const PLAN = plan || (SC.script && (q.get('plan') || 'auto') === 'auto' ? fakePlan(SC.script, SC.wordDur) : await (await fetch(q.get('plan') || 'plan.json')).json());
   const L = makeLayout(format || q.get('format') || SC.format || 'reel');
   const { W, H } = L;
   const rename = SC.rename || {};
