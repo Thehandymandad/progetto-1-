@@ -163,7 +163,7 @@ export function drawWALogo(g, cx, cy, R, color = "#fff") {
   g.save(); g.strokeStyle = color; g.fillStyle = color; g.lineWidth = lw; g.lineJoin = "round"; g.lineCap = "round";
   g.beginPath(); g.arc(ox, cy, R, 145 * D, (115 + 360) * D); g.lineTo(ox - 0.95 * R, cy + 1.0 * R); g.closePath(); g.stroke();
   const PH = new Path2D("M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z");
-  const k = R * 0.043; g.translate(ox - 12.5 * k, cy - 12 * k); g.scale(k, k); g.fill(PH);
+  const k = R * 0.056; g.translate(ox - 12.2 * k, cy - 11.6 * k); g.scale(k, k); g.fill(PH);
   g.restore();
 }
 function paintAppFace(type) {
@@ -210,8 +210,8 @@ export function makeAppIcon(type, px) {
   const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); inner.scale.setScalar(px / SZ);
   const geo = new THREE.ExtrudeGeometry(squircleShape(SZ - BEV * 2), { depth: D, bevelEnabled: true, bevelThickness: BEV, bevelSize: BEV, bevelSegments: 12, curveSegments: 160 });
   geo.translate(0, 0, -D / 2);
-  const body = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(A.side), emissive: new THREE.Color(A.sideDark), emissiveIntensity: 0.55,
-    roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.14, envMapIntensity: 0.45 }));
+  const body = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(A.side), emissive: new THREE.Color(A.sideDark), emissiveIntensity: 1.0,
+    roughness: 0.32, clearcoat: 0.8, clearcoatRoughness: 0.14, envMapIntensity: 0.35 }));
   inner.add(body);
   const fz = D / 2 + BEV + 0.004;
   const faceGeo = shapeUV(new THREE.ShapeGeometry(squircleShape(SZ - 0.06), 160));
@@ -222,7 +222,7 @@ export function makeAppIcon(type, px) {
   // ombra morbida sotto (55%, sfocata, 14 px più in basso su 300 px) + pozza di luce arancio calda + alone del colore dell'app
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(SZ * 1.6, SZ * 1.6), new THREE.MeshBasicMaterial({ map: ICON_SHADOW, transparent: true, depthWrite: false }));
   sh.position.set(0, -SZ * 0.047, -D / 2 - BEV - 0.05); inner.add(sh);
-  const pool = glowSprite(new THREE.Color("#D2611F"), SZ * 2.6, 0.42); pool.scale.set(1.1, 0.55, 1); pool.position.set(0, -SZ * 0.5, -1.2); inner.add(pool);
+  const pool = glowSprite(new THREE.Color("#E0691F"), SZ * 3.0, 0.75); pool.scale.set(1.15, 0.5, 1); pool.position.set(0, -SZ * 0.55, -1.2); inner.add(pool);
   const halo = glowSprite(new THREE.Color(A.bot), SZ * 2.0, 0.16); halo.position.z = -1.0; inner.add(halo);
   return { group: g, sweep(u) { sheen.visible = u != null; if (u != null) band.offset.x = u * 0.85; } };
 }
