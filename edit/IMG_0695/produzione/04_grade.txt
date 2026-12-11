@@ -1,0 +1,1 @@
+scale=in_color_matrix=bt709:in_range=tv:out_range=pc,format=gbrp16le,colorchannelmixer=rr=0.914:gg=1:bb=1.087,curves=master='0/0 0.10/0.085 0.50/0.52 0.90/0.92 1/1',scale=out_color_matrix=bt709:in_range=pc:out_range=tv,format=yuv420p

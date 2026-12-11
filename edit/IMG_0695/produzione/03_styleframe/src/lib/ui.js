@@ -41,29 +41,38 @@ function icon(g, name, cx, cy, size, color, rot = 0) {
   g.fillStyle = color; g.fill(p); g.restore();
 }
 // doppia spunta di WhatsApp (due "V" sovrapposte, la seconda spostata a destra)
-export function drawTicks(g, x, y, w, color) {
+export function drawTicks(g, x, y, w, color, stroke = 3.5) {
   const k = w / 34;
   g.save(); g.translate(x, y); g.scale(k, k);
-  g.strokeStyle = color; g.lineWidth = 2.6; g.lineCap = "round"; g.lineJoin = "round";
+  g.strokeStyle = color; g.lineWidth = stroke / k; g.lineCap = "round"; g.lineJoin = "round";
   g.beginPath(); g.moveTo(1.5, 11); g.lineTo(7, 16.5); g.lineTo(19, 3.5); g.stroke();
   g.beginPath(); g.moveTo(13.5, 14.2); g.lineTo(15.8, 16.5); g.lineTo(27.8, 3.5); g.stroke();
   g.restore();
 }
 
 // ---------------------------------------------------------------- scintilla di Claude
-// Raggi arrotondati di lunghezza leggermente diversa, come nel logo vero.
-const RAYS = [1.0, 0.86, 0.95, 0.8, 0.97, 0.84, 1.0, 0.82, 0.93, 0.88, 0.98, 0.83];
-export function drawSpark(g, cx, cy, r, color = C.clOrange, rot = 0) {
+// 12 raggi che alternano lunghi/corti (1,00 / 0,70, ±8%), assottigliati verso la punta (0,16 r → 0,09 r),
+// punta arrotondata, angoli ±4°, nessun disco al centro: i raggi si incontrano. Stesso disegno ovunque
+// (icona, avatar, finestra di Claude, testa del filo). warm = centro caldo per quando brilla sul palco scuro.
+const RAYS = Array.from({ length: 12 }, (_, i) => ({
+  len: (i % 2 ? 0.7 : 1.0) * (1 + (hash(i + 21) - 0.5) * 0.16),
+  ang: (i / 12) * Math.PI * 2 - Math.PI / 2 + (hash(i + 3) - 0.5) * 2 * (4 * Math.PI / 180),
+}));
+export function drawSpark(g, cx, cy, r, color = C.clOrange, rot = 0, warm = null) {
   g.save(); g.translate(cx, cy); g.rotate(rot);
-  g.strokeStyle = color; g.lineCap = "round"; g.lineWidth = r * 0.2;
+  if (warm) { const rg = g.createRadialGradient(0, 0, 0, 0, 0, r); rg.addColorStop(0, warm); rg.addColorStop(0.28, warm); rg.addColorStop(0.62, color); rg.addColorStop(1, color); g.fillStyle = rg; }
+  else g.fillStyle = color;
   g.beginPath();
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2 - Math.PI / 2 + (hash(i + 3) - 0.5) * 0.12;
-    const L = r * RAYS[i] - g.lineWidth / 2;
-    g.moveTo(Math.cos(a) * r * 0.12, Math.sin(a) * r * 0.12); g.lineTo(Math.cos(a) * L, Math.sin(a) * L);
+  for (const { len, ang } of RAYS) {
+    const L = r * len, w0 = r * 0.08, w1 = r * 0.045, tip = L - w1;
+    const c = Math.cos(ang), s_ = Math.sin(ang), px = -s_, py = c;
+    g.moveTo(px * w0, py * w0);
+    g.lineTo(c * tip + px * w1, s_ * tip + py * w1);
+    g.arc(c * tip, s_ * tip, w1, ang + Math.PI / 2, ang - Math.PI / 2, true);
+    g.lineTo(-px * w0, -py * w0);
+    g.closePath();
   }
-  g.stroke();
-  g.beginPath(); g.arc(0, 0, r * 0.2, 0, Math.PI * 2); g.fillStyle = color; g.fill();
+  g.fill();
   g.restore();
 }
 
@@ -93,49 +102,46 @@ function doodles(g, x0, y0, w, h) {
 // misura e disegna la bolla in uscita; restituisce il suo rettangolo (px logici della finestra)
 export function waBubbleRect(g, right, top, h) {
   g.font = `400 44px ${FONT_UI}`; const tw = g.measureText("Io sono Luca.").width;
-  g.font = `400 30px ${FONT_UI}`; const mw = g.measureText("9:41").width;
-  const w = 26 + tw + 22 + mw + 8 + 38 + 20;
+  g.font = `400 34px ${FONT_UI}`; const mw = g.measureText("9:41").width;
+  const w = 26 + tw + 22 + mw + 8 + 44 + 18;
   return { x: right - w, y: top, w, h };
+}
+// sagoma della bolla (angolo alto a destra vivo con la codina), allargata di `o` px; parte dal centro del lato basso
+function bubblePath(g, b, o = 0) {
+  const { x, y, w, h } = b, r = 16 + o;
+  const X0 = x - o, Y0 = y - o, X1 = x + w + o, Y1 = y + h + o;
+  g.beginPath(); g.moveTo(x + w / 2, Y1);
+  g.lineTo(X0 + r, Y1); g.arcTo(X0, Y1, X0, Y1 - r, r); g.lineTo(X0, Y0 + r); g.arcTo(X0, Y0, X0 + r, Y0, r);
+  g.lineTo(x + w + 12 + o * 0.6, Y0);
+  g.quadraticCurveTo(x + w + 17 + o * 1.2, Y0 + 1, x + w + 13 + o * 0.9, y + 6 - o * 0.2);
+  g.quadraticCurveTo(x + w + 4 + o, y + 16 + o * 0.3, X1, y + 24 + o * 0.5);
+  g.lineTo(X1, Y1 - r); g.arcTo(X1, Y1, X1 - r, Y1, r);
+  g.closePath();
 }
 function waBubble(g, b, s) {
   g.save();
   g.shadowColor = "rgba(11,20,26,0.16)"; g.shadowBlur = 3; g.shadowOffsetY = 2;
-  g.fillStyle = C.waBubble;
-  const { x, y, w, h } = b, r = 16;
-  // un solo tracciato: angolo in alto a destra vivo con la codina che sporge, gli altri arrotondati
-  g.beginPath(); g.moveTo(x + r, y); g.lineTo(x + w + 12, y);
-  g.quadraticCurveTo(x + w + 17, y + 1, x + w + 13, y + 6);
-  g.quadraticCurveTo(x + w + 4, y + 16, x + w, y + 24);
-  g.lineTo(x + w, y + h - r); g.arcTo(x + w, y + h, x + w - r, y + h, r);
-  g.lineTo(x + r, y + h); g.arcTo(x, y + h, x, y + h - r, r); g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r); g.closePath(); g.fill();
+  g.fillStyle = C.waBubble; bubblePath(g, b); g.fill();
   g.shadowColor = "transparent";
   g.fillStyle = C.waInk; g.font = `400 44px ${FONT_UI}`; g.textBaseline = "alphabetic";
-  const base = b.y + b.h / 2 + 15;
-  g.fillText("Io sono Luca.", b.x + 26, base);
-  g.font = `400 30px ${FONT_UI}`; g.fillStyle = C.waGrey;
-  const mw = g.measureText("9:41").width, tx = b.x + b.w - 20 - 38;
-  g.fillText("9:41", tx - 8 - mw, b.y + b.h - 16);
-  // spunte: grigie all'invio, blu quando il messaggio è letto (con un piccolo pop)
+  g.fillText("Io sono Luca.", b.x + 26, b.y + b.h / 2 + 15);
+  g.font = `400 34px ${FONT_UI}`; g.fillStyle = C.waGrey;
+  const mw = g.measureText("9:41").width, tx = b.x + b.w - 18 - 44;
+  g.fillText("9:41", tx - 8 - mw, b.y + b.h - 15);
+  // spunte: grigie all'invio, blu quando il messaggio è letto (pop fino a ×1,4)
   const tk = s.ticks === "blue" ? C.waBlue : C.waIcon, pop = s.tickPop || 1;
-  g.save(); g.translate(tx + 19, b.y + b.h - 26); g.scale(pop, pop); drawTicks(g, -19, -10, 38, tk); g.restore();
+  g.save(); g.translate(tx + 22, b.y + b.h - 27); g.scale(pop, pop); drawTicks(g, -22, -12, 44, tk); g.restore();
   g.restore();
 }
-function neonPath(g, x, y, w, h, r) { // rettangolo arrotondato che parte dal centro del lato basso
-  g.beginPath(); g.moveTo(x + w / 2, y + h);
-  g.lineTo(x + r, y + h); g.arcTo(x, y + h, x, y + h - r, r); g.lineTo(x, y + r); g.arcTo(x, y, x + r, y, r);
-  g.lineTo(x + w - r, y); g.arcTo(x + w, y, x + w, y + r, r); g.lineTo(x + w, y + h - r); g.arcTo(x + w, y + h, x + w - r, y + h, r);
-  g.lineTo(x + w / 2, y + h);
-}
-export function neonRect(g, x, y, w, h, r, p = 1) {
-  // contorno al neon arancio: anima chiara, alone arancio
+// contorno al neon arancio che segue la bolla (codina compresa) a 8 px; p = quota disegnata, k = intensità del bagliore
+export function neonBubble(g, b, p = 1, k = 1) {
   g.save();
-  const per = 2 * (w + h - 4 * r) + 2 * Math.PI * r + 2;
-  if (p < 1) g.setLineDash([per * p, per * 2]);
-  neonPath(g, x, y, w, h, r);
+  if (p < 1) { const per = 2 * (b.w + b.h) + 120; g.setLineDash([per * p, per * 2]); }
+  bubblePath(g, b, 8);
   g.lineCap = "round"; g.lineJoin = "round";
-  g.strokeStyle = C.neon; g.shadowColor = C.neon; g.shadowBlur = 24; g.lineWidth = 6; g.stroke();
+  g.globalAlpha = k; g.strokeStyle = C.neon; g.shadowColor = C.neon; g.shadowBlur = 24; g.lineWidth = 6; g.stroke();
   g.shadowBlur = 8; g.stroke();
-  g.shadowBlur = 0; g.strokeStyle = "#FFE9D4"; g.lineWidth = 2.2; g.stroke();
+  g.globalAlpha = 0.55 + 0.45 * k; g.shadowBlur = 0; g.strokeStyle = "#FFE9D4"; g.lineWidth = 2.2; g.stroke();
   g.restore();
 }
 // stato: { compact, typed, cursor, phDim, bubble, ticks, tickPop, outline }
@@ -155,9 +161,9 @@ export function drawWA(g, W, H, s) {
   // bolla
   let b = null;
   if (s.bubble) {
-    b = s.compact ? waBubbleRect(g, W - 34, HEAD + 16, 84) : waBubbleRect(g, W - 34, 498, 96);
+    b = s.compact ? waBubbleRect(g, W - 34, HEAD + 18, 84) : waBubbleRect(g, W - 34, 484, 96);
     waBubble(g, b, s);
-    if (s.outline) neonRect(g, b.x - 9, b.y - 9, b.w + 18, b.h + 18, 22, s.outline);
+    if (s.outline) neonBubble(g, b, s.outline, s.outlineGlow ?? 1);
   }
   if (!s.compact) {
     // barra di scrittura
@@ -219,7 +225,7 @@ export function drawClaude(g, W, H, s) {
     const rg = g.createRadialGradient(sx, sy, 0, sx, sy, 70);
     rg.addColorStop(0, `rgba(255,154,74,${0.35 * glow})`); rg.addColorStop(1, "rgba(255,154,74,0)");
     g.fillStyle = rg; g.fillRect(sx - 80, sy - 80, 160, 160);
-    drawSpark(g, sx, sy, 36, C.clOrange, 0.2);
+    drawSpark(g, sx, sy, 36, C.clOrange);
     composer(g, 40, H - 40 - 116, W - 80, 116, { typed: "", phDim: false }, "Rispondi a Claude…", true);
   }
 }
@@ -278,12 +284,12 @@ export function drawExcel(g, W, H, s) {
   g.strokeStyle = C.xlGrid; g.lineWidth = 1.5; g.beginPath();
   for (const x of [xA, xB, xE]) { g.moveTo(x, gy); g.lineTo(x, H); }
   g.moveTo(0, gy + HDR); g.lineTo(W, gy + HDR);
-  for (let r = 1; r <= 6; r++) { const y = gy + HDR + r * RH; g.moveTo(0, y); g.lineTo(W, y); }
+  for (let r = 1; r <= (s.rows || 4); r++) { const y = gy + HDR + r * RH; g.moveTo(0, y); g.lineTo(W, y); }
   g.stroke();
   g.font = `400 28px ${FONT_UI}`; g.textAlign = "center"; g.textBaseline = "middle";
   g.fillStyle = C.xlHeadTxt; g.fillText("A", xA + CWA / 2, gy + HDR / 2 + 1);
   g.fillStyle = s.selected ? C.xlGreen : C.xlHeadTxt; g.fillText("B", xB + CWB / 2, gy + HDR / 2 + 1);
-  for (let r = 1; r <= 5; r++) { g.fillStyle = s.selected && r === 2 ? C.xlGreen : C.xlHeadTxt; g.fillText(String(r), CW0 / 2, gy + HDR + (r - 0.5) * RH + 1); }
+  for (let r = 1; r <= (s.rows || 4); r++) { g.fillStyle = s.selected && r === 2 ? C.xlGreen : C.xlHeadTxt; g.fillText(String(r), CW0 / 2, gy + HDR + (r - 0.5) * RH + 1); }
   g.textAlign = "left";
   // riga 1: intestazioni del foglio
   const cy = (r) => gy + HDR + (r - 0.5) * RH + 1;

@@ -99,9 +99,25 @@ export function makeWindow({ w, h, r = 48, depth = 26, inset = 10, body = "#EEE8
   const gloss = new THREE.Mesh(faceGeo, new THREE.MeshBasicMaterial({ map: canvasTex(iw, ih, (c) => {
     const lg = c.createLinearGradient(0, 0, iw * 0.55, ih); lg.addColorStop(0, "rgba(255,255,255,0.16)"); lg.addColorStop(0.4, "rgba(255,255,255,0.0)");
     c.fillStyle = lg; c.fillRect(0, 0, iw, ih);
-    c.strokeStyle = "rgba(255,255,255,0.35)"; c.lineWidth = 1.5; rr(c, 1, 1, iw - 2, ih - 2, ir); c.stroke();
+    c.strokeStyle = "rgba(0,0,0,0.12)"; c.lineWidth = 1; rr(c, 0.5, 0.5, iw - 1, ih - 1, ir); c.stroke(); // stacco cornice/faccia
   }, 1), transparent: true, depthWrite: false, toneMapped: false }));
   gloss.position.z = depth / 2 + 1.2; g.add(gloss);
+  // spigolo alto: filo di luce speculare 2 px, bianco al 90%, che sfuma verso gli angoli
+  const spec = new THREE.Mesh(new THREE.PlaneGeometry(w, 8), new THREE.MeshBasicMaterial({ map: canvasTex(w, 8, (c) => {
+    const lg = c.createLinearGradient(r, 0, w - r, 0); lg.addColorStop(0, "rgba(255,255,255,0)"); lg.addColorStop(0.5, "rgba(255,255,255,0.9)"); lg.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = lg; c.fillRect(r * 0.6, 3, w - r * 1.2, 2);
+  }), transparent: true, depthWrite: false, toneMapped: false }));
+  spec.position.set(0, h / 2 - 4, depth / 2 + 1.6); g.add(spec);
+  // fianco inferiore visibile (finta estrusione vista dal basso): 11 px, da #E9DFD3 a #B98A66, filo arancio sullo spigolo
+  const SIDE = 11;
+  const sideM = new THREE.MeshBasicMaterial({ map: canvasTex(w, h, (c) => {
+    const lg = c.createLinearGradient(0, h - SIDE - 30, 0, h); lg.addColorStop(0, "#E9DFD3"); lg.addColorStop(0.55, "#D8C3AE"); lg.addColorStop(1, "#B98A66");
+    c.fillStyle = lg; rr(c, 0, 0, w, h, r); c.fill();
+    c.save(); c.beginPath(); c.rect(0, h - r, w, r); c.clip();
+    c.strokeStyle = "rgba(255,154,74,0.35)"; c.lineWidth = 4; rr(c, 1, 1, w - 2, h - 2, r - 1); c.stroke(); c.restore();
+  }), toneMapped: false });
+  const side = new THREE.Mesh(shapeUV(new THREE.ShapeGeometry(rrShape(w, h, r), 32)), sideM);
+  side.position.set(0, -SIDE, -depth / 2 + 2); g.add(side);
   // velo scuro (per la finestra parcheggiata)
   const dimM = new THREE.MeshBasicMaterial({ color: 0x0a0604, transparent: true, opacity: 0, depthWrite: false });
   const dim = new THREE.Mesh(new THREE.ShapeGeometry(rrShape(w + 1, h + 1, r), 32), dimM); dim.position.z = depth / 2 + 3; g.add(dim);
@@ -110,7 +126,13 @@ export function makeWindow({ w, h, r = 48, depth = 26, inset = 10, body = "#EEE8
   const sh = shadowTex(w, h, r, 34);
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(w + sh.pad * 2, h + sh.pad * 2), new THREE.MeshBasicMaterial({ map: sh.tex, transparent: true, opacity: 0.85, depthWrite: false }));
   shadow.position.set(0, -24, -60); g.add(shadow);
-  return { group: g, w, h, inset, depth, repaint, get info() { return info; }, set dim(v) { dimM.opacity = v; }, shadow, warm,
+  // ombra di contatto: ellisse nera al 55%, larga il 90% della finestra, sfocata 50 px, 30 px più in basso
+  const cw = w * 0.9, ch = 46, cp = 110;
+  const contact = new THREE.Mesh(new THREE.PlaneGeometry(cw + cp * 2, ch + cp * 2), new THREE.MeshBasicMaterial({ map: canvasTex(cw + cp * 2, ch + cp * 2, (c) => {
+    c.filter = "blur(50px)"; c.fillStyle = "rgba(0,0,0,0.55)"; c.beginPath(); c.ellipse(cw / 2 + cp, ch / 2 + cp, cw / 2, ch / 2, 0, 0, Math.PI * 2); c.fill();
+  }, 0.5), transparent: true, depthWrite: false }));
+  contact.position.set(0, -h / 2 - 30 + ch / 2 - 8, -depth / 2 - 6); g.add(contact);
+  return { group: g, w, h, inset, depth, repaint, get info() { return info; }, set dim(v) { dimM.opacity = v; sideM.color.setScalar(1 - v); }, shadow, warm,
     // px della UI (dall'angolo in alto a sinistra della faccia) → coordinate locali del gruppo
     local: (x, y, z = 0) => new THREE.Vector3(x + inset - w / 2, h / 2 - y - inset, depth / 2 + z) };
 }
@@ -118,12 +140,13 @@ export function makeWindow({ w, h, r = 48, depth = 26, inset = 10, body = "#EEE8
 export function place(obj, x, y, z = 0) { obj.position.copy(P(x, y, z)); }
 
 // ---------------------------------------------------------------- icone app 3D (squircle iOS)
+// face: gradiente della faccia; side/sideDark: fianco smussato (colore pieno, mai grigio)
 const APP = {
-  whatsapp: { top: "#5FEA7E", bot: "#1FB955", edge: "#159B45" },
-  claude: { top: "#EB9878", bot: "#C9603D", edge: "#A94C2E" },
-  excel: { top: "#21A366", bot: "#0E6B37", edge: "#0A5A2D" },
+  whatsapp: { top: "#5FEA7E", bot: "#1FB955", side: "#0E7A3E", sideDark: "#0A5C2F" },
+  claude: { top: "#EB9878", bot: "#C9603D", side: "#A9502F", sideDark: "#7A3820" },
+  excel: { top: "#21A366", bot: "#0E6B37", side: "#0F6A38", sideDark: "#0B5A2F" },
 };
-function squirclePts(size, n = 5, N = 128) {
+function squirclePts(size, n = 5, N = 160) {
   const r = size / 2, pts = [];
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2, c = Math.cos(a), s_ = Math.sin(a);
@@ -133,29 +156,30 @@ function squirclePts(size, n = 5, N = 128) {
 }
 function squircleCtx(g, x, y, S) { const p = squirclePts(S); g.beginPath(); p.forEach(([px, py], i) => (i ? g.lineTo : g.moveTo).call(g, x + S / 2 + px, y + S / 2 + py)); g.closePath(); }
 function squircleShape(size) { const sh = new THREE.Shape(); squirclePts(size).forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y))); return sh; }
+// logo di WhatsApp: anello + codina a cuneo corto (base sull'anello tra 115° e 145°, punta a (−0,95 R, +1,0 R)), cornetta piena
+export function drawWALogo(g, cx, cy, R, color = "#fff") {
+  const lw = R * 0.2, D = Math.PI / 180;
+  const ox = cx - R * 0.012; // glifo intero (anello + codina) centrato
+  g.save(); g.strokeStyle = color; g.fillStyle = color; g.lineWidth = lw; g.lineJoin = "round"; g.lineCap = "round";
+  g.beginPath(); g.arc(ox, cy, R, 145 * D, (115 + 360) * D); g.lineTo(ox - 0.95 * R, cy + 1.0 * R); g.closePath(); g.stroke();
+  const PH = new Path2D("M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z");
+  const k = R * 0.043; g.translate(ox - 12.5 * k, cy - 12 * k); g.scale(k, k); g.fill(PH);
+  g.restore();
+}
 function paintAppFace(type) {
   const S = 1024, A = APP[type];
   return canvasTex(S, S, (g) => {
     squircleCtx(g, 0, 0, S); g.save(); g.clip();
     const bg = g.createLinearGradient(0, 0, 0, S); bg.addColorStop(0, A.top); bg.addColorStop(1, A.bot); g.fillStyle = bg; g.fillRect(0, 0, S, S);
-    const gl = g.createRadialGradient(S * 0.5, -S * 0.15, S * 0.1, S * 0.5, -S * 0.15, S * 1.0);
-    gl.addColorStop(0, "rgba(255,255,255,0.40)"); gl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gl; g.fillRect(0, 0, S, S);
-    const vg = g.createLinearGradient(0, S * 0.6, 0, S); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.16)"); g.fillStyle = vg; g.fillRect(0, 0, S, S);
-    g.shadowColor = "rgba(0,0,0,0.30)"; g.shadowBlur = 34; g.shadowOffsetY = 16;
-    g.fillStyle = "#fff"; g.strokeStyle = "#fff"; g.lineCap = "round"; g.lineJoin = "round";
+    // lucentezza morbida sul bordo alto (a riposo)
+    const gl = g.createRadialGradient(S * 0.5, -S * 0.25, S * 0.1, S * 0.5, -S * 0.25, S * 0.95);
+    gl.addColorStop(0, "rgba(255,255,255,0.26)"); gl.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = gl; g.fillRect(0, 0, S, S);
+    const vg = g.createLinearGradient(0, S * 0.6, 0, S); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,0.12)"); g.fillStyle = vg; g.fillRect(0, 0, S, S);
+    g.shadowColor = "rgba(0,0,0,0.28)"; g.shadowBlur = 30; g.shadowOffsetY = 14;
     const cx = S / 2, cy = S / 2;
-    if (type === "whatsapp") {
-      // fumetto con codina in basso a sinistra + cornetta piena (il logo di WhatsApp)
-      const R = S * 0.3, cyb = cy - S * 0.01;
-      g.beginPath(); g.arc(cx, cyb, R, Math.PI * 0.72, Math.PI * 2.64);
-      g.lineTo(cx - S * 0.315, cyb + S * 0.315); g.closePath();
-      g.lineWidth = S * 0.058; g.stroke();
-      const PH = new Path2D("M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z");
-      g.save(); const k = S * 0.0128; g.translate(cx - 12 * k + S * 0.005, cyb - 12 * k); g.scale(k, k); g.fill(PH); g.restore();
-    } else if (type === "claude") {
-      drawSpark(g, cx, cy, S * 0.3, "#FFFFFF");
-    } else if (type === "excel") {
-      // foglio bianco a destra con griglia, piastra verde scura con la X a sinistra
+    if (type === "whatsapp") drawWALogo(g, cx, cy, S * 0.285);
+    else if (type === "claude") drawSpark(g, cx, cy, S * 0.275, "#FFFFFF"); // 55% del lato
+    else if (type === "excel") {
       g.fillStyle = "#fff"; rr(g, S * 0.38, S * 0.22, S * 0.42, S * 0.56, S * 0.05); g.fill();
       g.shadowColor = "transparent"; g.strokeStyle = "#21A366"; g.lineWidth = S * 0.014;
       for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(S * 0.5, S * 0.22 + i * S * 0.14); g.lineTo(S * 0.8, S * 0.22 + i * S * 0.14); g.stroke(); }
@@ -167,58 +191,72 @@ function paintAppFace(type) {
       g.beginPath(); g.moveTo(S * 0.29, S * 0.4); g.lineTo(S * 0.49, S * 0.6); g.moveTo(S * 0.49, S * 0.4); g.lineTo(S * 0.29, S * 0.6); g.stroke();
     }
     g.restore();
-    g.lineWidth = S * 0.012; const eg = g.createLinearGradient(0, 0, 0, S);
-    eg.addColorStop(0, "rgba(255,255,255,0.6)"); eg.addColorStop(0.5, "rgba(255,255,255,0.05)"); eg.addColorStop(1, "rgba(0,0,0,0.22)");
-    squircleCtx(g, S * 0.006, S * 0.006, S * 0.988); g.strokeStyle = eg; g.stroke();
+    // un solo contorno: filo di luce sul bordo alto, niente scuro in basso
+    g.lineWidth = S * 0.01; const eg = g.createLinearGradient(0, 0, 0, S * 0.5);
+    eg.addColorStop(0, "rgba(255,255,255,0.5)"); eg.addColorStop(1, "rgba(255,255,255,0)");
+    squircleCtx(g, S * 0.005, S * 0.005, S * 0.99); g.strokeStyle = eg; g.stroke();
   }, 1);
 }
+// riflesso che passa: banda larga il 18% dell'icona, sfumata, al massimo ~55% di bianco (mai bruciato)
 const SWEEP = canvasTex(256, 256, (g) => {
-  const gr = g.createLinearGradient(70, 0, 186, 0);
+  const gr = g.createLinearGradient(105, 0, 151, 0);
   gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,255,1)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.translate(128, 128); g.rotate(-0.45); g.translate(-128, -128); g.fillStyle = gr; g.fillRect(70, -80, 116, 420);
+  g.translate(128, 128); g.rotate(-0.45); g.translate(-128, -128); g.fillStyle = gr; g.fillRect(105, -80, 46, 420);
 }, 1);
-// icona alta `px` pixel; sweep = posizione del riflesso (-1..1, null = nascosto)
+const ICON_SHADOW = canvasTex(256, 256, (g) => { g.filter = "blur(16px)"; g.fillStyle = "rgba(0,0,0,0.55)"; squircleCtx(g, 48, 48, 160); g.fill(); }, 1);
+// icona alta `px` pixel; sweep(u): posizione del riflesso (-1..1; null = a riposo)
 export function makeAppIcon(type, px) {
   const A = APP[type], SZ = 2.6, D = 0.46, BEV = 0.17;
   const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); inner.scale.setScalar(px / SZ);
-  const geo = new THREE.ExtrudeGeometry(squircleShape(SZ - BEV * 2), { depth: D, bevelEnabled: true, bevelThickness: BEV, bevelSize: BEV, bevelSegments: 10, curveSegments: 128 });
+  const geo = new THREE.ExtrudeGeometry(squircleShape(SZ - BEV * 2), { depth: D, bevelEnabled: true, bevelThickness: BEV, bevelSize: BEV, bevelSegments: 12, curveSegments: 160 });
   geo.translate(0, 0, -D / 2);
-  const body = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(A.edge), roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.04, envMapIntensity: 1.3 }));
+  const body = new THREE.Mesh(geo, new THREE.MeshPhysicalMaterial({ color: new THREE.Color(A.side), emissive: new THREE.Color(A.sideDark), emissiveIntensity: 0.55,
+    roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.14, envMapIntensity: 0.45 }));
   inner.add(body);
   const fz = D / 2 + BEV + 0.004;
-  const faceGeo = shapeUV(new THREE.ShapeGeometry(squircleShape(SZ - 0.05), 128));
+  const faceGeo = shapeUV(new THREE.ShapeGeometry(squircleShape(SZ - 0.06), 160));
   const face = new THREE.Mesh(faceGeo, new THREE.MeshBasicMaterial({ map: paintAppFace(type), toneMapped: false })); face.position.z = fz; inner.add(face);
   const band = SWEEP.clone(); band.needsUpdate = true;
-  const sheen = new THREE.Mesh(faceGeo, new THREE.MeshBasicMaterial({ map: band, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  const sheen = new THREE.Mesh(faceGeo, new THREE.MeshBasicMaterial({ map: band, transparent: true, opacity: 0.55, depthWrite: false, toneMapped: false }));
   sheen.position.z = fz + 0.003; inner.add(sheen); sheen.visible = false;
-  // ombra morbida sotto + alone del colore dell'app
-  const back = glowSprite(0x000000, 4.6, 0.7, false); back.position.set(0, -0.45, -0.6); inner.add(back);
-  const halo = glowSprite(new THREE.Color(A.bot), 5.6, 0.28); halo.position.z = -0.8; inner.add(halo);
+  // ombra morbida sotto (55%, sfocata, 14 px più in basso su 300 px) + pozza di luce arancio calda + alone del colore dell'app
+  const sh = new THREE.Mesh(new THREE.PlaneGeometry(SZ * 1.6, SZ * 1.6), new THREE.MeshBasicMaterial({ map: ICON_SHADOW, transparent: true, depthWrite: false }));
+  sh.position.set(0, -SZ * 0.047, -D / 2 - BEV - 0.05); inner.add(sh);
+  const pool = glowSprite(new THREE.Color("#D2611F"), SZ * 2.6, 0.42); pool.scale.set(1.1, 0.55, 1); pool.position.set(0, -SZ * 0.5, -1.2); inner.add(pool);
+  const halo = glowSprite(new THREE.Color(A.bot), SZ * 2.0, 0.16); halo.position.z = -1.0; inner.add(halo);
   return { group: g, sweep(u) { sheen.visible = u != null; if (u != null) band.offset.x = u * 0.85; } };
 }
 
 // ---------------------------------------------------------------- scintilla di Claude (oggetto che viaggia)
-const SPARK_TEX = canvasTex(256, 256, (g) => drawSpark(g, 128, 128, 112, C.clOrange), 2);
-export function makeSpark(px, glow = 1) { // glow < 1 quando sta sopra una UI chiara
+// raggi #D97757 con centro caldo #FFB27A; bagliore #FF9A4A radiale (raggio glowR px, opacità glowA)
+const SPARK_TEX = canvasTex(256, 256, (g) => drawSpark(g, 128, 128, 120, C.clOrange, 0, "#FFB27A"), 2);
+export function makeSpark(px, { glowR = px, glowA = 0.5 } = {}) {
   const g = new THREE.Group();
-  const halo = glowSprite(new THREE.Color("#FF9A4A"), px * 3.4, 0.55 * glow); g.add(halo);
-  const s = new THREE.Mesh(new THREE.PlaneGeometry(px, px), new THREE.MeshBasicMaterial({ map: SPARK_TEX, transparent: true, depthWrite: false, toneMapped: false }));
-  s.position.z = 1; g.add(s);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(glowR * 2, glowR * 2), new THREE.MeshBasicMaterial({ map: canvasTex(256, 256, (c) => {
+    const rg = c.createRadialGradient(128, 128, 0, 128, 128, 128);
+    rg.addColorStop(0, "rgba(255,154,74,1)"); rg.addColorStop(0.35, "rgba(255,154,74,0.55)"); rg.addColorStop(1, "rgba(255,154,74,0)");
+    c.fillStyle = rg; c.fillRect(0, 0, 256, 256);
+  }, 1), transparent: true, opacity: glowA, depthWrite: false, toneMapped: false }));
+  g.add(glow);
+  const s = new THREE.Mesh(new THREE.PlaneGeometry(px * 256 / 240, px * 256 / 240), new THREE.MeshBasicMaterial({ map: SPARK_TEX, transparent: true, depthWrite: false, toneMapped: false }));
+  s.position.z = 2; g.add(s);
+  g.renderOrder = 10; glow.renderOrder = 10; s.renderOrder = 11;
   return { group: g, spark: s };
 }
 
 // ---------------------------------------------------------------- filo al neon (dritto, verticale)
-export function makeWire(len, thick = 6) {
+// gap: distanza dall'alto del punto in cui il filo si interrompe (sotto la scintilla), gapR = raggio dell'interruzione
+export function makeWire(len, { thick = 6, gap = null, gapR = 20 } = {}) {
   const W = 160;
   const tex = canvasTex(W, len, (g) => {
-    const x = W / 2;
-    g.strokeStyle = C.neon; g.lineCap = "round";
-    g.shadowColor = C.neon; g.shadowBlur = 34; g.lineWidth = thick; g.beginPath(); g.moveTo(x, 6); g.lineTo(x, len - 6); g.stroke();
+    const x = W / 2, segs = gap == null ? [[6, len - 6]] : [[6, gap - gapR], [gap + gapR, len - 6]];
+    const line = () => { g.beginPath(); segs.forEach(([a, b]) => { g.moveTo(x, a); g.lineTo(x, b); }); };
+    g.lineCap = "round"; g.strokeStyle = C.neon;
+    line(); g.shadowColor = C.neon; g.shadowBlur = 34; g.lineWidth = thick; g.stroke();
     g.shadowBlur = 12; g.stroke();
-    g.shadowBlur = 0; g.strokeStyle = "#FFF0DE"; g.lineWidth = thick * 0.4; g.stroke();
+    g.shadowBlur = 0; g.strokeStyle = "#FFF0DE"; g.lineWidth = thick * 0.4; line(); g.stroke();
   });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(W, len), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, blending: THREE.NormalBlending }));
-  return m;
+  return new THREE.Mesh(new THREE.PlaneGeometry(W, len), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false }));
 }
 
 // ---------------------------------------------------------------- polvere luminosa (rada, seminata)
