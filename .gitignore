@@ -15,3 +15,7 @@ output/**/.*.hf-transaction-*
 edit/*/hf/
 edit/*/clips_graded/
 edit/*/*.mp4
+
+# editor_reel: intermedi rigenerabili (fotogrammi PNG, tagli, mix)
+editor_reel/work/
+editor_reel/gfx/plan.json
