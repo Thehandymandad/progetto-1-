@@ -1,23 +1,35 @@
+// Esegue il motore in Chromium headless e salva un PNG trasparente per fotogramma.
+// Uso: node render.mjs <cartella_uscita> all|<t1> <t2> …   (variabili: PLAN, SCENES, FORMAT, PORT, FPS)
+// Scrive anche k.json (quanto è aperto lo split), layout.json, sfx.json, scenes_timing.json.
 import { chromium } from 'playwright';
 import fs from 'fs';
-const [,, outDir, ...ts] = process.argv;
-fs.mkdirSync(outDir,{recursive:true});
-const b = await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
-const p = await b.newPage({viewport:{width:1080,height:1920}});
-p.on('console',m=>{ if(m.type()==='error') console.log('ERR',m.text()); });
-p.on('pageerror',e=>console.log('PAGEERR',e.message));
-await p.goto('http://127.0.0.1:8765/index.html');
-await p.waitForFunction('window.READY===true',null,{timeout:60000});
+const [, , outDir, ...ts] = process.argv;
+const FPS = +(process.env.FPS || 30), PORT = process.env.PORT || 8765;
+fs.mkdirSync(outDir, { recursive: true });
+const qs = new URLSearchParams({ plan: process.env.PLAN || 'plan.json', scenes: process.env.SCENES || 'scenes.json', ...(process.env.FORMAT ? { format: process.env.FORMAT } : {}) });
+const b = await chromium.launch({ ...(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {}), args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--enable-webgl'] });
+const p = await b.newPage({ viewport: { width: 1920, height: 1920 } });
+let errors = 0;
+p.on('console', m => { if (m.type() === 'error') { errors++; console.log('ERR', m.text()); } });
+p.on('pageerror', e => { errors++; console.log('PAGEERR', e.message); });
+await p.goto(`http://127.0.0.1:${PORT}/index.html?${qs}`);
+await p.waitForFunction('window.READY===true || window.READY_ERROR', null, { timeout: 120000 });
+if (await p.evaluate('window.READY_ERROR')) { console.log('motore fermo'); await b.close(); process.exit(1); }
+const info = await p.evaluate(() => ({ dur: window.DUR, layout: window.LAYOUT, sfx: window.SFX, splits: window.SPLITS, scenes: window.SCENES }));
+fs.writeFileSync(`${outDir}/layout.json`, JSON.stringify(info.layout));
+fs.writeFileSync(`${outDir}/sfx.json`, JSON.stringify(info.sfx, null, 0));
+fs.writeFileSync(`${outDir}/scenes_timing.json`, JSON.stringify({ dur: info.dur, splits: info.splits, scenes: info.scenes }, null, 1));
+if (ts[0] === 'info') { console.log(JSON.stringify({ splits: info.splits, scenes: info.scenes }, null, 1)); await b.close(); process.exit(0); }
 let frames;
-if (ts[0]==='all'){ const dur=await p.evaluate('window.DUR'); const n=Math.round(dur*30); frames=[...Array(n).keys()]; }
-else frames = ts.map(s=>Math.round(parseFloat(s)*30));
-const ks={};
-const t0=Date.now();
-for (const f of frames){
-  const r = await p.evaluate(t=>{const k=window.renderFrame(t);return [k,document.getElementById('out').toDataURL('image/png')];}, f/30);
-  ks[f]=r[0];
-  fs.writeFileSync(`${outDir}/${String(f).padStart(4,'0')}.png`, Buffer.from(r[1].split(',')[1],'base64'));
+if (ts[0] === 'all') { const n = Math.round(info.dur * FPS); frames = [...Array(n).keys()]; }
+else frames = ts.map(s => Math.round(parseFloat(s) * FPS));
+const ks = {}; const t0 = Date.now();
+for (const f of frames) {
+  const r = await p.evaluate(t => { const k = window.renderFrame(t); return [k, document.getElementById('out').toDataURL('image/png')]; }, f / FPS);
+  ks[f] = r[0];
+  fs.writeFileSync(`${outDir}/${String(f).padStart(5, '0')}.png`, Buffer.from(r[1].split(',')[1], 'base64'));
+  if (frames.length > 60 && f % 300 === 0) console.log(`frame ${f}/${frames.length}`);
 }
 fs.writeFileSync(`${outDir}/k.json`, JSON.stringify(ks));
-console.log('frames',frames.length,'sec',(Date.now()-t0)/1000);
+console.log('frames', frames.length, 'sec', (Date.now() - t0) / 1000, 'errori', errors);
 await b.close();

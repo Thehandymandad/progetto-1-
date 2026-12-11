@@ -1,0 +1,127 @@
+{
+ "format": "reel",
+ "rename": {
+  "clod": "Claude",
+  "cloud": "Claude"
+ },
+ "captions": {
+  "pages": [
+   [
+    0,
+    1
+   ],
+   [
+    2,
+    3
+   ],
+   [
+    4,
+    5,
+    6
+   ],
+   [
+    7,
+    8,
+    9,
+    10
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    13,
+    14
+   ],
+   [
+    15,
+    16
+   ],
+   [
+    17,
+    18,
+    19,
+    20
+   ],
+   [
+    21,
+    22,
+    23
+   ],
+   [
+    24,
+    25,
+    26
+   ],
+   [
+    27
+   ],
+   [
+    28,
+    29
+   ]
+  ]
+ },
+ "scenes": [
+  {
+   "block": "phone",
+   "app": "whatsapp",
+   "at": "WhatsApp",
+   "lead": 0.07,
+   "keyboard": "scrivi",
+   "type": "io..luca",
+   "text": "Io sono Luca",
+   "contact": "Assistente Excel",
+   "until": "poi"
+  },
+  {
+   "block": "badge",
+   "kind": "check",
+   "at": "fatto"
+  },
+  {
+   "block": "phone",
+   "app": "claude",
+   "at": "Claude",
+   "lead": 0.12,
+   "keyboard": "scrivi",
+   "type": "ciao..me",
+   "text": "Ciao, adesso vieni qui con me",
+   "user": "Luca",
+   "reply": "Eccomi! 👋 Collego WhatsApp al tuo foglio Excel: ogni messaggio diventa una riga.",
+   "until": "che"
+  },
+  {
+   "block": "app_link",
+   "at": "WhatsApp#2",
+   "from": "whatsapp",
+   "to": "excel",
+   "grow": "si..ad",
+   "until": "end"
+  },
+  {
+   "block": "sheet",
+   "at": "Excel",
+   "lead": -0.08,
+   "title": "Messaggi WhatsApp.xlsx",
+   "cols": [
+    "A · Nome",
+    "B · Messaggio",
+    "C · Ora"
+   ],
+   "rows": [
+    [
+     "Luca",
+     "Io sono Luca",
+     "18:43"
+    ],
+    [
+     "Luca",
+     "Ciao, adesso vieni qui con me",
+     "18:44"
+    ]
+   ],
+   "until": "end"
+  }
+ ]
+}

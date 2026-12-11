@@ -1,2 +1,6 @@
 { "name": "reel-gfx", "type": "module", "private": true,
-  "dependencies": { "three": "0.170.0", "playwright": "1.63.0" } }
+  "dependencies": {
+    "three": "0.170.0", "playwright": "1.63.0",
+    "@fontsource/montserrat": "^5.0.0", "@fontsource/lora": "^5.0.0",
+    "@fontsource/inter": "^5.0.0", "@fontsource/jetbrains-mono": "^5.0.0"
+  } }
