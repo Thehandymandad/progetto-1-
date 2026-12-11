@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>IMG_0695 styleframe</title>
+<style>
+  @font-face { font-family: "Source Serif 4"; font-weight: 400; src: url("/pipeline/vendor/fonts/source-serif-4-latin-400-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Source Serif 4"; font-weight: 500; src: url("/pipeline/vendor/fonts/source-serif-4-latin-500-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Source Serif 4"; font-weight: 600; src: url("/pipeline/vendor/fonts/source-serif-4-latin-600-normal.woff2") format("woff2"); }
+  html, body { margin: 0; padding: 0; background: #000; }
+  #reel { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #070505; }
+  /* palco scuro caldo: luce arancio dal basso, nero-marrone in alto */
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 960px; overflow: hidden;
+    background:
+      radial-gradient(70% 55% at 50% 112%, rgba(120,52,18,0.85) 0%, rgba(74,34,16,0.7) 30%, rgba(40,18,9,0.35) 60%, rgba(7,5,5,0) 100%),
+      radial-gradient(90% 60% at 50% 40%, #1a0e09 0%, #0d0806 60%, #070505 100%); }
+  #gl { position: absolute; left: 0; top: 0; width: 1080px; height: 960px; }
+  #caps { position: absolute; left: 0; top: 850px; width: 1080px; height: 90px; display: flex; align-items: center; justify-content: center;
+    font: 600 52px/1 "Inter Display", "Inter", sans-serif; color: #fff; letter-spacing: -0.2px;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.75), 0 1px 2px rgba(0,0,0,0.6); white-space: nowrap; }
+  #caps span { margin: 0 0.13em; display: inline-block; }
+  #face { position: absolute; left: 0; top: 960px; width: 1080px; height: 960px; object-fit: cover; display: block; }
+  #seam { position: absolute; left: 0; top: 958px; width: 1080px; height: 4px; background: #FF9A4A;
+    box-shadow: 0 0 14px 2px rgba(255,154,74,0.85), 0 0 36px 6px rgba(255,120,40,0.35); }
+</style>
+<script type="importmap">{ "imports": { "three": "/pipeline/vendor/three.module.js" } }</script>
+</head>
+<body>
+<div id="reel">
+  <div id="stage"><canvas id="gl" width="1080" height="960"></canvas><div id="caps"></div></div>
+  <img id="face" alt="">
+  <div id="seam"></div>
+</div>
+<script type="module" src="./shots.js"></script>
+</body>
+</html>
