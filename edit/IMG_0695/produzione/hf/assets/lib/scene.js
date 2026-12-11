@@ -51,7 +51,12 @@ const canvas = document.getElementById("gl");
 const S = createStage(canvas);
 const dust = makeDust(26, 3); S.scene.add(dust);
 let wa, cl_, xl, iWA, iCL, iXL, rip, spark, copy, avGlow, pulse, wireA, wireB, wireGlow;
-const WA_RECT = [150, 50, 930, 810], CL_RECT = [170, 50, 950, 810], XL_RECT = [120, 462, 960, 830], STRIP = [150, 34, 930, 278];
+// Regola 5 (finestre sempre intere): le UI si disegnano più piccole e la camera si avvicina meno.
+// Le finestre conservano la grafica in px UI (780×760, 840×368) e vengono scalate di U nel mondo.
+// U × zoom ≥ 0,82 per i testi da 44 px e ≥ 0,90 per la riga di Excel (40 px) → ≥ 36 px a schermo.
+const U_WA = 0.8, U_CL = 0.8, U_XL = 0.88;
+const WA_C = [540, 430], CL_C = [600, 440], XL_C = [540, 480 + 368 * U_XL / 2];
+const STRIP_TOP = 100, STRIP_H = 244; // striscia del climax: alto 244 px UI (195 px nel mondo)
 const rc = (r) => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
 
 // filo al neon: segmento verticale stirabile (texture uniforme in verticale).
@@ -125,8 +130,9 @@ function renderAt(t) {
   // ---------- camera (centro px, zoom)
   let cam = [540, 480, 1];
   const K = {
-    full: [540, 480, 1], bar: [540, 562, 1.25], b3a: [556, 481, 1.025], b3: [570, 482, 1.06], box: [560, 560, 1.2],
-    b6a: [530, 474, 1], b6: [558, 478, 1.03], cl7: [540, 486, 1],
+    // zoom ricalibrati (regola 5): ci si avvicina, ma ogni finestra resta intera con ≥ 40 px d'aria
+    full: [540, 480, 1], bar: [540, 472, 1.18], b3a: [552, 472, 1.07], b3: [566, 470, 1.12], box: [600, 480, 1.16], back: [580, 476, 1.05],
+    b6a: [540, 472, 1.04], b6: [556, 470, 1.1], cl7: [540, 470, 1.03],
   };
   if (t < 1.4) cam = K.full;
   else if (t < 3.19) cam = lerp3(K.full, K.bar, eio(prog(t, 1.4, 0.4)));
@@ -134,11 +140,11 @@ function renderAt(t) {
   else if (t < 4.57) cam = lerp3(K.b3a, K.b3, eout(prog(t, 3.55, 0.6)));
   else if (t < 5.55) cam = lerp3(K.b3, K.full, eio(prog(t, 4.57, 0.4)));
   else if (t < 7.96) cam = lerp3(K.full, K.box, eio(prog(t, 5.55, 0.4)));
-  else if (t < 8.25) cam = lerp3(K.box, K.full, eio(prog(t, 7.96, 0.26)));
-  else if (t < 8.75) cam = lerp3(K.full, K.b6a, eio(prog(t, 8.25, 0.5)));
+  else if (t < 8.25) cam = lerp3(K.box, K.back, eio(prog(t, 7.96, 0.26)));
+  else if (t < 8.75) cam = lerp3(K.back, K.b6a, eio(prog(t, 8.25, 0.5)));
   else if (t < 9.74) cam = lerp3(K.b6a, K.b6, eio(prog(t, 8.75, 0.95)));
   else if (t < 11.2) cam = lerp3(K.b6, K.cl7, eio(prog(t, 9.74, 0.56)));
-  else cam = [540, 486, lerp(1, 1.015, eio(prog(t, 11.2, 1.2)))]; // push lentissimo (≤ ×1,015 per la banda, A4)
+  else cam = [540, 470, lerp(1.03, 1.045, eio(prog(t, 11.2, 1.2)))]; // push lentissimo finale
   let shake = 0;
   if (t >= W_.excel && t < W_.excel + 0.15) shake = 1.6 * Math.sin((t - W_.excel) * 70) * (1 - (t - W_.excel) / 0.15);
   S.setCamera(cam[0], cam[1] + shake, cam[2]);
@@ -150,10 +156,11 @@ function renderAt(t) {
   const fw = float(t, 0.3);
   const tOpenWA = W_.whatsapp;
   let waVis = t >= tOpenWA;
-  let waS = 1, waC = rc(WA_RECT), waZ = 0, waRY = 0, waRZ = 0, waDim = 0;
+  let waS = 1, waC = [...WA_C], waZ = 0, waRY = 0, waRZ = 0, waDim = 0;
   if (t < tOpenWA + 0.6) { const q = spr(t, tOpenWA); waS = lerp(0.3, 1, q); waC = [540, lerp(400, waC[1], q)]; }
   // parcheggio (4,57–4,84) e ritorno (8,25–8,75)
-  const PARK = { c: [-5, 440], z: -20, s: 0.5, ry: 8 * D, rz: -1 * D, dim: 0.68 };
+  // parcheggio: piccola e scura DIETRO la finestra di Claude, ne sporge a sinistra (sempre dentro il quadro)
+  const PARK = { c: [390, 440], z: -80, s: 0.5, ry: 8 * D, rz: -1 * D, dim: 0.68 };
   const pk = eio(prog(t, 4.57, 0.27)), back = spr(t, W_.ora, 13, 0.62), backDim = eio(prog(t, W_.ora, 0.5));
   if (t >= 4.57 && t < W_.ora) {
     waC = [lerp(waC[0], PARK.c[0], pk), lerp(waC[1], PARK.c[1], pk)]; waZ = PARK.z * pk; waS = lerp(1, PARK.s, pk); waRY = PARK.ry * pk; waRZ = PARK.rz * pk; waDim = PARK.dim * pk;
@@ -165,13 +172,13 @@ function renderAt(t) {
   const cmp = eio(prog(t, W_.collega, 0.3));
   let waH = 760;
   if (t >= W_.collega) {
-    waH = lerp(760, STRIP[3] - STRIP[1], cmp);
-    const top = lerp(WA_RECT[1], STRIP[1], cmp);
-    waC = [waC[0], top + waH / 2];
+    waH = lerp(760, STRIP_H, cmp);
+    const top = lerp(WA_C[1] - 760 * U_WA / 2, STRIP_TOP, cmp);
+    waC = [waC[0], top + waH * U_WA / 2];
   }
   wa.setSize(780, waH);
   wa.group.visible = waVis;
-  setXf(wa.group, waC[0], waC[1] + fw.dy * (1 - cmp), waZ, waS, fw.rx * (1 - cmp * 0.5), fw.ry * (1 - cmp * 0.5) + waRY, waRZ);
+  setXf(wa.group, waC[0], waC[1] + fw.dy * (1 - cmp), waZ, waS * U_WA, fw.rx * (1 - cmp * 0.5), fw.ry * (1 - cmp * 0.5) + waRY, waRZ);
   keepAbove(wa);
   wa.setDim(waDim);
   // stato UI di WhatsApp
@@ -208,7 +215,7 @@ function renderAt(t) {
     } else {
       const k = eio(prog(t, tOpenWA, 0.42)), dock = DOCK(wa);
       const pos = big.clone().lerp(dock, k);
-      placeIcon(iWA, pos, lerp(300, 96 * waS, k), 300, lerp(-3 * D, fi.rx, k), lerp(0, waRY, k), sq);
+      placeIcon(iWA, pos, lerp(300, 96 * waS * U_WA, k), 300, lerp(-3 * D, fi.rx, k), lerp(0, waRY, k), sq);
     }
     iWA.sweep(t < 0.45 ? lerp(1, -1, prog(t, 0, 0.45)) : null);
   }
@@ -216,11 +223,12 @@ function renderAt(t) {
   // ================= CLAUDE =================
   const tOpenCL = W_.claude;
   const fc = float(t, 2.2);
-  let clS = 1, clC = rc(CL_RECT), clA = 1, clX = 0;
+  let clS = 1, clC = [...CL_C], clA = 1, clX = 0;
   if (t < tOpenCL + 0.6) { const q = spr(t, tOpenCL); clS = lerp(0.3, 1, q); clC = [lerp(560, clC[0], q), lerp(400, clC[1], q)]; }
-  if (t >= W_.ora) { const k = prog(t, W_.ora, 0.3); clX = 920 * k * k; clS = lerp(1, 0.85, eout(k)); clA = k >= 1 ? 0 : 1; } // esce a destra fuori campo (0,3 s, accelera)
+  // uscita (8,25, 0,3 s): si rimpicciolisce accelerando e scivola un poco a destra, sempre dentro il quadro (regola 5)
+  if (t >= W_.ora) { const k = prog(t, W_.ora, 0.3); clX = 110 * eio(k); clS = 1 - k * k * k; clA = k >= 1 ? 0 : 1; }
   cl_.group.visible = t >= tOpenCL && clA > 0.003;
-  setXf(cl_.group, clC[0] + clX, clC[1] + fc.dy, 0, clS, fc.rx, fc.ry, 0);
+  setXf(cl_.group, clC[0] + clX, clC[1] + fc.dy, 0, Math.max(1e-4, clS * U_CL), fc.rx, fc.ry, 0);
   keepAbove(cl_);
   cl_.setOpacity(t >= tOpenCL ? clA : 0);
   const cs = {};
@@ -247,7 +255,7 @@ function renderAt(t) {
     const upS = lerp(0.45, 1, Math.min(1.05, up));
     const sq = press(t, 5.1);
     if (t < tOpenCL) placeIcon(iCL, big, 300 * upS, 300, -3 * D + 2 * D * Math.sin(t * 1.2), 2 * D * Math.sin(t * 0.9), sq);
-    else { const k = eio(prog(t, tOpenCL, 0.42)), dock = DOCK(cl_); placeIcon(iCL, big.clone().lerp(dock, k), lerp(300, 96 * clS, k), 300, 0, 0, sq); }
+    else { const k = eio(prog(t, tOpenCL, 0.42)), dock = DOCK(cl_); placeIcon(iCL, big.clone().lerp(dock, k), lerp(300, 96 * clS * U_CL, k), 300, 0, 0, sq); }
     // la visibilità va decisa DOPO placeIcon (che la imposta in base alla sola dimensione)
     iCL.group.visible = t >= W_.apri2 && t < W_.ora + 0.3;
     if (t >= W_.ora) iCL.group.visible = clA > 0.02;
@@ -265,7 +273,7 @@ function renderAt(t) {
   const avatar = () => W2(wa, 140, 55, 8);
   if (t >= W_.ora && t < 8.62) {
     // si stacca dalla finestra di Claude e vola sull'avatar del contatto "Claude"
-    const from = V(170 + 10 + CL_RESP.x, 50 + 10 + CL_RESP.y, 40), to = avatar(), k = eio(prog(t, W_.ora, 0.37));
+    const from = V(CL_C[0] - 390 * U_CL + U_CL * (10 + CL_RESP.x), CL_C[1] - 380 * U_CL + U_CL * (10 + CL_RESP.y), 40), to = avatar(), k = eio(prog(t, W_.ora, 0.37));
     to.z += 30; const p = from.clone().lerp(to, k); p.y += 70 * Math.sin(Math.PI * k); p.z += 60 * Math.sin(Math.PI * k);
     sp = { pos: p, size: lerp(72, 40, k), glowR: lerp(90, 50, k), glowA: 0.5 };
   } else if (t >= W_.wa2 && t < TR0) {
@@ -290,14 +298,14 @@ function renderAt(t) {
   const wireX = () => { const b = wa.info.bubble; return W2(wa, b.x + b.w / 2, b.y + b.h + 8, 10); };
   let wire = null; // { y0, y1 } px
   const toPx = (v) => [v.x + GW / 2, GH / 2 - v.y];
-  const EXL_C = rc(XL_RECT), ICON_XL = [668, 600];
+  const EXL_C = XL_C, ICON_XL = [t >= 9.74 ? toPx(wireX())[0] : 640, 600]; // l'icona di Excel nasce sotto il filo
   // Excel: icona 10,05, si apre 10,28
   const xq = spr(t, W_.direttamente);
   let xlS = lerp(0.24, 1, xq), xlC = [lerp(ICON_XL[0], EXL_C[0], xq), lerp(ICON_XL[1], EXL_C[1], xq)];
   if (t >= W_.excel) xlS *= 1 + 0.025 * Math.exp(-(t - W_.excel) * 7) * Math.sin((t - W_.excel) * 22); // piccolo rimbalzo all'atterraggio
   const fx = float(t, 4.1);
   xl.group.visible = t >= W_.direttamente;
-  setXf(xl.group, xlC[0], xlC[1] + fx.dy * 0.5, 0, xlS, fx.rx * 0.5, fx.ry * 0.5, 0);
+  setXf(xl.group, xlC[0], xlC[1] + fx.dy * 0.5, 0, xlS * U_XL, fx.rx * 0.5, fx.ry * 0.5, 0);
   keepAbove(xl);
   const xs = {};
   if (t >= W_.excel) {
@@ -313,7 +321,7 @@ function renderAt(t) {
     const app = spr(t, 10.05, 16, 0.55);
     const big = V(ICON_XL[0], ICON_XL[1], 40);
     if (t < W_.direttamente) placeIcon(iXL, big, 200 * Math.max(0.001, app), 200, -3 * D, 2 * D * Math.sin(t), 1);
-    else { const k = eio(prog(t, W_.direttamente, 0.42)); placeIcon(iXL, big.clone().lerp(DOCK(xl), k), lerp(200, 96 * xlS, k), 200, 0, 0, 1); }
+    else { const k = eio(prog(t, W_.direttamente, 0.42)); placeIcon(iXL, big.clone().lerp(DOCK(xl), k), lerp(200, 96 * xlS * U_XL, k), 200, 0, 0, 1); }
     iXL.group.visible = iXL.group.visible && t >= 10.05;
   }
   // filo: la testa (la scintilla) scende dal fondo della bolla fino all'icona (9,95–10,28), poi il filo arriva al bordo di Excel
@@ -347,11 +355,11 @@ function renderAt(t) {
     xl.group.updateMatrixWorld(true);
     const b2 = toPx(W2(xl, XL.CW0 + XL.CWA + XL.CWB / 2, XL.TB + XL.HDR + XL.RH * 1.5, 30));
     // all'atterraggio il testo della copia combacia con quello della cella B2 (40 px = 44 px × 0,91), così il passaggio è pulito
-    const sEnd = 40 / 44, CW = copy.bw + 60, textL = toPx(W2(xl, XL.CW0 + XL.CWA + 16, 0, 30))[0];
+    const sEnd = U_XL * 40 / 44, CW = copy.bw + 60, textL = toPx(W2(xl, XL.CW0 + XL.CWA + 16, 0, 30))[0];
     const xEnd = textL - sEnd * (24 + 26 - CW / 2);
     const k1 = eio(prog(t, 10.55, 0.18)), k2 = eio(prog(t, 10.7, W_.excel - 10.7 - 0.03)), kx = eio(prog(t, 10.92, 0.25));
     const x = lerp(lerp(op[0], wire.x, k1), xEnd, kx), y = lerp(op[1] + 60 * k1, b2[1] + 2, k2);
-    const sc = lerp(lerp(1, 0.6, k1), sEnd, eio(prog(t, 10.92, 0.25)));
+    const sc = lerp(lerp(U_WA, 0.6 * U_WA, k1), sEnd, eio(prog(t, 10.92, 0.25)));
     copy.group.position.copy(V(x, y, 70)); copy.group.scale.setScalar(sc);
     copy.setOpacity(1 - eio(prog(t, W_.excel, 0.14)));
   } else copy.setOpacity(0);
