@@ -4,20 +4,22 @@ import { rrShape, shapeGeoUV, phys, canvasTex } from './util.js';
 
 // ---- telefono (dal tuo editor): corpo in metallo, cornice, schermo canvas 600 px, riflesso, tasti ----
 export const PHONE = { W: 470, H: 1000, R: 74 };
-export function makePhone({ color = 0x2a2d33 } = {}) {
+// res = densità del canvas dello schermo (2 per gli zoom ravvicinati): gli schermi disegnano sempre in 600 x 1329
+// logici (w,h restituiti), il canvas reale è res volte più grande e ctx è già scalato.
+export function makePhone({ color = 0x2a2d33, res = 1 } = {}) {
   const { W: PW, H: PH, R: PR } = PHONE; const g = new THREE.Group();
   const body = new THREE.Mesh(new THREE.ExtrudeGeometry(rrShape(PW, PH, PR), { depth: 34, bevelEnabled: true, bevelThickness: 10, bevelSize: 9, bevelSegments: 6, curveSegments: 24 }),
     new THREE.MeshPhysicalMaterial({ color, metalness: 0.85, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.15 }));
   body.position.z = -34 - 10; g.add(body);
   const bez = new THREE.Mesh(shapeGeoUV(rrShape(PW - 6, PH - 6, PR - 4), PW, PH), new THREE.MeshBasicMaterial({ color: 0x050505 })); bez.position.z = 10.5; g.add(bez);
   const SW = PW - 34, SH = PH - 34;
-  const S = canvasTex(600, Math.round(600 * SH / SW));
+  const S = canvasTex(Math.round(600 * res), Math.round(600 * res * SH / SW)); S.ctx.setTransform(res, 0, 0, res, 0, 0);
   const scr = new THREE.Mesh(shapeGeoUV(rrShape(SW, SH, PR - 18), SW, SH), new THREE.MeshBasicMaterial({ map: S.tex, toneMapped: false })); scr.position.z = 11; g.add(scr);
   const sheen = new THREE.Mesh(shapeGeoUV(rrShape(SW, SH, PR - 18), SW, SH), new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.08, roughness: 0.05, metalness: 0, clearcoat: 1 })); sheen.position.z = 11.5; g.add(sheen);
   const bm = new THREE.MeshPhysicalMaterial({ color: 0x3a3d44, metalness: 0.9, roughness: 0.3 });
   for (const [y, h] of [[220, 110], [80, 110]]) { const b = new THREE.Mesh(new THREE.BoxGeometry(10, h, 16), bm); b.position.set(-PW / 2 - 12, y, -20); g.add(b); }
   const pb = new THREE.Mesh(new THREE.BoxGeometry(10, 160, 16), bm); pb.position.set(PW / 2 + 12, 160, -20); g.add(pb);
-  return { g, cv: S.cv, ctx: S.ctx, tex: S.tex, w: S.cv.width, h: S.cv.height };
+  return { g, cv: S.cv, ctx: S.ctx, tex: S.tex, w: Math.round(S.cv.width / res), h: Math.round(S.cv.height / res), res, SW, SH };
 }
 
 // ---- finestra desktop (macOS-like): lastra di vetro scuro spessa, barra con semafori disegnata nel canvas ----

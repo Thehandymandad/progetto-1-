@@ -117,6 +117,25 @@ export default {
 
 Registra il blocco nel `index.js` del pacchetto: `import counter from './counter.js'; export const INFO = { counter, … }`.
 
+**Finestre (`window`, `laptop`) e terminale.** `dir` è solo la direzione d'entrata della finestra (±1, numerico).
+La cartella del prompt del terminale si scrive **`cwd`** (`"cwd": "~/laser"`); un `dir` scritto come stringa vale
+ancora come `cwd` per compatibilità e non tocca più l'entrata. `enter: "none"` = la finestra è già in scena (continua
+quella della scena prima, senza entrata). Nel terminale `ask` = testo scritto nel riquadro d'ingresso di Claude Code
+(`> …`) che compare dopo l'output al posto del prompt.
+
+**`voice_command`** (pacchetto desktop): comandi a voce. La finestra della scena prima **resta in scena** (stessi
+testi e, se era zoomata, lo stesso zoom che scende sul riquadro di Claude Code); davanti, in basso a destra, sale un
+microfono 3D con l'onda (barrette che pulsano con i tempi delle parole dette) e le parole di `say` volano dal
+microfono al cursore, mentre nel riquadro si scrive `text`.
+```json
+{ "block": "window", "app": "terminal", "cwd": "~/laser", "zoom": "Claude", "zoomOut": "comanderemo", "exit": 0, "until": "comanderemo", … },
+{ "block": "voice_command", "at": "comanderemo", "say": "comanderemo..voce", "text": "costruisci il software del laser", "label": "Con la voce", "until": "siete" }
+```
+Parametri: `say` (parole che volano, default quelle della scena), `text` (comando, default le parole di `say`),
+`window` (parametri della finestra, default quelli dell'ultima `window` del video), `enter` (`"none"` se continua una
+finestra: metti `"exit": 0` sulla scena `window` prima e `zoomOut` dopo la sua fine), `label`, `icon` (default `mic`),
+`micPos` [u,v], `accent`. Le parole atterrano prima dell'uscita (volo 0,3–0,5 s).
+
 ## 4. Schermi del telefono: `gfx/screens/more/<nome>.js`
 
 Il blocco `phone` disegna il telefono 3D. Lo schermo è un modulo:
@@ -146,6 +165,17 @@ Helper in `core/ui.js`: `statusBar`, `keyboardAnim` (la tastiera con il tasto pr
 
 Gli effetti di digitazione e invio li registra già il blocco `phone`.
 
+**Zoom sul messaggio** (blocco `phone`): `"zoom": "ciao"` (una parola, `"a..b"` o `{"t": 12.1}`), `"zoomOut": {"t": 13.4}`
+(default: 0,5 s prima dell'uscita). Sulla parola il telefono si raddrizza e cresce fino alla scala massima che lo tiene
+**intero** nel pannello (≥ 40 px di margine, calcolata dal formato), e lo schermo ingrandisce la zona del testo finché
+il messaggio arriva a `zoomText` px sul fotogramma (default 38). Il telefono non esce mai dal pannello: si ingrandisce
+il contenuto dello schermo, come lo zoom interno del blocco `window`. Altri parametri: `focus` ([fx,fy] 0..1, punto
+fisso), `zoomScale` (ingrandimento massimo dello schermo), `zoomPhone` (scala del telefono durante lo zoom).
+Lo schermo indica cosa inquadrare scrivendo in `draw` `st.focusRect = [x, y, w, h]` (px del canvas 600 x 1329):
+`whatsapp` inquadra il campo di scrittura mentre si digita, poi segue la bolla inviata (e la risposta, se c'è); `home`
+passa quello dell'app che apre. Uno schermo senza `focusRect` usa il punto `[0.5, 0.8]`. Con lo zoom il canvas dello
+schermo è a doppia densità (resta nitido).
+
 ## 5. Effetti sonori disponibili
 
 Sono sintetizzati in `pipeline/audio.py`, quindi niente diritti:
@@ -174,7 +204,11 @@ Circa 120 icone stilizzate, tra marchi e generiche. Le funzioni sono:
 - `drawIcon(ctx, 'gmail', cx, cy, size)`: icona piatta, da usare dentro le UI;
 - `iconColor('gmail')`: il colore dell'icona.
 
-Gli alias accettati sono in `ALIAS`, per esempio `gpt`, `ig`, `yt`, `soldi`, `idea`.
+Gli alias accettati sono in `ALIAS`, per esempio `gpt`, `ig`, `yt`, `soldi`, `idea`, `incisore`.
+
+Icona `laser` (alias `incisore`, `incisione`): testa di incisore laser con il raggio rosso sulla lastra, solco inciso e
+scintille, su fondo rosso/arancio. Per i "buchi" nei glifi si dipinge con `CUR_BG` (il colore di fondo dell'icona),
+non con `destination-out`.
 
 ## 7. Provare senza video
 

@@ -11,6 +11,8 @@ import { spring, text, F, glyph, rr } from './kit.js';
 import { shadowTex } from './window.js';
 
 let count = 0;
+// direzione d'entrata ±1: solo un "dir" numerico conta (una stringa, es. la cartella del terminale, si ignora)
+const entryDir = (v, n) => (typeof v === 'number' && v !== 0 ? Math.sign(v) : n % 2 ? -1 : 1);
 const SW = 860, SH = 540;            // schermo (unità palco)
 const LW = SW + 44, LH = SH + 54;     // coperchio
 const BW = SW + 64, BD = 400;         // base
@@ -40,7 +42,7 @@ export default {
     // gli eventi dello schermo partono a schermo aperto: sposto t0 per i tempi automatici
     const d = prepDesk(c, { ...s, t0: tOpen + 0.45 }, r);
     c.sfx('thud', s.t0 + 0.34, 0.7); c.sfx('swoosh', tOpen, 0.5); c.sfx('click', tOpen + 0.55, 0.5);
-    return { ...d, tOpen, dir: r.dir ?? (count++ % 2 ? -1 : 1) };
+    return { ...d, tOpen, dir: entryDir(r.dir, count++) };
   },
   build(c, r, d) {
     const { st, scr, dir, tOpen } = d;

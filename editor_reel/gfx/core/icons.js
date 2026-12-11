@@ -155,6 +155,7 @@ export const ICONS = {
   heart: { bg: ['#FB7185', '#E11D48'], g: x => heart(x, 256, 270, 190) },
   rocket: { bg: ['#818CF8', '#4338CA'], g: x => { x.save(); x.translate(256, 256); x.rotate(Math.PI / 4); x.fillStyle = '#fff'; x.beginPath(); x.moveTo(0, -190); x.quadraticCurveTo(80, -100, 64, 90); x.lineTo(-64, 90); x.quadraticCurveTo(-80, -100, 0, -190); x.fill(); P.circ(x, 0, -50, 30, '#4338CA'); P.poly(x, [[-64, 30], [-120, 110], [-64, 90]]); P.poly(x, [[64, 30], [120, 110], [64, 90]]); P.poly(x, [[-36, 100], [0, 180], [36, 100]], '#FDBA74'); x.restore(); } },
   lightning: { bg: ['#FACC15', '#CA8A04'], g: x => bolt(x) },
+  laser: { bg: ['#FF7A45', '#D2261C'], g: x => laserGlyph(x) },
   clock: { bg: ['#F1F5F9', '#CBD5E1'], g: x => { P.circ(x, 256, 256, 170, '#fff'); P.ring(x, 256, 256, 170, 16, '#0F172A'); P.st(x, 22, '#0F172A'); P.line(x, [[256, 256], [256, 150]]); P.line(x, [[256, 256], [330, 300]]); P.circ(x, 256, 256, 16, '#F97316'); } },
   timer: { bg: ['#FB923C', '#C2410C'], g: x => { P.ring(x, 256, 280, 140, 32); P.rect(x, 216, 90, 80, 36, 12); P.st(x, 30); P.line(x, [[256, 280], [256, 196]]); } },
   robot: { bg: ['#94A3B8', '#475569'], g: x => { P.rect(x, 116, 170, 280, 220, 50); P.st(x, 20); P.line(x, [[256, 170], [256, 110]]); P.circ(x, 256, 100, 24); P.circ(x, 200, 270, 30, '#475569'); P.circ(x, 312, 270, 30, '#475569'); P.rect(x, 206, 330, 100, 20, 10, '#475569'); } },
@@ -209,10 +210,34 @@ function pin(x, cx, cy, s, c = '#fff', hole = null) {
   x.fillStyle = c; x.beginPath(); x.arc(cx, cy, s * 0.62, Math.PI * 0.85, Math.PI * 0.15); x.lineTo(cx, cy + s * 1.15); x.closePath(); x.fill();
   P.circ(x, cx, cy, s * 0.24, hole || 'rgba(0,0,0,0.25)');
 }
+// incisore laser: binario, testa con ugello, raggio rosso (anima bianca) sulla lastra, solco inciso e scintille
+function laserGlyph(x) {
+  P.rect(x, 70, 104, 372, 34, 17, 'rgba(255,255,255,0.5)');                  // binario del portale
+  P.rect(x, 172, 80, 168, 120, 26);                                           // testa
+  P.st(x, 12, CUR_BG); for (let i = 0; i < 3; i++) P.line(x, [[214 + i * 42, 114], [214 + i * 42, 160]]);   // feritoie
+  P.poly(x, [[206, 196], [306, 196], [282, 252], [230, 252]], '#FFE1D6');     // ugello
+  P.rect(x, 242, 248, 28, 20, 6, '#FFE1D6');
+  P.poly(x, [[70, 372], [442, 372], [470, 430], [42, 430]], 'rgba(255,255,255,0.92)');   // lastra in prospettiva
+  P.poly(x, [[42, 430], [470, 430], [470, 446], [42, 446]], 'rgba(255,255,255,0.55)');  // spessore
+  x.save(); x.shadowColor = 'transparent';
+  P.st(x, 11, '#8A1F14'); x.beginPath(); x.moveTo(112, 414); x.lineTo(176, 404); x.lineTo(206, 412); x.lineTo(256, 398); x.stroke();   // solco inciso
+  const gl = x.createRadialGradient(256, 398, 0, 256, 398, 74); gl.addColorStop(0, 'rgba(255,255,255,1)'); gl.addColorStop(0.3, 'rgba(255,236,150,0.9)'); gl.addColorStop(1, 'rgba(255,200,80,0)');
+  x.fillStyle = gl; x.beginPath(); x.arc(256, 398, 74, 0, TAU); x.fill();     // bagliore all'impatto
+  P.st(x, 40, 'rgba(255,255,255,0.45)'); P.line(x, [[256, 270], [256, 396]]); // alone del raggio
+  P.st(x, 22, '#FF1E1E'); P.line(x, [[256, 270], [256, 396]]);                 // raggio rosso
+  P.st(x, 7, '#FFE9E6'); P.line(x, [[256, 272], [256, 394]]);                  // anima bianca
+  P.st(x, 9, '#FFE066');
+  [[-2.5, 96], [-2.1, 80], [-0.7, 88], [-1.05, 70], [-2.85, 62], [-0.3, 58]].forEach(([a, l], i) => {
+    P.st(x, i % 2 ? 7 : 9, i % 2 ? '#fff' : '#FFE066');
+    P.line(x, [[256 + Math.cos(a) * 26, 396 + Math.sin(a) * 26], [256 + Math.cos(a) * l, 396 + Math.sin(a) * l]]);
+  });
+  [[176, 330, 7], [344, 338, 6], [318, 300, 5], [196, 296, 5]].forEach(([a, b, r]) => P.circ(x, a, b, r, '#FFE066'));
+  x.restore();
+}
 function rng0(seed) { let s = seed; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
 // alias comodi (nomi che si dicono a voce)
-const ALIAS = { wa: 'whatsapp', xls: 'excel', 'google-sheets': 'sheets', 'google-drive': 'drive', gpt: 'chatgpt', openai: 'chatgpt', ig: 'instagram', yt: 'youtube', twitter: 'x', imessage: 'messages', sms: 'messages', posta: 'mail', soldi: 'money', euro2: 'euro', ok: 'check', errore: 'cross', attenzione: 'warning', idea: 'bulb', automazione: 'flow', n8n: 'flow' };
+const ALIAS = { wa: 'whatsapp', xls: 'excel', 'google-sheets': 'sheets', 'google-drive': 'drive', gpt: 'chatgpt', openai: 'chatgpt', ig: 'instagram', yt: 'youtube', twitter: 'x', imessage: 'messages', sms: 'messages', posta: 'mail', soldi: 'money', euro2: 'euro', ok: 'check', errore: 'cross', attenzione: 'warning', idea: 'bulb', automazione: 'flow', n8n: 'flow', incisore: 'laser', incisione: 'laser', engraver: 'laser' };
 export const iconName = n => { n = String(n || '').toLowerCase(); return ICONS[n] ? n : (ALIAS[n] && ICONS[ALIAS[n]] ? ALIAS[n] : 'ai'); };
 export const iconColor = n => { const I = ICONS[iconName(n)]; return Array.isArray(I.bg) ? I.bg[1] : I.bg; };
 

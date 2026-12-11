@@ -1,0 +1,9 @@
+{
+  "script": "Oggi facciamo il software per il nostro laser. Apro il terminale e lancio Claude che ci dice pronto. Poi lo comando con la voce e lui scrive. Adesso apri WhatsApp e scrivi ciao come stai e aspetta la risposta qui sotto fino alla fine.",
+  "scenes": [
+    { "block": "title", "at": "facciamo", "kicker": "OGGI", "text": "Il *software* per il nostro *laser*", "icon": "laser", "accent": "#FF5A4D", "until": "apro" },
+    { "block": "window", "app": "terminal", "at": "terminale", "dir": "~/laser", "title_bar": "Claude Code — ~/laser", "text": "claude", "type": "lancio", "quote": false, "send": "Claude", "output": ["✻ Benvenuto in Claude Code!", "✓ Pronto per il laser"], "zoom": "Claude", "focus": "done", "zoomScale": 1.75, "zoomOut": "comando", "exit": 0, "until": "comando" },
+    { "block": "voice_command", "at": "comando", "say": "comando..voce", "text": "costruisci il software del laser", "label": "Con la voce", "accent": "#F472B6", "until": "adesso" },
+    { "block": "phone", "app": "home", "at": "apri", "open": "whatsapp", "tap": "WhatsApp", "keyboard": "scrivi", "type": "ciao..stai", "text": "Ciao, come stai?", "contact": "Claude Code", "avatar": "CC", "avatarColor": "#D97757", "zoom": "ciao", "zoomOut": "risposta", "until": "end" }
+  ]
+}

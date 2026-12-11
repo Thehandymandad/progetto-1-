@@ -9,7 +9,8 @@
 // zoom   = parola (o "a..b") in cui la finestra si raddrizza e il contenuto ingrandisce sulla zona "focus"
 //          (nome di un punto dello schermo, es. "send", oppure [fx,fy] 0..1). zoomScale (default 1.6), zoomOut.
 // cursor = true (clic sull'azione principale) | {"at":"parola","to":"nome"|[fx,fy]} | lista di clic
-// enter  = "rise" (dal basso con rotazione 3D, default) | "scale" (molla di scala). w,h = misura (default 920x600)
+// enter  = "rise" (dal basso con rotazione 3D, default) | "scale" (molla di scala) | "none" (già in scena: continua
+//          la finestra della scena prima, senza entrata). w,h = misura (default 920x600)
 // pos [u,v] e scale come gli altri blocchi. La finestra resta sempre intera con >= 40 u di margine.
 import * as THREE from 'three';
 import { lin, eio, eout, mix, back, clamp } from '../../core/util.js';
@@ -18,6 +19,10 @@ import { prepDesk, paintDesk } from './desk.js';
 import { spring } from './kit.js';
 
 let count = 0;
+// ultima finestra preparata (per i blocchi che la continuano, es. voice_command)
+export const LAST = { dir: 1, r: null };
+// direzione d'entrata ±1: solo un "dir" numerico conta (una stringa, es. la cartella del terminale, si ignora)
+const entryDir = (v, n) => (typeof v === 'number' && v !== 0 ? Math.sign(v) : n % 2 ? -1 : 1);
 let _shadow = null;
 // ombra morbida condivisa (rettangolo arrotondato sfocato)
 export function shadowTex(THREE_) {
@@ -31,8 +36,9 @@ export default {
   name: 'window', stage: true, lead: 0.1, exit: 0.3,
   prepare(c, s, r) {
     const d = prepDesk(c, s, r);
-    c.sfx('thud', s.t0 + 0.34, 0.7);
-    return { ...d, dir: r.dir ?? (count++ % 2 ? -1 : 1) };
+    if (r.enter !== 'none') c.sfx('thud', s.t0 + 0.34, 0.7);
+    const dir = entryDir(r.dir, count++); if (!r._inner) { LAST.dir = dir; LAST.r = r; }
+    return { ...d, dir };
   },
   build(c, r, d) {
     const { st, scr, dir } = d;
@@ -50,9 +56,10 @@ export default {
     const fit = Math.min(1, (1000 - 60) / (ww + 34) / sc, (960 - 60) / (wh + 34) / sc);
     const mode = r.enter || 'rise';
     return {
+      Wn, g,
       update(t) {
         const zk = paintDesk(Wn, scr, st, t, { accent: d.accent }); Wn.tex.needsUpdate = true;
-        const k = lin(t, c.t0, c.t0 + 0.45), out = eio(lin(t, c.tOut, c.tOut + 0.3));
+        const k = mode === 'none' ? 1 : lin(t, c.t0, c.t0 + 0.45), out = eio(lin(t, c.tOut, c.tOut + 0.3));
         const fl = 1 - zk * 0.9;                       // durante lo zoom la finestra si raddrizza
         let u = mix(u0, 540, zk), v = mix(v0, 520, zk), s = sc * mix(fit, 1, 1 - zk), rx, ry, rz;
         if (mode === 'scale') {

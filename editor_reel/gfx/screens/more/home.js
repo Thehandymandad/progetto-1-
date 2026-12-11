@@ -47,7 +47,7 @@ export default {
     }
     if (t >= st.tFull) {
       const a = eout(lin(t, st.tFull, st.tFull + 0.25));
-      if (st.target) { x.save(); x.globalAlpha = a; st.target.draw(x, w, h, t, st.sub); x.restore(); }
+      if (st.target) { x.save(); x.globalAlpha = a; st.target.draw(x, w, h, t, st.sub); x.restore(); st.focusRect = st.sub.focusRect; }
     }
   },
 };

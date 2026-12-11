@@ -76,13 +76,14 @@
    "at": "proveremo",
    "kicker": "OGGI",
    "text": "Il *software* per il nostro *laser*",
-   "icon": "code",
+   "icon": "laser",
    "accent": "#FF5A4D",
    "until": "utilizzeremo"
   },
   {
    "block": "window",
    "app": "terminal",
+   "cwd": "~/laser",
    "at": "utilizzeremo",
    "accent": "#D97757",
    "title_bar": "Claude Code — ~/laser",
@@ -107,14 +108,15 @@
    "focus": "done",
    "zoomScale": 1.75,
    "until": "comanderemo",
-   "zoomOut": "comanderemo"
+   "zoomOut": "comanderemo",
+   "exit": 0
   },
   {
-   "block": "icon_pop",
+   "block": "voice_command",
    "at": "comanderemo",
-   "icon": "mic",
+   "say": "comanderemo..voce",
+   "text": "costruisci il software del laser",
    "label": "Con la voce",
-   "sub": "diamo i comandi a Claude Code parlando",
    "accent": "#F472B6",
    "until": "siete",
    "outLead": 0.3
@@ -145,7 +147,11 @@
    "avatarColor": "#D97757",
    "accent": "#25D366",
    "until": "end",
-   "scale": 0.91
+   "scale": 0.91,
+   "zoom": "ciao",
+   "zoomOut": {
+    "t": 13.4
+   }
   }
  ]
 }

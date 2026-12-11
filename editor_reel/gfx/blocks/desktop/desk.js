@@ -91,10 +91,11 @@ export function paintDesk(P, scr, st, t, opt = {}) {
   const tg = scr.targets ? scr.targets(W, CH, st, t) : null;
   let zk = 0;
   if (st.zA != null) zk = eio(lin(t, st.zA, st.zA + 0.55)) * (1 - eio(lin(t, st.zB, st.zB + 0.45)));
+  st._view = { Z: 1, vl: 0, vt: 0, y0, W, H };   // per chi deve proiettare un punto del contenuto (es. voice_command)
   if (zk > 0) {
     const Z = mix(1, st.zS, zk); const [fx, fy] = resolveTo(st.focus, tg, W, CH);
     const vl = clamp(fx - W / (2 * Z), 0, W - W / Z), vt = clamp(fy - CH / (2 * Z), 0, CH - CH / Z);
-    x.scale(Z, Z); x.translate(-vl, -vt);
+    x.scale(Z, Z); x.translate(-vl, -vt); st._view = { Z, vl, vt, y0, W, H };
   }
   x.fillStyle = scr.dark ? '#1e1e1e' : '#ffffff'; x.fillRect(0, 0, W, CH);
   scr.draw(x, W, CH, t, st);
