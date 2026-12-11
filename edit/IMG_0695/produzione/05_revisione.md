@@ -233,3 +233,171 @@ Nessuna.
 
 Tutti i voti sono ≥ 8. Niente sul volto, testi leggibili e centrati, audio a norma e in sincrono. Il video si può
 consegnare all'utente.
+
+---
+
+# Giro 3 (UI più piccole, regola 5 «finestre intere»)
+
+Controllato sul render nuovo `output/reels/IMG_0695/IMG_0695_reel_troupe.mp4` (372 fotogrammi, 12,40 s), estratti
+tutti i fotogrammi e guardati in fogli ogni fotogramma su 4,4–8,8 s e ogni 0,25 s nel resto.
+
+## Finestre intere (punto 4b): OK
+
+Misura automatica dei riquadri di ogni finestra in **tutti i 372 fotogrammi** (componenti chiare o sature > 3000 px²,
+sopra y 846), più un secondo passaggio a soglia bassa sui fotogrammi 130–261 per prendere anche la WhatsApp
+parcheggiata e scurita:
+
+| Bordo | Minimo misurato | Regola |
+|---|---|---|
+| Sinistro | 82 px (WA parcheggiata) / 97 px (finestre in primo piano) | ≥ 40 |
+| Alto | 70 px | ≥ 40 |
+| Destro | 138 px | ≥ 40 |
+| Basso | y max 838 | ≤ 842 |
+
+Nessun bordo tagliato, nemmeno durante push e zoom. Angoli, spessore e ombra sempre dentro il quadro. Il margine
+dichiarato dal motion designer (63 px) è rispettato: il minimo reale è più largo.
+
+## Regressioni rispetto al giro 2: nessuna
+
+- **Audio** identico campione per campione al giro 2 (differenza massima 0,0): -14,0 LUFS, LRA 1,5 LU, picco vero
+  -1,7 dBTP. Giunte invariate.
+- **Volto** identico al giro 2 (scarto medio massimo 0,24 livelli, rumore di codifica). Quindi:
+  - R1 resta a posto (stacchi a 59/99/187/244);
+  - sincrono labiale invariato (0 fotogrammi, r 0,81).
+- **R2** bagliore continuo attorno alla scintilla: OK.
+- **R3** didascalie centrate a x 540: OK.
+- **R4** copia sopra la scintilla: OK.
+- **R5** saluto e scintilla spariti 7,96–8,08, fumetto da 8,00: OK.
+- **A1–A5** come al giro 2.
+- **Tempi sulle parole** come nella tabella del giro 1: spunte, apertura di Claude su «Claude» 5,15, scintilla
+  nell'avatar ~8,43, Excel 10,07/10,30, atterraggio ~11,2.
+
+## Movimento 1: parcheggio di WhatsApp 4,57–8,25 — ACCETTATO
+
+- WhatsApp scende al 50%, si scurisce e va a sinistra; l'icona di Claude sale.
+- Dopo l'apertura, WhatsApp sporge ~95 px a sinistra della finestra di Claude con la sua icona verde
+  (x ≈ 62–107, y ≈ 262–305).
+- Si legge «WhatsApp aspetta dietro», e l'attenzione resta su una cosa sola (Claude).
+- Il bordo della WA parcheggiata sta a 82 px dal lato sinistro.
+- Decisione: va bene così. Anzi, prepara meglio il ritorno di WhatsApp rispetto al giro 2.
+
+## Movimento 2: uscita di Claude 8,25–8,55 — DA RIFARE
+
+Fotogramma per fotogramma, 246–261:
+
+| Fotogramma | Tempo | Cosa si vede |
+|---|---|---|
+| 247 | 8,20 | Claude a tutto quadro, pulito. |
+| 250–251 | 8,33–8,37 | Claude inizia a rimpicciolire; WhatsApp ritorna da dietro. |
+| 252–254 | 8,40–8,47 | Claude resta **davanti** a WhatsApp e diventa una finestrella bianca sopra la chat. Nello stesso momento la scintilla vola nell'avatar: **due punti di attenzione**. |
+| 255 | 8,50 | La finestrella di Claude **copre il fumetto «Io sono Luca.»**, cioè il protagonista. |
+| 256 | 8,53 | Rettangolino bianco sopra WhatsApp, poi sparisce. |
+
+**Come si legge:** sembra un popup o un'anteprima di Claude dentro WhatsApp, non «Claude se ne va». Non è quello che
+dice lo storyboard («si allontana a destra e svanisce»), e copre il fumetto.
+
+## Leggibilità dei testi rimpiccioliti — SOTTO SOGLIA
+
+La regola 6 chiede minimo 40 px nel Reel. Ho misurato l'altezza delle maiuscole a schermo (Inter: maiuscola ≈ 0,727 em,
+quindi font ≈ altezza / 0,727) a finestra ferma:
+
+| Testo | Dove / quando | Maiuscola | ≈ Font a schermo |
+|---|---|---|---|
+| Fumetto «Io sono Luca.» | 3,67 s | 28 | 38 ✘ |
+| Fumetto «Io sono Luca.» | 9,00 s | 26 | 36 ✘ |
+| B2 «Io sono Luca.» | climax 11,5 s | 26 | 36 ✘ |
+| Fumetto nella striscia | climax 11,5 s | 26 | 36 ✘ |
+| Titolo Excel | climax 11,5 s | 27 | 37 ✘ |
+| «Ora» | climax 11,5 s | 27 | 37 ✘ |
+| Intestazione WA «Claude» | 1,0 / 9,0 / 11,5 s | 24–25 (con ascendente) | ≈ 33 ✘ |
+| Segnaposto «Messaggio» | 1,0 s | 23 | 32 ✘ |
+| Fumetto di Claude «Ciao, adesso vieni qui…» | 8,20 s | 26 | 36 ✘ |
+| Segnaposto «Rispondi a Claude…» | 8,20 s | 24 | 33 ✘ |
+| Titolo «Claude» (serif) | 8,20 s | 24 | ≈ 34 ✘ |
+| Testo digitato in WA / in Claude | 2,33 / 7,67 s | 30–31 | 41 ✔ |
+
+I testi che portano il senso (il nome, il messaggio, Excel) stanno a 33–38 px. È lo stesso intervallo 36–41 che il motion
+designer ha dichiarato, ma 36 non è 40. Su telefono il fumetto del climax, che è la frase del video, diventa piccolo.
+Per la regola del verdetto è un problema di leggibilità.
+
+## Correzioni
+
+### G3-1 — Leggibilità (motion designer, `hf/assets/lib/ui.js` e stili delle UI)
+
+**Cosa fare:** ingrandire **i caratteri dentro le UI**.
+
+**Cosa non toccare:**
+- le finestre e gli zoom, così la regola 5 resta rispettata;
+- i margini misurati sopra.
+
+**Obiettivo:** ogni testo di contenuto deve stare **≥ 40 px a schermo** in ogni fotogramma in cui la sua finestra è
+ferma. Per Inter vuol dire maiuscola ≥ 29 px.
+
+Fattori minimi da applicare al font attuale:
+
+| Testo | Fattore minimo |
+|---|---|
+| Fumetto «Io sono Luca.» (in tutti i momenti, nella striscia e in B2) | ×1,12 |
+| Fumetto di Claude | ×1,12 |
+| Titolo Excel e cella «Ora» | ×1,10 |
+| Intestazione WA «Claude» | ×1,22 |
+| Titolo «Claude» della finestra Claude | ×1,18 |
+| Segnaposto «Messaggio» | ×1,25 |
+| Segnaposto «Rispondi a Claude…» / «Scrivi a Claude…» | ×1,22 |
+| «Messaggio» e «9:41» in A2 | portare a ≥ 40 px |
+
+**Spazio:** ci sta.
+- Il fumetto si allarga di ~11%: nella striscia diventa x ≈ 392–845, dentro la finestra 220–860.
+- Le righe Excel (~57 px a schermo) contengono un testo da 40 px.
+
+**Cosa non fare:** non risolvere con uno zoom del climax. La pila è alta 730 px; ×1,11 la porta a 810 px, oltre gli
+802 px disponibili, e violerebbe la regola 5.
+
+**Esclusi perché decorativi:** l'ora e le spunte dentro il fumetto, le lettere di colonna, i numeri di riga.
+
+**Come verificare:** ripetere la misura dei margini. Un font più grande non deve far crescere le finestre.
+
+### G3-2 — Uscita di Claude 8,25–8,50 (motion designer, `hf/index.html`)
+
+- Da 8,25 la finestra di Claude va disegnata **dietro** WhatsApp (ordine di disegno più basso del pannello WA che
+  ritorna).
+- Movimento, con un solo tween di 0,25 s (8,25 → 8,50), ease `power2.in`:
+  - scala 1 → 0,85;
+  - x +40…60 px verso destra;
+  - opacità 1 → 0.
+- Niente rimpicciolimento fino a «finestrella».
+- In nessun fotogramma Claude deve coprire il fumetto «Io sono Luca.».
+- In 8,40–8,50 l'attenzione deve andare solo a due cose collegate: la scintilla che entra nell'avatar e WhatsApp che
+  ritorna.
+- Il bordo destro di Claude in uscita deve restare ≥ 40 px dal lato destro. Oggi il minimo è 138 px, quindi +60 px
+  bastano.
+- **Come verificare:** fotogrammi 246–261 uno per uno.
+
+### Accettati senza modifiche
+
+- Parcheggio di WhatsApp 4,57–8,25.
+- Nuove proporzioni delle finestre.
+- Margini.
+- Audio.
+- Volto.
+
+## Voti (giro 3)
+
+| Voce | Voto | Perché |
+|---|---|---|
+| Senso | 8 | La storia si legge. L'uscita di Claude a 8,4–8,5 sembra un popup. |
+| Fedeltà | 8 | L'uscita non è «si allontana a destra e svanisce». |
+| Leggibilità | 6 | Testi chiave a 33–38 px, sotto i 40 della regola 6. |
+| Movimento | 7 | Uscita di Claude confusa, due punti di attenzione, fumetto coperto. |
+| Qualità visiva | 8 | UI credibili, finestre intere, materiali come al giro 2. |
+| Audio | 9 | Invariato e a norma. |
+
+## Verdetto: **DA RIFARE**
+
+- Leggibilità sotto 8, con testi sotto i 40 px (correzione G3-1).
+- Movimento sotto 8 (correzione G3-2).
+- La regola 5 è rispettata in tutti i fotogrammi e il volto non è mai coperto.
+- Dopo G3-1 e G3-2 serve un nuovo render. Ricontrollerò:
+  - margini;
+  - fotogrammi 246–261;
+  - misura dei testi.
