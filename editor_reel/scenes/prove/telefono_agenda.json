@@ -1,0 +1,16 @@
+{
+  "script": "Apro il mio assistente e gli chiedo di scrivere la mail di benvenuto per i clienti, lui ci pensa un attimo e poi mi scrive tutta la risposta da solo. Poi apro le note e scrivo la lista della spesa: latte, pane, uova e caffè. Spunto il latte, poi il pane, poi le uova e alla fine anche il caffè. Intanto sul telefono bloccato arrivano le notifiche: prima WhatsApp, poi la mail di Marco e infine il bonifico della banca. Per finire apro il calendario, creo un nuovo evento per la riunione con Marco alle tre e lo confermo subito così resta colorato.",
+  "scenes": [
+    { "block": "phone", "app": "ai_chat", "at": "assistente", "botName": "Aiuto AI", "accent": "#10A37F", "type": "scrivere..clienti", "reply": "Ecco la tua mail:\nOggetto: Benvenuto! 🎉\nCiao, grazie per averci scelto. Siamo felici di averti con noi: per qualsiasi domanda rispondi pure a questa mail.", "until": "Poi" },
+    { "block": "phone", "app": "notes", "at": "note", "title": "Lista della spesa", "items": [
+        { "text": "Latte", "write": "latte", "at": "Spunto" },
+        { "text": "Pane", "write": "pane", "at": "pane#2" },
+        { "text": "Uova", "write": "uova", "at": "uova#2" },
+        { "text": "Caffè", "write": "caffè", "at": "caffè#2" } ], "until": "Intanto" },
+    { "block": "phone", "app": "lockscreen", "at": "bloccato", "items": [
+        { "app": "whatsapp", "title": "Giulia", "text": "Stasera ci sei? 🍕", "at": "WhatsApp" },
+        { "app": "gmail", "title": "Marco Rossi", "text": "Re: Preventivo — Perfetto, procediamo!", "at": "mail" },
+        { "app": "euro", "title": "Bonifico ricevuto", "text": "Hai ricevuto 1.250,00 € da Studio Verdi", "at": "bonifico" } ], "until": "Per" },
+    { "block": "phone", "app": "calendar", "at": "calendario", "create": "creo", "event": "Riunione con Marco", "start": "15:00", "end": "16:30", "confirm": "confermo", "until": "end" }
+  ]
+}

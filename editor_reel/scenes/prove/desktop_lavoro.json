@@ -1,0 +1,10 @@
+{
+  "format": "youtube",
+  "script": "Primo esempio: apro il foglio clienti e le righe si riempiono da sole, poi scrivo la formula somma e premo invio, ecco il totale. Secondo esempio: nel documento scrivo la proposta per il cliente in pochi secondi. Terzo: nel codice aggiungo una funzione che avvisa il team per ogni ordine. Quarto: nel terminale lancio npm run automazione e aspetto, fatto in tre secondi. Fine.",
+  "scenes": [
+    { "block": "window", "app": "sheet", "at": "foglio", "type": "formula..somma", "send": "invio", "zoom": "totale", "cursor": true, "until": "secondo" },
+    { "block": "window", "app": "doc", "at": "documento", "type": "scrivo..secondi", "text": "Ciao Marco, ecco la proposta: automatizziamo preventivi e fatture, così risparmi 10 ore a settimana.", "until": "terzo" },
+    { "block": "window", "app": "code", "at": "codice", "type": "aggiungo..ordine", "zoom": "team", "until": "quarto" },
+    { "block": "window", "app": "terminal", "at": "terminale", "type": "lancio..automazione", "zoom": "fatto", "until": "fine" }
+  ]
+}

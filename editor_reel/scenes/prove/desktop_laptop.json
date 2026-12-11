@@ -1,0 +1,8 @@
+{
+  "format": "youtube",
+  "script": "Apro il portatile e guardo la dashboard: il fatturato è cresciuto tantissimo quest'anno. Poi sul portatile apro il terminale e lancio la mia automazione, fatto. Fine.",
+  "scenes": [
+    { "block": "laptop", "app": "dashboard", "at": "portatile", "zoom": "cresciuto", "until": "poi" },
+    { "block": "laptop", "app": "terminal", "at": "portatile#2", "color": "space", "type": "lancio..automazione", "text": "npm run automazione", "until": "fine" }
+  ]
+}

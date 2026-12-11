@@ -1,0 +1,9 @@
+{
+  "script": "Su Telegram scrivo a Giulia ci vediamo alle sei e lei mi risponde subito che va benissimo, così sappiamo tutti dove trovarci stasera. Poi su iMessage rispondo a Marco per la partita di stasera, lui vede il messaggio consegnato e dopo un attimo mi risponde contento. Su Instagram mando un messaggio a Sofia per la sua storia e lei mette un cuore al messaggio prima di rispondermi con calma. Infine apro Gmail e scrivo la mail del preventivo a Marco, metto oggetto e testo e la invio subito senza pensarci troppo.",
+  "scenes": [
+    { "block": "phone", "app": "telegram", "at": "Telegram", "type": "ci..sei", "reply": "Perfetto, a dopo! 👍", "until": "Poi" },
+    { "block": "phone", "app": "imessage", "at": "iMessage", "contact": "Marco", "until": "Su#3" },
+    { "block": "phone", "app": "instagram_dm", "at": "Instagram", "contact": "Sofia Ricci", "heart": "cuore", "until": "Infine" },
+    { "block": "phone", "app": "gmail", "at": "Gmail", "to": "Marco Rossi", "subject": "Preventivo sito web", "body": "Ciao Marco, ecco il preventivo per il nuovo sito. A presto!", "until": "end" }
+  ]
+}

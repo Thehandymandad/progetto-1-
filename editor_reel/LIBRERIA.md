@@ -1,5 +1,7 @@
 # Libreria blocchi: come funziona e come aggiungerne
 
+**Cosa c'è**: `catalogo/ELENCO.md` (tutti i blocchi e gli schermi con i parametri, rigenera con `python3 -I tools/elenco.py`), provini in `catalogo/provini/`, icone in `catalogo/icone.png`. Prova tutto: `tools/prova_tutto.sh`.
+
 Lo stile resta quello del tuo editor. Font Montserrat 900 per i sottotitoli, Inter per le UI, Lora per Claude. Pannello scuro con griglia prospettica e bordo nel colore della scena. Oggetti 3D lucidi (clearcoat), luci key e rim, tone mapping ACES.
 
 ## 1. Un video = `scenes/<nome>.json`

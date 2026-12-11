@@ -1,0 +1,10 @@
+{
+  "format": "youtube",
+  "script": "Prima cosa: apro la mail e scrivo al cliente che il preventivo è pronto, poi premo invia. Poi nella chat del team arrivano i messaggi e il bot registra l'ordine, io rispondo perfetto lo chiamo io oggi. Nella pagina di progetto scrivo il titolo e spunto le attività una dopo l'altra. Infine sulla bacheca sposto la scheda in corso e poi in fatto. Fine.",
+  "scenes": [
+    { "block": "window", "app": "mail", "at": "mail", "send": "invia", "cursor": true, "until": "poi#2" },
+    { "block": "window", "app": "chat", "at": "chat", "type": "perfetto..oggi", "zoom": "rispondo", "until": "nella" },
+    { "block": "window", "app": "notion", "at": "pagina", "type": "titolo", "text": "Lancio nuovo prodotto", "cursor": true, "until": "infine" },
+    { "block": "window", "app": "kanban", "at": "bacheca", "movesAt": ["corso", "fatto"], "cursor": true, "until": "fine" }
+  ]
+}

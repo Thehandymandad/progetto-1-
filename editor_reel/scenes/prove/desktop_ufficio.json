@@ -1,0 +1,11 @@
+{
+  "format": "youtube",
+  "script": "Guarda la dashboard: il fatturato sale e il grafico cresce mese dopo mese fino a dicembre. Nel calendario creo un evento giovedì e scrivo call con cliente, l'invito parte da solo. Nella cartella delle fatture i file arrivano uno alla volta e io apro il foglio clienti. Poi costruisco l'automazione: email, intelligenza artificiale, foglio e team, premo esegui e tutto funziona. Infine chiedo all'assistente scrivi una mail al cliente per il ritardo e lui risponde subito con una bozza pronta. Fine.",
+  "scenes": [
+    { "block": "window", "app": "dashboard", "at": "dashboard", "chart": "grafico", "zoom": "dicembre", "until": "nel" },
+    { "block": "window", "app": "calendar", "at": "calendario", "create": "evento", "type": "call..cliente", "cursor": true, "until": "nella" },
+    { "block": "window", "app": "files", "at": "cartella", "selectAt": "apro", "cursor": true, "until": "poi" },
+    { "block": "window", "app": "automation", "at": "costruisco", "nodesAt": ["email", "intelligenza", "foglio", "team"], "run": "esegui", "cursor": true, "until": "infine" },
+    { "block": "window", "app": "ai_desktop", "at": "chiedo", "type": "scrivi..ritardo", "zoom": "risponde", "until": "fine" }
+  ]
+}

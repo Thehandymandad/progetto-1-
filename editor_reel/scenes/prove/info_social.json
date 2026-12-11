@@ -1,0 +1,18 @@
+{
+  "script": "Ciao, sono Luca e oggi ti mostro una cosa pazzesca. Appena arriva un ordine ricevi la mail, il foglio si aggiorna e su Slack parte il messaggio, e in un giorno ne arrivano centinaia. Per farlo basta un click: premi attiva e da lì in poi lavora da solo. Il risultato è incredibile, guarda qui. Se ti è stato utile iscriviti al canale, attiva la campanella e lascia un like. Ci vediamo al prossimo video.",
+  "scenes": [
+    { "block": "lower_third", "at": "sono", "name": "Luca Bianchi", "role": "Automazioni con l'AI", "icon": "flow", "dur": 2.6 },
+    { "block": "emoji", "at": "pazzesca", "items": ["🔥","😮","🚀"], "count": 7 },
+    { "block": "toasts", "at": "ordine", "items": [
+      {"app":"gmail","title":"Nuovo ordine #1042","text":"Mario Rossi ha pagato 49,00 €","at":"mail"},
+      {"app":"sheets","title":"Ordini 2025","text":"Aggiunta la riga 318","at":"foglio"},
+      {"app":"slack","title":"#vendite","text":"Bot: ordine registrato, fattura inviata","at":"Slack"},
+      {"app":"gmail","title":"Nuovo ordine #1043","text":"Giulia Verdi ha pagato 99,00 €","at":"giorno"}
+    ], "countTo": 128, "until": "farlo" },
+    { "block": "cursor", "at": "click", "button": "Attiva automazione", "done": "Automazione attiva", "icon": "flow", "click": "attiva", "title": "Gmail → Sheets → Slack", "until": "risultato" },
+    { "block": "lower_third", "at": "risultato", "name": "Studio Bianchi", "role": "-12 ore di lavoro a settimana", "dur": 2.2 },
+    { "block": "icon_pop", "at": "incredibile", "icon": "trophy", "label": "Risultato", "until": "se" },
+    { "block": "emoji", "at": "guarda", "items": ["❤️","👍"], "count": 6, "side": "right" },
+    { "block": "subscribe", "at": "utile", "sub": "iscriviti", "bell": "campanella", "like": "like", "channel": "Luca · Automazioni", "until": "end" }
+  ]
+}

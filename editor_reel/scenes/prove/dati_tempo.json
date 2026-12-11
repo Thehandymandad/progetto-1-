@@ -1,0 +1,13 @@
+{
+  "script": "Ecco come funziona: arriva un messaggio, l'AI lo legge, lo salva su Excel e ti avvisa. I risultati del mese: contatti, ore risparmiate ed errori quasi spariti. E in totale? Con questa automazione risparmio dieci ore ogni settimana.",
+  "scenes": [
+    { "block": "timeline", "at": "funziona", "title": "Come funziona",
+      "steps": [ { "icon": "whatsapp", "label": "Messaggio", "sub": "ore 9:00", "at": "messaggio" }, { "icon": "robot", "label": "L'AI legge", "at": "legge" }, { "icon": "excel", "label": "Salva su Excel", "at": "salva" }, { "icon": "bell", "label": "Ti avvisa", "at": "avvisa" } ],
+      "until": "i" },
+    { "block": "stat_cards", "at": "risultati", "cards": [
+      { "icon": "users", "value": 1240, "label": "nuovi contatti", "delta": "+32%", "at": "contatti" },
+      { "icon": "clock", "value": 18, "unit": "h", "label": "risparmiate a settimana", "delta": "+18 h", "at": "ore" },
+      { "icon": "warning", "value": 3, "label": "errori al mese", "delta": "−85%", "good": true, "at": "errori" } ], "until": "e" },
+    { "block": "time_saved", "at": "automazione", "amount": 10, "unit": "ore", "per": "settimana", "label": "risparmiate con l'automazione", "on": "settimana", "until": "end" }
+  ]
+}

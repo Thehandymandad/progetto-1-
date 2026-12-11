@@ -1,0 +1,10 @@
+{
+  "script": "Guarda il fatturato: a gennaio milleduecento, a febbraio di più, a marzo ancora meglio e ad aprile con l'automazione abbiamo fatto il record. Poi ho confrontato i canali: email, WhatsApp, telefono e sito. E i clienti? Da quando uso l'AI la crescita è stata continua, mese dopo mese fino a cinquantadue.",
+  "scenes": [
+    { "block": "bars", "at": "fatturato", "title": "Fatturato mensile", "unit": "€",
+      "items": [ { "label": "Gen", "value": 1200, "at": "gennaio" }, { "label": "Feb", "value": 1850, "at": "febbraio" }, { "label": "Mar", "value": 2600, "at": "marzo" }, { "label": "Apr", "value": 4100, "at": "aprile", "hi": true } ],
+      "until": "poi" },
+    { "block": "bars", "at": "confrontato", "accent": "#4DA3FF", "unit": "%", "values": [18, 64, 9, 22], "labels": ["Email", "WhatsApp", "Telefono", "Sito"], "until": "clienti" },
+    { "block": "line", "at": "clienti", "title": "Clienti al mese", "subtitle": "da quando uso l'AI", "values": [12, 18, 15, 26, 24, 38, 52], "labels": ["G", "F", "M", "A", "M", "G", "L"], "delta": "+333%", "grow": "crescita..cinquantadue", "until": "end" }
+  ]
+}

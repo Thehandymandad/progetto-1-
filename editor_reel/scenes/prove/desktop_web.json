@@ -1,0 +1,7 @@
+{
+  "format": "youtube",
+  "script": "Apri il browser e scrivi automatizza punto it nella barra. Ecco la pagina del servizio con il titolo grande e il bottone prova gratis. Adesso clicca sul bottone e parti subito con la prova. Fine della demo.",
+  "scenes": [
+    { "block": "window", "app": "browser", "at": "browser", "type": "automatizza..it", "text": "automatizza.it", "zoom": "titolo", "zoomOut": "adesso", "focus": "headline", "cursor": { "at": "clicca", "to": "cta" }, "until": "fine" }
+  ]
+}

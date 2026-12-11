@@ -1,0 +1,9 @@
+{
+  "script": "Con questa automazione ho guadagnato duemila e quattrocento euro in più al mese. E quanto costa? Il piano Pro costa ventinove euro al mese, con automazioni illimitate, WhatsApp ed Excel collegati e assistenza sempre. Clicca su inizia ora.",
+  "scenes": [
+    { "block": "money", "at": "guadagnato", "to": 2400, "unit": "€", "label": "in più al mese", "on": "euro", "until": "quanto" },
+    { "block": "pricing", "at": "piano", "plan": "Pro", "price": 29, "period": "/mese", "oldPrice": "49 €", "priceAt": "ventinove",
+      "features": [ { "text": "Automazioni illimitate", "at": "illimitate" }, { "text": "WhatsApp + Excel", "at": "WhatsApp" }, { "text": "Assistenza 24/7", "at": "assistenza" } ],
+      "cta": "Inizia ora", "ctaAt": "inizia", "until": "end" }
+  ]
+}

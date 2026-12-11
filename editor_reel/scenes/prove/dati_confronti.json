@@ -1,0 +1,8 @@
+{
+  "script": "Facciamo un confronto: a mano contro l'AI. A mano perdi ore, con l'AI no. E alla fine chi vince? Ovviamente l'automazione. Prima ci mettevo dieci ore a settimana, adesso venti minuti.",
+  "scenes": [
+    { "block": "versus", "at": "confronto", "a": { "title": "A mano", "icon": "user", "value": "3 ore", "points": ["Copia e incolla", "Errori di battitura", "Sempre di corsa"], "at": "mano" },
+      "b": { "title": "Con l'AI", "icon": "robot", "value": "5 min", "points": ["Tutto automatico", "Zero errori", "Lavora anche di notte"], "at": "l'AI" }, "vs": "contro", "win": "ovviamente", "until": "prima" },
+    { "block": "before_after", "at": "prima", "before": { "value": "10 ore", "sub": "a settimana, a mano" }, "after": { "value": "20 min", "sub": "con l'automazione" }, "afterAt": "adesso", "until": "end" }
+  ]
+}

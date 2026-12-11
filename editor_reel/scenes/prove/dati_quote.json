@@ -1,0 +1,8 @@
+{
+  "script": "Il settantadue per cento dei clienti risponde su WhatsApp. E il tempo in ufficio dove va? Email, riunioni, e solo un quarto per il lavoro vero. Allora lancio l'automazione: parte l'invio delle fatture e in pochi secondi ha finito, tutto fatto.",
+  "scenes": [
+    { "block": "donut", "at": "settantadue", "value": 72, "label": "risponde su WhatsApp", "on": "clienti", "accent": "#25D366", "until": "e" },
+    { "block": "donut", "at": "tempo", "segments": [ { "label": "Email", "value": 40, "at": "email" }, { "label": "Riunioni", "value": 35, "at": "riunioni" }, { "label": "Lavoro vero", "value": 25, "at": "quarto" } ], "highlight": 0, "accent": "#FF6B8B", "until": "allora" },
+    { "block": "progress", "at": "parte", "title": "Invio 240 fatture", "label": "Invio in corso…", "done": "Fatto", "on": "finito", "icon": "pdf", "until": "end" }
+  ]
+}

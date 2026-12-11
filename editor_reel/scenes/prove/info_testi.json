@@ -1,0 +1,11 @@
+{
+  "script": "Per partire ti servono tre cose: un account Gmail, un foglio Sheets e dieci minuti di tempo. I passaggi sono quattro: colleghi, scegli, provi, attivi. Capitolo due: collegare Gmail a Sheets senza scrivere codice. E la cosa migliore è che è tutto gratis. Una cliente mi ha scritto: mi fa risparmiare due ore al giorno, non torno più indietro. Attenzione però, un errore molto comune è salvare la password nel foglio. Mai farlo, davvero mai.",
+  "scenes": [
+    { "block": "list", "at": "servono", "title": "Ti servono", "items": [ {"text":"Un account Gmail","icon":"gmail","at":"account"}, {"text":"Un foglio Sheets","icon":"sheets","at":"foglio"}, {"text":"Dieci minuti di tempo","icon":"timer","at":"dieci"} ], "until": "passaggi" },
+    { "block": "list", "at": "quattro", "style": "number", "accent": "#6EA8FF", "items": ["Colleghi gli account","Scegli il trigger","Fai una prova","Attivi e dimentichi"], "on": ["colleghi","scegli","provi","attivi"], "until": "capitolo" },
+    { "block": "title", "at": "capitolo", "kicker": "CAPITOLO 2", "text": "Collega *Gmail* a Sheets", "sub": "senza scrivere codice", "icon": "gmail", "accent": "#FF6B5E", "until": "cosa" },
+    { "block": "keyword", "at": "gratis", "text": "GRATIS", "sub": "zero abbonamenti", "until": "cliente" },
+    { "block": "quote", "at": "cliente", "name": "Giulia Rossi", "role": "Titolare, Studio Bianchi", "text": "Mi fa risparmiare due ore al giorno, non torno più indietro.", "type": "mi..indietro", "until": "attenzione" },
+    { "block": "alert", "at": "errore", "kind": "error", "text": "Errore comune", "sub": "la password nel foglio", "shake": ["mai", "mai#2"], "until": "end" }
+  ]
+}

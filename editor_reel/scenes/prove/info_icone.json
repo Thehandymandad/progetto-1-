@@ -1,0 +1,11 @@
+{
+  "script": "Ogni mattina arriva una mail su Gmail, la legge AI, finisce su Sheets e poi su Slack. Oppure il modulo parte, passa da Zapier e arriva a Notion. Tre passaggi: Telegram, ChatGPT, Calendar, Drive e infine Gmail ancora. Al centro c'è Claude che parla con tutte le tue app e alla fine porta tutto in un posto solo. Hai mille app sul telefono ma te ne serve una sola: Notion. Adesso apri Notion e crea una pagina nuova.",
+  "scenes": [
+    { "block": "flow", "at": "Gmail", "apps": ["gmail","ai","sheets","slack"], "on": ["Gmail","AI","Sheets","Slack"], "until": "oppure" },
+    { "block": "flow", "at": "modulo", "apps": ["file","zapier","notion"], "layout": "arc", "on": ["modulo","Zapier","Notion"], "until": "tre" },
+    { "block": "flow", "at": "Telegram", "apps": ["telegram","chatgpt","calendar","drive","gmail"], "layout": "zigzag", "on": ["Telegram","ChatGPT","Calendar","Drive","Gmail#2"], "until": "centro" },
+    { "block": "orbit", "at": "Claude", "center": "claude", "collect": "tutto", "until": "hai" },
+    { "block": "icon_grid", "at": "mille", "pick": "notion", "pickAt": "Notion", "until": "adesso" },
+    { "block": "icon_pop", "at": "Notion#3", "icon": "notion", "sub": "crea una pagina nuova", "until": "end" }
+  ]
+}

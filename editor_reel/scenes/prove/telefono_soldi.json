@@ -1,0 +1,12 @@
+{
+  "script": "Guardate il mio conto in banca: arriva il bonifico di Marco, poi la vendita online e infine la fattura del cliente, e il saldo sale da solo. Adesso compro le cuffie nuove, le metto nel carrello, vado alla cassa, pago con la carta e l'ordine è confermato in un secondo. Poi apro le mappe, il percorso si disegna fino al Duomo, il pin cade sulla meta e in diciotto minuti sono lì. Infine su YouTube apro il video, mi iscrivo al canale e attivo la campanella per non perdere niente.",
+  "scenes": [
+    { "block": "phone", "app": "bank", "at": "conto", "from": 2340.5, "items": [
+        { "title": "Bonifico da Marco Rossi", "amount": 250, "at": "bonifico" },
+        { "title": "Vendita online #1042", "sub": "Pagamento ricevuto", "amount": 89.9, "at": "vendita" },
+        { "title": "Fattura n. 24 pagata", "amount": 1200, "at": "fattura" } ], "until": "Adesso" },
+    { "block": "phone", "app": "shop", "at": "compro", "product": "Cuffie Wireless Pro", "price": 129, "cart": "carrello", "checkout": "cassa", "pay": "pago", "done": "confermato", "until": "Poi" },
+    { "block": "phone", "app": "maps", "at": "mappe", "dest": "Piazza Duomo, Milano", "route": "percorso", "pin": "pin", "etaAt": "diciotto", "until": "Infine" },
+    { "block": "phone", "app": "youtube_app", "at": "YouTube", "sub": "iscrivo", "bell": "campanella", "until": "end" }
+  ]
+}

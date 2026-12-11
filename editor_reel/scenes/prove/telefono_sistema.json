@@ -1,0 +1,16 @@
+{
+  "script": "Nelle impostazioni accendo il backup, poi le notifiche, poi la modalità non disturbare e infine il risparmio energetico. Dalla schermata home tocco Telegram e si apre subito la chat con Giulia, dove scrivo arrivo tra dieci minuti e lei mi risponde. Su Slack nel canale marketing arrivano i messaggi del team: prima Marco, poi Sara, poi Paolo, e tutti mettono una reazione al report. Infine cerco come automatizzare excel con l'AI, compaiono i risultati e scelgo il secondo, quello del blog.",
+  "scenes": [
+    { "block": "phone", "app": "settings", "at": "impostazioni", "items": [
+        { "text": "Backup automatico", "icon": "cloud", "at": "backup" },
+        { "text": "Notifiche", "icon": "bell", "at": "notifiche" },
+        { "text": "Non disturbare", "icon": "moon", "at": "disturbare" },
+        { "text": "Risparmio energetico", "icon": "battery", "at": "risparmio" } ], "until": "Dalla" },
+    { "block": "phone", "app": "home", "at": "home", "open": "telegram", "tap": "tocco", "contact": "Giulia Bianchi", "type": "arrivo..minuti", "reply": "Perfetto, ti aspetto! ☕", "until": "Su" },
+    { "block": "phone", "app": "slack", "at": "Slack", "channel": "marketing", "items": [
+        { "name": "Marco Rossi", "text": "Ho finito il report di novembre: +38% di contatti 🚀", "at": "Marco" },
+        { "name": "Sara Conti", "text": "Grande! Lo mando subito al cliente.", "at": "Sara" },
+        { "name": "Paolo Neri", "text": "Ottimo lavoro, team 👏", "at": "Paolo" } ], "react": "reazione", "until": "Infine" },
+    { "block": "phone", "app": "search", "at": "cerco", "type": "come..l'AI", "pickAt": "scelgo", "until": "end" }
+  ]
+}

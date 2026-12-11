@@ -1,0 +1,8 @@
+{
+  "script": "In un mese ho risparmiato duemila e quattrocento euro con una sola automazione. Il tasso di risposta è salito al quarantacinque per cento. E il lavoro adesso è dieci volte più veloce.",
+  "scenes": [
+    { "block": "counter", "at": "risparmiato", "to": 2400, "unit": "€", "label": "risparmiati in un mese", "on": "euro", "until": "il" },
+    { "block": "counter", "at": "tasso", "to": 45, "unit": "%", "label": "tasso di risposta", "on": "cento", "until": "e" },
+    { "block": "counter", "at": "lavoro", "from": 1, "to": 10, "unit": "x", "label": "più veloce", "on": "volte", "until": "end" }
+  ]
+}
