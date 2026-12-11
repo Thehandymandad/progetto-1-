@@ -380,9 +380,9 @@ function renderAt(t) {
     const b2 = toPx(W2(xl, XL.CW0 + XL.CWA + XL.CWB / 2, XL.TB + XL.HDR + XL.RH * 1.5, 30));
     // all'atterraggio il testo della copia combacia con quello della cella B2 (40 px = 44 px × 0,91), così il passaggio è pulito
     const sEnd = U_XL * FS.xl / FS.waBub, CW = copy.bw + 60, textL = toPx(W2(xl, XL.CW0 + XL.CWA + 16, 0, 30))[0];
-    const xEnd = textL - sEnd * (24 + 26 - CW / 2);
+    const xEnd = textL - sEnd * (24 + 26 - CW / 2) + 4; // +4 / −5 px: misurati sui fotogrammi, il testo della copia combacia con B2
     const k1 = eio(prog(t, 10.55, 0.18)), k2 = eio(prog(t, 10.7, W_.excel - 10.7 - 0.03)), kx = eio(prog(t, 10.92, 0.25));
-    const x = lerp(lerp(op[0], wire.x, k1), xEnd, kx), y = lerp(op[1] + 60 * k1, b2[1] + 2, k2);
+    const x = lerp(lerp(op[0], wire.x, k1), xEnd, kx), y = lerp(op[1] + 60 * k1, b2[1] - 3, k2);
     const sc = lerp(lerp(U_WA, 0.6 * U_WA, k1), sEnd, eio(prog(t, 10.92, 0.25)));
     copy.group.position.copy(V(x, y, 70)); copy.group.scale.setScalar(sc);
     copy.setOpacity(1 - eio(prog(t, W_.excel, 0.14)));
