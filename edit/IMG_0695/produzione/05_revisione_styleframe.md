@@ -155,3 +155,98 @@ distanza, stesso raggio d'angolo + 8.
 Rifare **00, 01, 03, 06, 07** (icone e finestre per C4–C7, più C9–C11), **02** (C8), **04 e 05** (icona
 Claude C5, scintilla C6, spessore C7) e `foglio.png`. In `note.md` aggiungere una riga per ogni correzione
 Cn con quello che è stato fatto.
+
+---
+
+# Secondo giro (2026-12-11)
+
+Materiale ricontrollato: `00`–`07` e `foglio.png` rifatti, `note.md` sezione "Secondo giro", `02_regia.md` sezione
+"Risposte al motion designer". Ogni PNG guardato a piena risoluzione, con ritagli ingranditi ×2 di icone, bolla e
+spunte, contorno, filo e scintilla, Excel, e una versione schiarita ×4 dello spazio tra le finestre del climax.
+Non ripropongo i due punti decisi dal produttore a favore del regista: scintilla dentro l'avatar e contorno al 70%.
+
+Misure:
+- **Banda didascalie y 846–945:** in tutti i fotogrammi ci sono solo le didascalie.
+- **Ultima riga di grafica:** 01 y 821, 02 y 811, 03 y 839, 04/05 y 821, 06 y **845**, 07 y 838.
+- **Volto:** niente sopra il volto. La mano in 07 è accettata, come al primo giro.
+- **Testi da leggere:** tutti ≥ 40 px.
+
+## Verifica delle correzioni
+
+| # | Esito | Note |
+|---|---|---|
+| C1 | fatto | Excel y 462–830, righe 1–4, filo ≈200 px: ora la discesa della copia (scalata a 0,6, ≈58 px di altezza) ha spazio per leggersi. |
+| C2 | fatto, con un residuo | Scintilla sopra il filo e interruzione ok; raggio 28 px accettato. Residuo: vedi A1. |
+| C3 | fatto (contorno al 70%) | Verificato che sia **secondario**: tratto 4,2 px senza alone forte; la riga 2 ha bordo verde scuro da 3 px, velatura verde e intestazioni "B" e "2" evidenziate, ed è l'oggetto più grande e più contrastato del quadro. L'occhio va prima su B2. OK. |
+| C4 | fatto | Logo WhatsApp corretto: codina a cuneo corto, glifo centrato. Si legge WhatsApp al primo colpo. |
+| C5 | fatto | Riflessi morbidi e mai bruciati, fianchi colorati, un solo contorno, pozza di luce calda sotto l'icona di 00. Le tre icone sono della stessa famiglia. |
+| C6 | fatto alla lettera, ma la mia misura era sbagliata | Vedi A1. |
+| C7 | fatto | Fianco inferiore, filo speculare e ombra di contatto: le finestre ora si leggono come lastre spesse sul palco. |
+| C8 | fatto | Camera [540, 556] accettata (con 541 restava una striscia verde dell'intestazione in cima). Niente più palco vuoto: barra a y≈725, testo a 55 px. Il produttore aggiorni la riga "camera y ≈ 715" in `02_regia.md`. |
+| C9 | fatto | Spunte 44 px, tratto 3,5, spazio dopo "9:41": il blu si vede. Camera (575, 488) accettata, con un residuo (A3). |
+| C10 | fatto | Bagliore presente, scintilla staccata dal campo "Messaggio". |
+| C11 | fatto | Il contorno segue la bolla compresa la codina, in 06 e in 07. |
+
+## Voti (secondo giro)
+
+| Voce | Voto | In breve |
+|---|---|---|
+| Senso | 9 | Racconto leggibile senza audio in tutti e otto i quadri; spunte blu ora evidenti. |
+| Fedeltà | 9 | Scostamenti tutti motivati e accettati; decisioni del regista rispettate. |
+| Leggibilità | 9 | Excel nel climax ben leggibile: titolo 40 px semibold, "Ora/Messaggio" grassetto, "9:41" e "Io sono Luca." a 40 px; a grandezza telefono (`foglio.png`, 1/3) si leggono tutte le parole del foglio. |
+| Movimento (implicito nelle composizioni) | 8 | Filo e spazi del climax ora adatti alla discesa; 02 senza vuoti. Margini stretti su 03 e 06 da tenere d'occhio col galleggio (A3, A4). |
+| Qualità visiva | 8 | Icone e finestre al livello del riferimento; resta la scintilla troppo sottile (A1) e una banda di luce nel climax (A2). |
+| Audio | n.v. | Non c'è audio negli styleframe. |
+
+**Impatto del climax 07.** Funziona: dall'alto in basso si legge WhatsApp → filo con la scintilla → Excel. La riga
+compilata è il punto più forte del quadro e il foglio (840×368) è abbastanza grande: occupa il 38% dell'altezza e il 78% della larghezza del riquadro
+grafico e i suoi testi sono tutti ≥ 40 px. Da questo styleframe il foglio non va ingrandito. Il resto dell'impatto
+lo daranno il lampo della riga, il rimbalzo e l'impulso lungo il filo, da controllare in animazione.
+
+## Verdetto: **APPROVATO**
+
+Tutti i voti sono ≥ 8, non ci sono problemi sul volto né di leggibilità e restano solo ritocchi di parametri che
+non cambiano nessuna composizione. Il motion designer li applica **all'inizio dell'animazione**. Io li ricontrollo
+nella revisione del render: se non sono fatti, lì è DA RIFARE.
+
+## Da fare in animazione (motion designer)
+
+**A1 · Scintilla di Claude troppo sottile (tutte le occorrenze, soprattutto 06 e 07).** Con raggi da 0,16 r a 0,09 r,
+come avevo chiesto io in C6, la scintilla si legge come una stellina sottile e non come il segno di Claude. In 06 sul
+verde della bolla quasi sparisce, e nel climax il filo interrotto sembra rotto attorno a una stellina.
+Correzione in `drawSpark`, uguale ovunque:
+- larghezza dei raggi **0,30 r alla base → 0,20 r in punta** (punta tonda);
+- raggi corti a **0,72** (lunghi 1,00, ±8% come ora);
+- i raggi partono dal **centro** (0), così si fondono in un nucleo pieno senza disco aggiunto;
+- angoli ±4° come ora.
+
+Le dimensioni restano (72 px testa del filo, 64 px in 06, 80 px nel saluto, 55% del lato nell'icona e nell'avatar).
+Nel climax l'interruzione del filo resta a 28 px: con i raggi spessi la copre. Controllo: a grandezza telefono (1/3)
+la scintilla deve leggersi come una macchia raggiata piena, non come linee.
+
+**A2 · 07: banda di luce orizzontale.** Tra le due finestre, a **y ≈ 390–402 e x ≈ 150–930**, c'è una banda con bordi
+netti, più chiara di circa 3 livelli rispetto al fondo; si vede schiarendo l'immagine e su schermi OLED luminosi.
+Va tolta, oppure va sfumata con bordi gaussiani di almeno 40 px. Va aggiunto un dithering leggero (±1 livello) a tutti
+i gradienti del palco, contro le bande nella compressione del Reel.
+
+**A3 · 03: icona agganciata troppo vicina al bordo.** A camera (575, 488) ×1,08 l'icona sta a **5 px dal bordo alto e
+12 px da sinistra**: sembra schiacciata nell'angolo. Durante il push della battuta 3 lo zoom finale passa da
+**×1,08 a ×1,06** e la camera da (575, 488) a **(570, 492)**. Icona ≥ 16 px dai bordi, bordo basso della finestra
+≤ 840.
+
+**A4 · Margine sopra la banda delle didascalie con il galleggio.** In 06 la grafica arriva a **y 845** (03: 839,
+07: 838). Con il galleggio di ±2° l'angolo basso di una finestra larga 780 px si sposta in verticale fino a ±14 px
+ed entrerebbe nella banda 850–940. Regola per tutta l'animazione: il punto più basso della grafica, fianco e
+galleggio compresi, resta **≤ 842**. In pratica:
+- 06: finestra alzata di **12 px**, oppure galleggio limitato a ±1° nelle battute 6–7;
+- 03 e 07: verificare il fotogramma peggiore;
+- in caso di conflitto vince la banda.
+
+**A5 · Climax, ordine di importanza da mantenere nel movimento.** Il contorno al 70% è secondario nello
+styleframe; in animazione deve restarlo:
+- il lampo della riga 2 (#DFF6DD → bianco, 0,6 s) e il bordo di selezione arrivano **insieme** a 11,17;
+- la riaccensione del contorno a 11,80 dura ≤ 0,2 s e passa subito all'impulso sul filo, senza superare il
+  bagliore che aveva prima di 11,17.
+
+**Al produttore:** in `02_regia.md` aggiornare la camera della battuta 2 (y 556, non 715) e annotare la battuta 3
+(×1,06, A3).
