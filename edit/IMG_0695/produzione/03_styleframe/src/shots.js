@@ -26,8 +26,8 @@ function windowAt(S, rect, opts, iconType) {
   win.group.rotation.set(-1.2 * DEG, 1.5 * DEG, 0); // galleggio leggero: si vede lo spessore
   S.scene.add(win.group);
   if (iconType) {
-    const ic = makeAppIcon(iconType, 96);
-    ic.group.position.copy(win.local(-14, 24, 26));
+    const ic = makeAppIcon(iconType, 96, { pool: false });
+    ic.group.position.copy(win.local(-14, 48, 26));
     win.group.add(ic.group); win.icon = ic;
   }
   win.rect = rect;
@@ -49,11 +49,11 @@ const SHOTS = {
     const wa = windowAt(S, WA_RECT, { paint: drawWA, state: { cursor: true, phDim: true } }, "whatsapp");
   } },
   // 2 · "Io sono Luca." — camera avvicinata alla barra: il testo scritto, il tasto è diventato la freccia
-  2: { face: "02", cam: [540, 541, 1.25], build(S) {
+  2: { face: "02", cam: [540, 556, 1.25], build(S) {
     windowAt(S, WA_RECT, { paint: drawWA, state: { typed: "Io sono Luca.", cursor: true } }, "whatsapp");
   } },
   // 3 · "Poi, una volta fatto," — la bolla inviata, spunte appena diventate blu (pop)
-  3: { face: "03", cam: [585, 490, 1.08], build(S) {
+  3: { face: "03", cam: [575, 488, 1.08], build(S) {
     windowAt(S, WA_RECT, { paint: drawWA, state: { bubble: true, ticks: "blue", tickPop: 1.18 } }, "whatsapp");
   } },
   // 4 · "apri Claude e scrivi:" — la finestra di Claude aperta, box pronto; WhatsApp parcheggiata a sinistra
@@ -79,7 +79,7 @@ const SHOTS = {
     xl.group.rotation.set(1.0 * DEG, 1.2 * DEG, 0);
     const b = wa.info.bubble, [wx, wy0] = wa.toStage(b.x + b.w / 2, b.y + b.h + 8), wy1 = XL_RECT[1] + 2;
     const len = wy1 - wy0, mid = len / 2; // la scintilla sta a metà del filo, che sotto di lei si interrompe
-    const wire = makeWire(len, { gap: mid, gapR: 20 }); place(wire, wx, (wy0 + wy1) / 2, 30); S.scene.add(wire);
+    const wire = makeWire(len, { gap: mid, gapR: 28 }); place(wire, wx, (wy0 + wy1) / 2, 30); S.scene.add(wire);
     const sp = makeSpark(72, { glowR: 90, glowA: 0.5 }); place(sp.group, wx, wy0 + mid, 44); S.scene.add(sp.group);
   } },
 };

@@ -205,7 +205,7 @@ const SWEEP = canvasTex(256, 256, (g) => {
 }, 1);
 const ICON_SHADOW = canvasTex(256, 256, (g) => { g.filter = "blur(16px)"; g.fillStyle = "rgba(0,0,0,0.55)"; squircleCtx(g, 48, 48, 160); g.fill(); }, 1);
 // icona alta `px` pixel; sweep(u): posizione del riflesso (-1..1; null = a riposo)
-export function makeAppIcon(type, px) {
+export function makeAppIcon(type, px, { pool: withPool = true } = {}) {
   const A = APP[type], SZ = 2.6, D = 0.46, BEV = 0.17;
   const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner); inner.scale.setScalar(px / SZ);
   const geo = new THREE.ExtrudeGeometry(squircleShape(SZ - BEV * 2), { depth: D, bevelEnabled: true, bevelThickness: BEV, bevelSize: BEV, bevelSegments: 12, curveSegments: 160 });
@@ -222,8 +222,8 @@ export function makeAppIcon(type, px) {
   // ombra morbida sotto (55%, sfocata, 14 px più in basso su 300 px) + pozza di luce arancio calda + alone del colore dell'app
   const sh = new THREE.Mesh(new THREE.PlaneGeometry(SZ * 1.6, SZ * 1.6), new THREE.MeshBasicMaterial({ map: ICON_SHADOW, transparent: true, depthWrite: false }));
   sh.position.set(0, -SZ * 0.047, -D / 2 - BEV - 0.05); inner.add(sh);
-  const pool = glowSprite(new THREE.Color("#E0691F"), SZ * 3.0, 0.75); pool.scale.set(1.15, 0.5, 1); pool.position.set(0, -SZ * 0.55, -1.2); inner.add(pool);
-  const halo = glowSprite(new THREE.Color(A.bot), SZ * 2.0, 0.16); halo.position.z = -1.0; inner.add(halo);
+  const pool = glowSprite(new THREE.Color("#E0691F"), SZ * 3.0, 0.75); pool.scale.set(1.15, 0.5, 1); pool.position.set(0, -SZ * 0.55, -1.2); if (withPool) inner.add(pool);
+  const halo = glowSprite(new THREE.Color(A.bot), SZ * 2.0, 0.16); halo.position.z = -1.0; if (withPool) inner.add(halo);
   return { group: g, sweep(u) { sheen.visible = u != null; if (u != null) band.offset.x = u * 0.85; } };
 }
 

@@ -139,9 +139,10 @@ export function neonBubble(g, b, p = 1, k = 1) {
   if (p < 1) { const per = 2 * (b.w + b.h) + 120; g.setLineDash([per * p, per * 2]); }
   bubblePath(g, b, 8);
   g.lineCap = "round"; g.lineJoin = "round";
-  g.globalAlpha = k; g.strokeStyle = C.neon; g.shadowColor = C.neon; g.shadowBlur = 24; g.lineWidth = 6; g.stroke();
+  // k < 1: il bagliore cala (climax, dopo l'atterraggio in Excel) e il tratto si assottiglia: resta secondario
+  g.globalAlpha = k * k; g.strokeStyle = C.neon; g.shadowColor = C.neon; g.shadowBlur = 24 * k; g.lineWidth = 6 * k; g.stroke();
   g.shadowBlur = 8; g.stroke();
-  g.globalAlpha = 0.55 + 0.45 * k; g.shadowBlur = 0; g.strokeStyle = "#FFE9D4"; g.lineWidth = 2.2; g.stroke();
+  g.globalAlpha = k; g.shadowBlur = 0; g.strokeStyle = k < 1 ? "#FFC79A" : "#FFE9D4"; g.lineWidth = 2.2; g.stroke();
   g.restore();
 }
 // stato: { compact, typed, cursor, phDim, bubble, ticks, tickPop, outline }
