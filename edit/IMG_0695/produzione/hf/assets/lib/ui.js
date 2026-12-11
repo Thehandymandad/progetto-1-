@@ -101,9 +101,13 @@ function doodles(g, x0, y0, w, h) {
 }
 const lerp = (a, b, k) => a + (b - a) * k;
 const cl01 = (x) => Math.min(1, Math.max(0, x));
-export const WA = { HEAD: 110, BUB_TOP: 484, BUB_H: 96, BUB_TOP_C: 128, BUB_H_C: 84 };
+// G3-1: corpi dei testi che portano il senso, calcolati per ≥ 40 px a schermo (font × U × zoom) nei momenti di lettura:
+// WhatsApp e Claude U 0,80 (zoom 1,00–1,18), Excel U 0,88 (zoom 1,03–1,045). Ora, spunte, lettere di colonna e numeri di riga
+// restano decorativi.
+export const FS = { waHead: 52, waField: 52, waBub: 50, clTitle: 52, clHello: 52, clField: 48, clPh: 52, clBub: 50, xl: 46 };
+export const WA = { HEAD: 110, BUB_TOP: 478, BUB_H: 104, BUB_TOP_C: 126, BUB_H_C: 92 };
 export function waBubbleRect(g, right, top, h) {
-  g.font = `400 44px ${FONT_UI}`; const tw = g.measureText("Io sono Luca.").width;
+  g.font = `400 ${FS.waBub}px ${FONT_UI}`; const tw = g.measureText("Io sono Luca.").width;
   g.font = `400 34px ${FONT_UI}`; const mw = g.measureText("9:41").width;
   const w = 26 + tw + 22 + mw + 8 + 44 + 18;
   return { x: right - w, y: top, w, h };
@@ -145,8 +149,8 @@ export function drawWABubble(g, b, s = {}) {
   g.shadowColor = "rgba(11,20,26,0.16)"; g.shadowBlur = 3; g.shadowOffsetY = 2;
   g.fillStyle = C.waBubble; bubbleFill(g, b); g.fill();
   g.shadowColor = "transparent";
-  g.fillStyle = C.waInk; g.font = `400 44px ${FONT_UI}`; g.textBaseline = "alphabetic";
-  g.fillText("Io sono Luca.", b.x + 26, b.y + b.h / 2 + 15);
+  g.fillStyle = C.waInk; g.font = `400 ${FS.waBub}px ${FONT_UI}`; g.textBaseline = "alphabetic";
+  g.fillText("Io sono Luca.", b.x + 26, b.y + b.h / 2 + 18);
   g.font = `400 34px ${FONT_UI}`; g.fillStyle = C.waGrey;
   const mw = g.measureText("9:41").width, tx = b.x + b.w - 18 - 44;
   g.fillText("9:41", tx - 8 - mw, b.y + b.h - 15);
@@ -180,7 +184,7 @@ export function drawWA(g, W, H, s) {
   const ax = 140, ay = HEAD / 2;
   g.beginPath(); g.arc(ax, ay, 32, 0, Math.PI * 2); g.fillStyle = C.clOrange; g.fill();
   drawSpark(g, ax, ay, 19, "#FFFFFF");
-  g.fillStyle = "#fff"; g.font = `600 40px ${FONT_UI}`; g.textBaseline = "middle"; g.fillText("Claude", 190, ay + 1);
+  g.fillStyle = "#fff"; g.font = `600 ${FS.waHead}px ${FONT_UI}`; g.textBaseline = "middle"; g.fillText("Claude", 190, ay + 2);
   icon(g, "video", W - 196, ay, 40, "#fff"); icon(g, "call", W - 120, ay, 36, "#fff");
   for (const d of [-11, 0, 11]) { g.beginPath(); g.arc(W - 50, ay + d, 3.6, 0, Math.PI * 2); g.fillStyle = "#fff"; g.fill(); }
   // barra di scrittura (sparisce quando la finestra si accorcia)
@@ -205,12 +209,12 @@ export function drawWA(g, W, H, s) {
     icon(g, "emoji", 62, BY + BH / 2, 44, C.waIcon);
     g.textBaseline = "middle";
     if (s.typed) {
-      g.fillStyle = C.waInk; g.font = `400 44px ${FONT_UI}`; g.fillText(s.typed, tx, ty + 1);
+      g.fillStyle = C.waInk; g.font = `400 ${FS.waField}px ${FONT_UI}`; g.fillText(s.typed, tx, ty + 2);
       const tw = g.measureText(s.typed).width;
-      if (s.cursor) { g.fillStyle = C.waGreen; g.fillRect(tx + tw + 3, ty - 26, 3.5, 52); }
+      if (s.cursor) { g.fillStyle = C.waGreen; g.fillRect(tx + tw + 3, ty - 30, 3.5, 60); }
     } else {
-      g.save(); g.globalAlpha *= s.phA ?? 1; g.fillStyle = C.waGrey; g.font = `400 40px ${FONT_UI}`; g.fillText("Messaggio", tx + (s.cursor != null ? 8 : 0), ty + 1); g.restore();
-      if (s.cursor) { g.fillStyle = C.waGreen; g.fillRect(tx, ty - 26, 3.5, 52); }
+      g.save(); g.globalAlpha *= s.phA ?? 1; g.fillStyle = C.waGrey; g.font = `400 ${FS.waField}px ${FONT_UI}`; g.fillText("Messaggio", tx + (s.cursor != null ? 8 : 0), ty + 2); g.restore();
+      if (s.cursor) { g.fillStyle = C.waGreen; g.fillRect(tx, ty - 30, 3.5, 60); }
     }
     icon(g, "clip", 16 + BW - (s.typed ? 50 : 112), ty, 44, C.waIcon, Math.PI / 4);
     if (!s.typed) icon(g, "camera", 16 + BW - 50, ty, 42, C.waIcon);
@@ -230,10 +234,10 @@ export function drawWA(g, W, H, s) {
 //          scintilla centrale svaniscono), boxP (0..1: il box si riduce), respA, respGlow, respHide }
 export function drawClaude(g, W, H, s) {
   g.fillStyle = C.clBg; g.fillRect(0, 0, W, H);
-  const TB = 70;
+  const TB = 78;
   g.strokeStyle = C.clInk; g.lineWidth = 3.2; g.lineCap = "round";
   g.beginPath(); g.moveTo(66, TB / 2 - 2); g.lineTo(96, TB / 2 - 2); g.moveTo(66, TB / 2 + 12); g.lineTo(86, TB / 2 + 12); g.stroke();
-  g.fillStyle = C.clInk; g.font = `500 40px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillStyle = C.clInk; g.font = `500 ${FS.clTitle}px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "middle";
   g.fillText("Claude", W / 2, TB / 2 + 8); g.textAlign = "left";
   g.save(); g.translate(W - 74, TB / 2 + 6); g.strokeStyle = C.clInk; g.lineWidth = 3; g.lineJoin = "round";
   rr(g, -15, -13, 26, 26, 6); g.stroke();
@@ -243,8 +247,8 @@ export function drawClaude(g, W, H, s) {
   if (fade > 0.001) {
     g.save(); g.globalAlpha = fade;
     drawSpark(g, W / 2, 252, 40);
-    g.fillStyle = C.clInk; g.font = `400 48px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "alphabetic";
-    g.fillText("Come posso aiutarti oggi?", W / 2, 370); g.textAlign = "left";
+    g.fillStyle = C.clInk; g.font = `400 ${FS.clHello}px ${SERIF}`; g.textAlign = "center"; g.textBaseline = "alphabetic";
+    g.fillText("Come posso aiutarti oggi?", W / 2, 376); g.textAlign = "left";
     g.restore();
   }
   // box di scrittura: grande (y 500, alto 220) → ridotto in basso (alto 116)
@@ -253,12 +257,15 @@ export function drawClaude(g, W, H, s) {
   composer(g, 40, bxY, W - 80, bxH, sent ? { typed: "", phA: cl01(bp * 2 - 1) } : s, bp > 0.5 ? "Rispondi a Claude…" : "Scrivi a Claude…", bp);
   if (sent) {
     // il messaggio sale dal box nella bolla beige in alto a destra
-    const sp = s.sendP, fx = 40 + 32 - 32, fy = 500 + 58 - 64 + 8;
-    const bx = lerp(fx, 190, cl01(sp)), by = lerp(fy, 92, sp), bw = W - 50 - 190, bh = 150;
+    // bolla larga quanto il testo (G3-1: corpo 50), allineata a destra
+    g.font = `400 ${FS.clBub}px ${FONT_UI}`;
+    const bw = Math.ceil(g.measureText("Ciao, adesso vieni qui").width) + 64, bh = 170;
+    const sp = s.sendP, fx = 40, fy = 500 + 58 - 68 + 8;
+    const bx = lerp(fx, W - 50 - bw, cl01(sp)), by = lerp(fy, 96, sp);
     g.save(); g.globalAlpha = cl01(sp * 5);
     g.fillStyle = C.clUser; rr(g, bx, by, bw, bh, 26); g.fill(); g.restore();
-    g.fillStyle = C.clText; g.font = `400 44px ${FONT_UI}`; g.textBaseline = "alphabetic";
-    g.fillText("Ciao, adesso vieni qui", bx + 32, by + 64); g.fillText("con me.", bx + 32, by + 120);
+    g.fillStyle = C.clText; g.textBaseline = "alphabetic";
+    g.fillText("Ciao, adesso vieni qui", bx + 32, by + 72); g.fillText("con me.", bx + 32, by + 138);
   }
   if ((s.respA || 0) > 0.001 && !s.respHide) {
     const sx = 72, sy = 300, glow = s.respGlow ?? 0.7;
@@ -279,14 +286,14 @@ function composer(g, x, y, w, h, s, ph, bp) {
   const tx = x + 32, lineY = compact ? y + h / 2 : y + 58;
   g.textBaseline = "middle";
   if (s.typed) {
-    g.fillStyle = C.clText; g.font = `400 44px ${FONT_UI}`;
+    g.fillStyle = C.clText; g.font = `400 ${FS.clField}px ${FONT_UI}`;
     const lines = s.typed.split("\n");
-    lines.forEach((ln, i) => g.fillText(ln, tx, lineY + i * 58));
+    lines.forEach((ln, i) => g.fillText(ln, tx, lineY + i * 60));
     const last = lines[lines.length - 1], lw = g.measureText(last).width;
-    if (s.cursor) { g.fillStyle = C.clText; g.fillRect(tx + lw + 3, lineY + (lines.length - 1) * 58 - 25, 3, 50); }
+    if (s.cursor) { g.fillStyle = C.clText; g.fillRect(tx + lw + 3, lineY + (lines.length - 1) * 60 - 27, 3, 54); }
   } else {
-    if (s.cursor) { g.fillStyle = C.clText; g.fillRect(tx, lineY - 25, 3, 50); }
-    g.save(); g.globalAlpha = s.phA ?? 1; g.fillStyle = C.clPh; g.font = `400 40px ${FONT_UI}`;
+    if (s.cursor) { g.fillStyle = C.clText; g.fillRect(tx, lineY - 27, 3, 54); }
+    g.save(); g.globalAlpha = s.phA ?? 1; g.fillStyle = C.clPh; g.font = `400 ${FS.clPh}px ${FONT_UI}`;
     g.fillText(ph, compact ? tx + 62 : tx + (s.cursor != null ? 10 : 0), lineY + 1); g.restore();
   }
   const px = x + 52, py = compact ? y + h / 2 : y + h - 50;
@@ -301,13 +308,13 @@ function composer(g, x, y, w, h, s, ph, bp) {
 
 // ---------------------------------------------------------------- Excel
 // stato: { filledA (0..1), timeDX (px: "9:41" che scivola in A2), selA, flash (0..1), rows }
-export const XL = { TB: 58, HDR: 38, RH: 62, CW0: 56, CWA: 196, CWB: 568 };
+export const XL = { TB: 66, HDR: 34, RH: 62, CW0: 56, CWA: 196, CWB: 568 };
 export function drawExcel(g, W, H, s) {
   const { TB, HDR, RH, CW0, CWA, CWB } = XL, rows = s.rows || 4;
   g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
   g.fillStyle = C.xlGreen; g.fillRect(0, 0, W, TB);
-  g.fillStyle = "#fff"; g.font = `600 40px ${FONT_UI}`; g.textAlign = "center"; g.textBaseline = "middle";
-  g.fillText("Messaggi WhatsApp.xlsx", W / 2 + 20, TB / 2 + 1); g.textAlign = "left";
+  g.fillStyle = "#fff"; g.font = `600 ${FS.xl}px ${FONT_UI}`; g.textAlign = "center"; g.textBaseline = "middle";
+  g.fillText("Messaggi WhatsApp.xlsx", W / 2 + 20, TB / 2 + 2); g.textAlign = "left";
   const gy = TB, xA = CW0, xB = CW0 + CWA, xE = CW0 + CWA + CWB, sel = s.selA || 0;
   if (s.flash) { g.fillStyle = `rgba(223,246,221,${s.flash})`; g.fillRect(xA, gy + HDR + RH, W - xA, RH); }
   g.fillStyle = C.xlHead; g.fillRect(0, gy, W, HDR); g.fillRect(0, gy, CW0, H - gy);
@@ -329,10 +336,10 @@ export function drawExcel(g, W, H, s) {
   for (let r = 1; r <= rows; r++) { g.fillStyle = sel > 0.5 && r === 2 ? C.xlGreen : C.xlHeadTxt; g.fillText(String(r), CW0 / 2, gy + HDR + (r - 0.5) * RH + 1); }
   g.textAlign = "left";
   const cy = (r) => gy + HDR + (r - 0.5) * RH + 1;
-  g.fillStyle = C.xlInk; g.font = `700 40px ${FONT_UI}`;
+  g.fillStyle = C.xlInk; g.font = `700 ${FS.xl}px ${FONT_UI}`;
   g.fillText("Ora", xA + 16, cy(1)); g.fillText("Messaggio", xB + 16, cy(1));
   if (s.filledA) {
-    g.save(); g.globalAlpha = s.filledA; g.font = `400 40px ${FONT_UI}`;
+    g.save(); g.globalAlpha = s.filledA; g.font = `400 ${FS.xl}px ${FONT_UI}`;
     g.save(); g.beginPath(); g.rect(xA, gy + HDR + RH, CWA, RH); g.clip();
     g.textAlign = "right"; g.fillText("9:41", xB - 16 + (s.timeDX || 0), cy(2)); g.restore();
     g.fillText("Io sono Luca.", xB + 16, cy(2));

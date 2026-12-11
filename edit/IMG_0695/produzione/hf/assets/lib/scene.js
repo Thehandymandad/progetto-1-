@@ -3,7 +3,7 @@
 // Coordinate in px del riquadro (x da sinistra, y dall'alto), come nello storyboard.
 import * as THREE from "three";
 import { createStage, makeWindow, makeAppIcon, makeSpark, makeDust, makeRipple, makeCard, glowSprite, P, GW, GH, DIST } from "./stage.js";
-import { drawWA, drawClaude, drawExcel, drawWABubble, waBubbleRect, bubbleOutline, outlineAt, CL_RESP, XL, WA, C, FONT_UI, FONT, SERIF } from "./ui.js";
+import { drawWA, drawClaude, drawExcel, drawWABubble, waBubbleRect, bubbleOutline, outlineAt, CL_RESP, XL, WA, FS, C, FONT_UI, FONT, SERIF } from "./ui.js";
 
 // ------------------------------------------------------------------ tempo
 const cl = (x) => Math.min(1, Math.max(0, x));
@@ -109,6 +109,19 @@ function placeIcon(icon, pos, size, base, rx = 0, ry = 0, sq = 1) {
   icon.group.position.copy(pos); icon.group.scale.set(size / base * sq, size / base * (2 - sq), size / base * sq); icon.group.rotation.set(rx, ry, 0);
 }
 const V = (x, y, z = 0) => P(x, y, z);
+// opacità di un oggetto qualsiasi (ricorda l'opacità di partenza di ogni materiale)
+function fadeObj(obj, a) {
+  obj.traverse((o) => { const m = o.material; if (!m) return;
+    if (m.userData.fade0 == null) m.userData.fade0 = { op: m.opacity, tr: m.transparent };
+    const f0 = m.userData.fade0; const tr = a < 1 || f0.tr;
+    if (m.transparent !== tr) { m.transparent = tr; m.needsUpdate = true; }
+    m.opacity = f0.op * a; });
+}
+// riporta i materiali allo stato di partenza (da chiamare prima di chi ne governa l'opacità, es. setPool)
+function unfadeObj(obj) {
+  obj.traverse((o) => { const m = o.material; if (!m || m.userData.fade0 == null) return;
+    const f0 = m.userData.fade0; m.opacity = f0.op; if (m.transparent !== f0.tr) { m.transparent = f0.tr; m.needsUpdate = true; } delete m.userData.fade0; });
+}
 // A4: nessuna grafica sotto y 842 (anche nel rimbalzo d'apertura e nel galleggio). Proietta il bordo basso
 // della finestra (spessore compreso) con la camera attuale e, se sfora, la alza di quel tanto.
 function keepAbove(win, lim = 840) {
@@ -226,12 +239,18 @@ function renderAt(t) {
   // ================= CLAUDE =================
   const tOpenCL = W_.claude;
   const fc = float(t, 2.2);
-  let clS = 1, clC = [...CL_C], clA = 1, clX = 0;
+  let clS = 1, clC = [...CL_C], clA = 1, clX = 0, clZ = 0;
   if (t < tOpenCL + 0.6) { const q = spr(t, tOpenCL); clS = lerp(0.3, 1, q); clC = [lerp(560, clC[0], q), lerp(400, clC[1], q)]; }
-  // uscita (8,25, 0,3 s): si rimpicciolisce accelerando e scivola un poco a destra, sempre dentro il quadro (regola 5)
-  if (t >= W_.ora) { const k = prog(t, W_.ora, 0.3); clX = 110 * eio(k); clS = 1 - k * k * k; clA = k >= 1 ? 0 : 1; }
+  // G3-2 uscita (8,25–8,50, un solo movimento power2.in): scala 1 → 0,85, x +50 px, opacità 1 → 0,
+  // e da 8,25 sta DIETRO WhatsApp (spinta in profondità a z −260, con scala e posizione compensate: a schermo non salta)
+  if (t >= W_.ora) { const k = prog(t, W_.ora, 0.25), e = k * k; clX = 50 * e; clS = 1 - 0.15 * e; clA = 1 - e; clZ = -260; }
   cl_.group.visible = t >= tOpenCL && clA > 0.003;
-  setXf(cl_.group, clC[0] + clX, clC[1] + fc.dy, 0, Math.max(1e-4, clS * U_CL), fc.rx, fc.ry, 0);
+  let clF = 1, clPx = [clC[0] + clX, clC[1] + fc.dy];
+  if (clZ) { // compensazione prospettica rispetto all'asse della camera
+    const Dc = S.camera.position.z; clF = (Dc - clZ) / Dc;
+    clPx = [cam[0] + (clPx[0] - cam[0]) * clF, cam[1] + (clPx[1] - cam[1]) * clF];
+  }
+  setXf(cl_.group, clPx[0], clPx[1], clZ, Math.max(1e-4, clS * U_CL * clF), fc.rx, fc.ry, 0);
   keepAbove(cl_);
   cl_.setOpacity(t >= tOpenCL ? clA : 0);
   const cs = {};
@@ -257,11 +276,13 @@ function renderAt(t) {
     const big = V(560, lerp(660, 400, up) + 4 * Math.sin(t * 1.6), 40);
     const upS = lerp(0.45, 1, Math.min(1.05, up));
     const sq = press(t, 5.1);
+    unfadeObj(iCL.group);
     if (t < tOpenCL) placeIcon(iCL, big, 300 * upS, 300, -3 * D + 2 * D * Math.sin(t * 1.2), 2 * D * Math.sin(t * 0.9), sq);
-    else { const k = eio(prog(t, tOpenCL, 0.42)), dock = DOCK(cl_); placeIcon(iCL, big.clone().lerp(dock, k), lerp(300, 96 * clS * U_CL, k), 300, 0, 0, sq); }
+    else { const k = eio(prog(t, tOpenCL, 0.42)), dock = DOCK(cl_); placeIcon(iCL, big.clone().lerp(dock, k), lerp(300, 96 * clS * U_CL * clF, k), 300, 0, 0, sq); }
     // la visibilità va decisa DOPO placeIcon (che la imposta in base alla sola dimensione)
     iCL.group.visible = t >= W_.apri2 && t < W_.ora + 0.3;
     if (t >= W_.ora) iCL.group.visible = clA > 0.02;
+    if (t >= W_.ora) fadeObj(iCL.group, clA); // l'icona agganciata svanisce con la finestra
     iCL.sweep(null);
   }
   // onda di tocco (WhatsApp 0,45; Claude 5,10)
@@ -358,7 +379,7 @@ function renderAt(t) {
     xl.group.updateMatrixWorld(true);
     const b2 = toPx(W2(xl, XL.CW0 + XL.CWA + XL.CWB / 2, XL.TB + XL.HDR + XL.RH * 1.5, 30));
     // all'atterraggio il testo della copia combacia con quello della cella B2 (40 px = 44 px × 0,91), così il passaggio è pulito
-    const sEnd = U_XL * 40 / 44, CW = copy.bw + 60, textL = toPx(W2(xl, XL.CW0 + XL.CWA + 16, 0, 30))[0];
+    const sEnd = U_XL * FS.xl / FS.waBub, CW = copy.bw + 60, textL = toPx(W2(xl, XL.CW0 + XL.CWA + 16, 0, 30))[0];
     const xEnd = textL - sEnd * (24 + 26 - CW / 2);
     const k1 = eio(prog(t, 10.55, 0.18)), k2 = eio(prog(t, 10.7, W_.excel - 10.7 - 0.03)), kx = eio(prog(t, 10.92, 0.25));
     const x = lerp(lerp(op[0], wire.x, k1), xEnd, kx), y = lerp(op[1] + 60 * k1, b2[1] + 2, k2);
@@ -395,7 +416,8 @@ function hfBounds() {
     const pts = [];
     for (const x of [0, w.w]) for (const y of [0, w.h]) for (const z of [0, -w.depth]) pts.push(w.group.localToWorld(w.local(x, y, z)));
     const b = screenBox(pts), zf = DIST / S.camera.position.z, f = w.group.scale.x * zf; // ombra: in scala con finestra e zoom
-    out[k] = { slab: b.map((v) => +v.toFixed(1)), hull: [b[0] - SH_PAD.l * f, b[1] - SH_PAD.t * f, b[2] + SH_PAD.r * f, b[3] + SH_PAD.b * f].map((v) => +v.toFixed(1)) };
+    const px = w.group.scale.x * DIST / (S.camera.position.z - w.group.position.z); // px a schermo per 1 px di UI
+    out[k] = { px: +px.toFixed(4), slab: b.map((v) => +v.toFixed(1)), hull: [b[0] - SH_PAD.l * f, b[1] - SH_PAD.t * f, b[2] + SH_PAD.r * f, b[3] + SH_PAD.b * f].map((v) => +v.toFixed(1)) };
   }
   for (const [k, ic] of [["iWA", iWA], ["iCL", iCL], ["iXL", iXL]]) {
     if (!ic.group.visible) continue;
