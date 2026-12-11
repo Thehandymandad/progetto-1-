@@ -12,8 +12,10 @@ giudizio, e scrivi nella consegna cosa hai deciso e perché.
 
 ## Input
 - La clip grezza in `raw_footage/<clip>`.
-- La trascrizione parola per parola in `edit/transcripts/<clip>.json` (campo `words`: `text`, `start`, `end`).
-  Se manca, creala con `python3 -I pipeline/transcribe_local.py raw_footage/<clip> --edit-dir edit`.
+- Il primo passo di `editor_reel/run.sh raw_footage/<clip>` (senza file scene): trascrizione faster-whisper
+  (`work/<nome>/words.tsv`), tagli automatici delle pause (`work/<nome>/plan.json`, script `pipeline/plan.py`),
+  video tagliato `work/<nome>/cut.mov` e parole numerate `work/<nome>/parole.txt`. Il tuo lavoro è controllarli e
+  migliorarli.
 
 ## Cosa fai
 1. **Guarda la clip**: estrai fotogrammi con ffmpeg (uno ogni 0,5 s) e guardali, per vedere espressioni, occhi
@@ -32,10 +34,11 @@ giudizio, e scrivi nella consegna cosa hai deciso e perché.
 5. **Durata**: per un Reel il risultato ideale sta sotto i 30 s; non tagliare contenuto utile per accorciare.
 
 ## Consegna (in `edit/<clip>/produzione/`)
-- `edl.json`, nello stesso formato di `edit/<clip>/edl_reel_g030.json` (`sources`, `ranges` con `start`, `end`,
-  `quote`, `reason`), con una `reason` scritta da te per ogni taglio.
-- `01_montaggio.mp4`: anteprima del montaggio, solo tagli (nessuna grafica), 1080×1920, audio con crossfade di
-  20 ms a ogni giunta per evitare i "click" (usa `ffmpeg` con `afade` o il filtro `acrossfade`).
+- `editor_reel/work/<nome>/plan.json` corretto (stesso formato: `segs` = pezzi tenuti nel girato, `cuts`, `dur`,
+  `words` rimappate). Se cambi i segmenti, rigenera `cut.mov` con `python3 pipeline/cut.py` e le parole rimappate
+  (vedi `pipeline/plan_originale_video_luca.py` come esempio di tagli scelti a mano). Le correzioni dei nomi
+  (Claude, WhatsApp…) vanno in `rename` di scenes.json o in `RENAME` di plan.py.
+- `01_montaggio.mp4`: copia di `cut.mov` (solo tagli, nessuna grafica).
 - `01_montaggio.md`: tabella dei pezzi tenuti (inizio, fine, testo, motivo), elenco di cosa hai tolto e perché,
   le correzioni di trascrizione, la durata prima e dopo, i punti di jump cut. In fondo, **cosa vorresti dal
   regista** (es. "la frase chiave è X, lascia respirare").

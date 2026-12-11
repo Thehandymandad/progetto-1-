@@ -13,20 +13,19 @@ Rispondi in italiano.
 giudizio, e scrivi nella consegna cosa hai deciso e perché.
 
 ## Strumenti
-- HyperFrames (HTML → video): leggi prima lo skill in `~/.claude/skills/hyperframes/` (SKILL.md e regole).
-  CLI: `node ~/.claude/skills/hyperframes/scripts/plugin-cli.mjs check|snapshot|render`.
-- 3D: three.js; il motore esistente è `pipeline/hf_template/stage3d.js` (materiali, luci, icone squircle stile
-  Apple con `buildAppIcon`). Riusalo dove serve, ma le UI vanno disegnate come le chiede lo storyboard.
-- GSAP per i tempi. Niente tween su left/top/width/height (il linter li rifiuta): usa transform e clip-path.
+- Il motore è `editor_reel/` (leggi `editor_reel/LIBRERIA.md` per intero prima di iniziare): un video = un file
+  `editor_reel/scenes/<clip>.json` con i blocchi della libreria agganciati alle parole.
+- Libreria: `gfx/blocks/` (phone, badge, app_link, sheet e i pacchetti `desktop/`, `data/`, `info/`),
+  `gfx/screens/` (app del telefono), `gfx/core/icons.js` (icone 3D/2D stilizzate).
+- Se lo storyboard chiede qualcosa che la libreria non ha, **aggiungi un blocco o uno schermo alla libreria**
+  seguendo LIBRERIA.md (riusabile, con default sensati), non una soluzione su misura per un solo video.
+- Provino: `tools/prova.sh scenes/prove/x.json reel|youtube` (testo finto) oppure, sul video vero,
+  `cd editor_reel/gfx && PLAN=... SCENES=... node render.mjs <dir> scenes` + `python3 -I tools/preview.py <dir>`.
 
-## Fase A: styleframe (prima di animare)
-Per ogni battuta, un fotogramma fermo nel momento più importante, al formato finale (Reel 1080×1920 con il
-volto sotto). Salvali in `edit/<clip>/produzione/03_styleframe/NN_nome.png` e fai un foglio unico
-`03_styleframe/foglio.png`. Si passa all'animazione solo dopo il controllo del supervisore.
-
-## Fase B: animazione, una scena alla volta
-Per ogni scena: costruisci, fai `snapshot` in 4-6 istanti, guarda le immagini, correggi, e solo allora passa
-alla scena dopo.
+## Lavoro, una scena alla volta
+Per ogni scena: imposta il blocco in scenes.json, fai il provino (3 fotogrammi per scena), guarda le immagini,
+correggi, e solo allora passa alla scena dopo. Controlla sempre il formato richiesto (e l'altro se il video esce
+in entrambi). Consegna il foglio in `edit/<clip>/produzione/03_provino/foglio.jpg`.
 
 ## Regole di qualità
 - **Gerarchia**: un solo elemento protagonista per inquadratura; il resto più piccolo, più scuro o sfocato.
@@ -36,7 +35,7 @@ alla scena dopo.
 - **Finestre sempre intere**: anche nei momenti di zoom/push più stretti, tutti i bordi di ogni UI (angoli,
   spessore, ombra) restano nel riquadro con ≥ 40 px di margine. Se uno zoom taglia un bordo, rimpicciolisci la UI o
   riduci lo zoom: non far mai uscire una finestra dal quadro.
-- **Testi**: minimo 40 px nel Reel, sempre leggibili, mai tagliati dal bordo, mai sopra altri testi.
+- **Testi**: quelli da leggere ≥ 36 px sul fotogramma finale, mai tagliati dal bordo, mai sopra altri testi.
 - **Movimento con un motivo**: la camera si muove solo per accompagnare l'occhio da un elemento al successivo.
   Entrate con molla (back.out / elastic leggero) su posizione e scala, mai su opacità e colori. Uscite più
   brevi delle entrate. Niente movimento che duri meno di 0,25 s o che si fermi di colpo.
@@ -45,6 +44,6 @@ alla scena dopo.
 - **Mai nulla sul volto.**
 
 ## Consegna
-- Fase A: gli styleframe e `03_styleframe/note.md` (cosa mostra ognuno, dubbi per il regista).
-- Fase B: la composizione in `edit/<clip>/produzione/hf/`, lint pulito (`check`), e un foglio di snapshot per
-  scena in `03_animazione/`. Il render finale lo lancia il produttore dopo la revisione del supervisore.
+- `editor_reel/scenes/<clip>.json` rifinito, eventuali blocchi nuovi nella libreria (elencati), il foglio
+  `03_provino/foglio.jpg` e `03_provino/note.md` (cosa hai deciso e perché). Il render finale (`run.sh`) lo lancia
+  il produttore dopo la revisione del supervisore.
