@@ -1,18 +1,19 @@
 # Produzione video: la troupe, passo per passo
 
 Il video non lo fa più una sola persona in un colpo solo. Lo fa una troupe, e ogni ruolo ha un compito e un
-documento da consegnare. Tra un passo e l'altro c'è **l'approvazione dell'utente**: se il passo non va,
-si rifà quel passo, non tutto il video.
+documento da consegnare. **L'utente non deve toccare niente né scegliere niente**: ogni decisione la prende il
+ruolo che ne è responsabile, e tra un passo e l'altro il **supervisore** controlla il lavoro. Se un passo non
+supera il controllo, si rifà quel passo (al massimo 3 giri), non tutto il video. L'utente riceve il video finito.
 
 I ruoli sono definiti in `.claude/agents/`: Claude Code li carica come sotto-agenti, anche sul Mac.
 
-| # | Ruolo | Cosa fa | Consegna (in `edit/<clip>/produzione/`) | Porta |
+| # | Ruolo | Cosa fa | Consegna (in `edit/<clip>/produzione/`) | Controllo |
 |---|---|---|---|---|
-| 1 | **Montatore** (`montatore`) | Sceglie le parti buone, toglie pause, errori e ripetizioni, decide il ritmo dei tagli | `01_montaggio.md` + `edl.json` + anteprima `01_montaggio.mp4` | ✋ approvazione |
-| 2 | **Regista** (`regista`) | Capisce cosa si vuole comunicare e decide, frase per frase, **cosa vede lo spettatore e perché** | `02_regia.md` (storyboard) | ✋ approvazione |
-| 3 | **Motion designer** (`motion-designer`) | Disegna i fotogrammi chiave (styleframe) di ogni scena, poi li anima | `03_styleframe/*.png`, poi la composizione HyperFrames | ✋ styleframe, poi ✋ animatic |
-| 4 | **Fonico e colorista** (`fonico-colorista`) | Audio pulito a -14 LUFS, voce chiara, colore del girato | `04_audio_colore.md` | automatico |
-| 5 | **Supervisore** (`supervisore`) | Controlla ogni scena contro lo storyboard e le regole; respinge ciò che non va | `05_revisione.md` con voto e correzioni | ✋ consegna finale |
+| 1 | **Montatore** (`montatore`) | Sceglie le parti buone, toglie pause, errori e ripetizioni, decide il ritmo dei tagli | `01_montaggio.md` + `edl.json` + anteprima `01_montaggio.mp4` | supervisore |
+| 2 | **Regista** (`regista`) | Capisce cosa si vuole comunicare e decide, frase per frase, **cosa vede lo spettatore e perché** | `02_regia.md` (storyboard) | supervisore |
+| 3 | **Motion designer** (`motion-designer`) | Disegna i fotogrammi chiave (styleframe) di ogni scena, poi li anima | `03_styleframe/*.png`, poi la composizione HyperFrames | supervisore sugli styleframe, poi sull'animazione |
+| 4 | **Fonico e colorista** (`fonico-colorista`) | Audio pulito a -14 LUFS, voce chiara, colore del girato | `04_audio_colore.md` | supervisore |
+| 5 | **Supervisore** (`supervisore`) | Controlla ogni scena contro lo storyboard e le regole; respinge ciò che non va | `05_revisione.md` con voto e correzioni | il produttore consegna all'utente |
 
 ## Regole che valgono per tutti
 
@@ -31,5 +32,7 @@ I ruoli sono definiti in `.claude/agents/`: Claude Code li carica come sotto-age
 
 ## Come si lancia
 
-Si dice a Claude Code: "Produci `<clip>`". Claude fa da **produttore**: lancia un ruolo alla volta, ti mostra
-quello che il ruolo ha consegnato e aspetta il tuo ok prima del passo successivo.
+Si dice a Claude Code: "Produci `<clip>`". Claude fa da **produttore**: lancia un ruolo alla volta, fa controllare
+ogni consegna al supervisore, rimanda indietro ciò che non passa e alla fine consegna all'utente il video finito
+con un breve resoconto. Nessuna domanda all'utente: i dubbi li risolve il ruolo responsabile (il regista per il
+racconto, nomi e testi; il montatore per i tagli; il motion designer per l'aspetto).
