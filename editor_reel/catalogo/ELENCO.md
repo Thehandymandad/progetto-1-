@@ -1,7 +1,7 @@
 # Catalogo della libreria
 
 Generato da `tools/elenco.py`. Provini in `catalogo/provini/`, icone in `catalogo/icone.png`.
-Totale: 65 tra blocchi e schermi, 139 icone.
+Totale: 66 tra blocchi e schermi, 140 icone.
 
 
 ## Blocchi base (4)
@@ -11,9 +11,10 @@ Totale: 65 tra blocchi e schermi, 139 icone.
 - **phone**: BLOCCO "phone": telefono 3D che sale nel palco con un'app sullo schermo. scenes.json: { "block":"phone", "app":"whatsapp", "at":"WhatsApp", "keyboard":"scrivi", "type":"io..luca",
 - **sheet**: BLOCCO "sheet": foglio di calcolo 3D che si alza dal fondo del palco e si riempie riga per riga. { "block":"sheet", "at":"Excel", "lead":-0.08, "title":"Messaggi WhatsApp.xlsx", "cols":["A · Nome","B · Messaggio","C · Ora"], "rows":[["Luca","Io sono Luca","18:43"], …], "until":"end" }
 
-## Finestre desktop (2)
+## Finestre desktop (3)
 
 - **laptop**: BLOCCO "laptop": portatile 3D in alluminio che sale nel palco chiuso, apre lo schermo sulla cerniera e mostra uno schermo desktop a tutto schermo (con barra dei menu in alto). Stessi parametri del blocco "window" (app, type, text, send, reply, zoom, focus, cursor…), più:
+- **voice_command**: BLOCCO "voice_command": comandi a voce. La finestra del terminale della scena prima RESTA in scena (stessa app e stessi testi, senza stacco); davanti, in basso a destra, sale un microfono 3D con un'onda sonora che pulsa con la voce, e le parole dette volano nel riquadro di Claude Code dove diventano il comando scritto.
 - **window**: BLOCCO "window": finestra desktop stile macOS (lastra scura spessa, barra con semafori, ombra) con un'app animata. scenes.json: { "block":"window", "app":"terminal", "at":"terminale", "type":"npm..automazione", "text":"npm run automazione",
 
 ## Schermi desktop (blocco window/laptop, "app") (14)
@@ -31,7 +32,7 @@ Totale: 65 tra blocchi e schermi, 139 icone.
 - **mail**: Client email chiaro (stile Mail): barra laterale con cartelle, finestra "Nuovo messaggio" con A (chip del destinatario), Oggetto, testo che si scrive e allegato; "Invia" fa volare via il messaggio, compare nella cartella Inviati e un toast "Messaggio inviato".
 - **notion**: Pagina di appunti (stile Notion, generico): barra laterale chiara, copertina, icona, titolo che si scrive, proprietà (Stato che diventa "Completato"), checklist che compare e si spunta voce per voce. st: { space, pages:[…], text (titolo), items:[…], due, icon }   tempi: itemsAt, checksAt (parole) target: title, list
 - **sheet**: Foglio di calcolo desktop (stile Excel, verde #107C41): barra titolo verde, schede della barra multifunzione, barra della formula, griglia A/B/C e 1/2/3. Le righe si riempiono una a una, poi si scrive =SOMMA(...) nella cella del totale (con l'intervallo evidenziato) e all'Invio appare il totale.
-- **terminal**: Terminale (zsh scuro): prompt colorato, comando digitato, all'Invio l'output scorre riga per riga con un indicatore di lavoro, e l'ultima riga "✓ fatto" in verde. Poi torna il prompt. st: { dir, text (comando), output:[righe], login }   Prefissi output: "✓" verde, "!" giallo, "✗" rosso, "›" grigio.
+- **terminal**: Terminale (zsh scuro): prompt colorato, comando digitato, all'Invio l'output scorre riga per riga con un indicatore di lavoro, e l'ultima riga "✓ fatto" in verde. Poi torna il prompt. st: { cwd (cartella del prompt, es. "~/laser"), text (comando), output:[righe], login }
 
 ## Dati e grafici (12)
 
@@ -69,7 +70,7 @@ Totale: 65 tra blocchi e schermi, 139 icone.
 ## Schermi telefono (blocco phone, "app") (2)
 
 - **claude**: App Claude (tema chiaro crema): saluto, compositore, messaggio inviato, risposta in Lora che si scrive. st: { user, greeting, text, typeA, typeB, send, kbIn, reply, replyA, replyB }
-- **whatsapp**: Chat WhatsApp (tema scuro): contatto, tastiera, testo digitato, bolla inviata con spunte blu, risposta opzionale. st: { contact, avatar, clock, text, typeA, typeB, send, kbIn, reply, replyA, history:[{me,text,time}] }
+- **whatsapp**: Chat WhatsApp (tema scuro): contatto, tastiera, testo digitato, bolla inviata con spunte blu, risposta opzionale. st: { contact, avatar, clock, text, typeA, typeB, send, kbIn, reply, replyA, history:[{me,text,time}] } Per lo zoom del blocco phone scrive st.focusRect: il campo di scrittura mentre si digita, poi la bolla inviata.
 
 ## Altri schermi telefono (16)
 
@@ -90,6 +91,6 @@ Totale: 65 tra blocchi e schermi, 139 icone.
 - **telegram**: Telegram (tema chiaro): sfondo a gradiente con disegnini, bolle verdi/bianche con coda, spunte verdi, "sta scrivendo…" nell'intestazione, risposta che arriva con molla. st: { contact, avatar, avatarColor, text, reply, history:[{me,text,time}], clock }
 - **youtube_app**: App video in stile YouTube (tema scuro): player con miniatura e barra di avanzamento che scorre, titolo, canale con "Iscriviti" che diventa "Iscritto" (tocco), poi la campanella che suona e il toast. st: { title, channel, subs, views, thumb:'TESTO\nMINIATURA', sub (parola), bell (parola), progress:[0.18,0.32], duration:'9:47' }
 
-## Icone (139)
+## Icone (140)
 
-whatsapp, excel, sheets, word, docs, powerpoint, outlook, gmail, calendar, drive, notion, slack, telegram, instagram, youtube, tiktok, claude, chatgpt, gemini, ai, zapier, make, shopify, stripe, paypal, canva, figma, trello, github, discord, zoom, teams, linkedin, x, facebook, messages, mail, phone, facetime, notes, photos, maps, settings, appstore, safari, chrome, spotify, netflix, amazon, airbnb, email, chat, folder, file, pdf, image, video, chart, trend, pie, database, code, terminal, globe, lock, shield, key, bell, dollar, euro, money, card, cart, bag, tag, user, users, gear, link, cloud, upload, download, search, play, mic, camera, star, heart, rocket, lightning, clock, timer, robot, brain, sparkles, wand, bulb, target, trophy, check, cross, warning, info, home, pin, send, wifi, battery, calendar2, list, checklist, doc, table, api, webhook, flow, qr, fire, eye, thumb, gift, graduation, book, music, headphones, laptop, smartphone, printer, hourglass, percent, number1, question, exclaim, plus, refresh, sync, filter, sun, moon
+whatsapp, excel, sheets, word, docs, powerpoint, outlook, gmail, calendar, drive, notion, slack, telegram, instagram, youtube, tiktok, claude, chatgpt, gemini, ai, zapier, make, shopify, stripe, paypal, canva, figma, trello, github, discord, zoom, teams, linkedin, x, facebook, messages, mail, phone, facetime, notes, photos, maps, settings, appstore, safari, chrome, spotify, netflix, amazon, airbnb, email, chat, folder, file, pdf, image, video, chart, trend, pie, database, code, terminal, globe, lock, shield, key, bell, dollar, euro, money, card, cart, bag, tag, user, users, gear, link, cloud, upload, download, search, play, mic, camera, star, heart, rocket, lightning, laser, clock, timer, robot, brain, sparkles, wand, bulb, target, trophy, check, cross, warning, info, home, pin, send, wifi, battery, calendar2, list, checklist, doc, table, api, webhook, flow, qr, fire, eye, thumb, gift, graduation, book, music, headphones, laptop, smartphone, printer, hourglass, percent, number1, question, exclaim, plus, refresh, sync, filter, sun, moon

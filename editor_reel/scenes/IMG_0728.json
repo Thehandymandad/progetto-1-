@@ -1,5 +1,17 @@
 {
  "format": "youtube",
+ "audio": {
+  "voice_pre": "bandreject=f=2373:t=h:w=24,bandreject=f=2373:t=h:w=24,bandreject=f=4746:t=h:w=30,bandreject=f=4746:t=h:w=30"
+ },
+ "grade": {
+  "gain": [
+   0.96,
+   1.0,
+   1.07
+  ],
+  "exposure": 1.02,
+  "sat": 0.9
+ },
  "rename": {
   "cloud": "Claude",
   "code": "Code",
