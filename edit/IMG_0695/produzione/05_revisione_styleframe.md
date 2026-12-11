@@ -1,0 +1,157 @@
+# 05 - Revisione styleframe: IMG_0695 (fase A del motion designer)
+
+Materiale controllato: `03_styleframe/00…07*.png` (1080×1920, guardati a piena risoluzione e con ritagli
+ingranditi ×2–×4 di icone, bolle, spunte, filo, Excel, finestra parcheggiata), `foglio.png` (controllo a
+grandezza telefono), `note.md`, `src/shots.js` (posizioni camera), `02_regia.md`, `PRODUZIONE.md`,
+`readme_motion_style.txt` e fotogrammi di riferimento.
+
+Controlli misurati:
+- Banda didascalie y 850–940: in tutti i fotogrammi ci sono solo le didascalie (nessuna finestra, ombra o
+  bagliore). Bordi bassi della grafica: 01 y≈812, 03 y≈832, 06 y≈835, 07 y≈830. OK.
+- Volto: niente sopra il volto in nessun fotogramma. OK.
+- Testi da leggere ≥ 40 px: tutti rispettati ("Claude", "Messaggio", testi scritti 44 px, saluto serif 48 px,
+  "Messaggi WhatsApp.xlsx", "Ora/Messaggio", "9:41" e "Io sono Luca." in Excel 40 px). Sotto i 40 px solo
+  dettagli ammessi (lettere di colonna, numeri di riga, ora e spunte nella bolla).
+- Didascalie: testi, colori delle parole chiave e silenzi durante le citazioni come da storyboard.
+
+## Voti
+
+| Voce | Voto | In breve |
+|---|---|---|
+| Senso | 8 | Si capisce senza audio: WhatsApp → messaggio → Claude → "vieni con me" → riga di Excel. Punto debole: le spunte blu (unico gesto della battuta 3) sono troppo piccole. |
+| Fedeltà | 8 | Scostamenti dichiarati tutti giustificati e accettati. Manca il bagliore della scintilla in 06; inquadratura di 02 diversa dall'intento. |
+| Leggibilità | 8 | Tutti i testi ≥ 40 px, contrasti buoni, niente tagliato o sovrapposto. |
+| Movimento (implicito nelle composizioni) | 6 | Il filo del climax è lungo 138 px: la copia della bolla (456×96) non può "scendere lungo il filo" in modo leggibile. 02 lascia 250 px di palco vuoto. |
+| Qualità visiva | 6 | UI credibili e pulite, ma: logo WhatsApp sbagliato nell'icona, riflessi bruciati sulle icone, scintilla di Claude troppo "asterisco", difetto di sovrapposizione filo/scintilla, finestre che si leggono piatte (cornice bianca, nessuno spessore né ombra). |
+| Audio | n.v. | Non c'è audio negli styleframe. |
+
+## Verdetto: **DA RIFARE**
+
+Movimento e qualità visiva sotto 8. Volto e leggibilità sono a posto. Si rifanno solo le correzioni elencate
+sotto (non tutto il lavoro): impaginazione, testi, colori e UI delle app sono approvati.
+
+## Problemi e correzioni (tutte del **motion designer**)
+
+### Bloccanti
+
+**C1 · 07 climax, 11,40 s: filo troppo corto per la discesa.** Il filo va da y≈262 (fondo del contorno della
+bolla) a y≈400 (bordo alto di Excel): 138 px, meno di una volta e mezza l'altezza della bolla. In animazione la
+copia non "scende lungo il filo": passa da una finestra all'altra. Il climax si legge come due riquadri
+impilati e perde forza.
+Correzione:
+- Excel mostra le **righe 1–4** (non 1–5): finestra x 120–960, **y 462–830** (altezza ≈368 = bordo 10 +
+  barra del titolo 58 + intestazioni di colonna 40 + 4×62 + bordo 12). L'icona Excel agganciata scende di
+  conseguenza (angolo alto a sinistra a y≈447). Il filo diventa 278→462 = **184 px**.
+- Striscia WhatsApp invariata (y 34–278).
+- Per l'animazione (già da ora, così lo styleframe è coerente): la copia scende **scalata a 0,6** (≈274×58)
+  e torna a 1,0 mentre si trasforma nella riga 2.
+- Da comunicare al regista come scostamento: riga 5 tolta per dare spazio al gesto principale del video.
+
+**C2 · 07 climax: difetto filo/scintilla.** Dentro la scintilla si vede il filo come barra verticale più
+scura e più spessa (x≈662, y≈300–365): il filo passa sopra o attraverso la scintilla.
+Correzione: la scintilla si disegna **sopra** il filo; il filo si **interrompe** sotto la scintilla (spazio
+di raggio 20 px attorno al centro). Scintilla **72 px** (ora ≈60), raggi #D97757 con centro caldo #FFB27A,
+bagliore #FF9A4A radiale di raggio 90 px al 50%. Sul fondo scuro l'arancio terracotta piatto si spegne:
+ha bisogno di quel centro caldo per brillare.
+
+**C3 · 07 climax: due protagonisti.** A 11,40 il contorno neon della bolla in alto è acceso al 100% e
+attira l'occhio quanto la riga 2 di Excel. Decisione sul dubbio 2 del motion designer: il contorno resta
+acceso finché il filo si disegna e la copia parte (9,74–10,55), poi **scende al 40% di opacità tra 10,55 e
+10,85** e resta al 40% fino alla fine. Il filo resta al 100%. Nello styleframe 07: contorno al 40%.
+
+**C4 · 00/01/03/06/07: logo WhatsApp sbagliato nell'icona 3D.** La codina del fumetto è un tratto lungo e
+quasi orizzontale che esce di ≈60 px dal cerchio (punta a ≈1,4 R dal centro): si legge come una "Q" o una
+lente, non come WhatsApp.
+Correzione: la codina è un **cuneo corto** attaccato all'anello: base larga ≈0,45 R sull'anello tra 215° e
+245°, punta a (cx − 0,95 R, cy + 1,0 R), punta arrotondata raggio 6 px (su icona da 300 px), stesso spessore
+del tratto dell'anello. L'intero glifo (anello + codina) va **centrato** nello squircle: ora è spostato a
+destra.
+
+**C5 · Icone 3D (WhatsApp, Claude, Excel): materiale.**
+- WhatsApp 00: il riflesso in alto è una striscia bianca bruciata (≈12.500 pixel quasi bianchi nell'area
+  dell'icona, compreso il glifo), il fianco in basso è grigio-marrone (sembra sporco) e il profilo in basso a
+  sinistra ha un doppio contorno. Correzione: riflesso al massimo **85% di bianco**, larghezza ≤ 18% dell'icona,
+  sfumato ai bordi; fianco **verde scuro #0E7A3E → #0A5C2F** (non grigio); profilo a superellisse pulita
+  (n≈5), un solo contorno; ombra sotto rgba(0,0,0,.55) sfocata 30 px, spostata di 14 px in basso.
+- Claude 04/05: il riflesso cade sulla scintilla bianca e ne brucia i raggi in alto; il disco centrale la fa
+  sembrare una margherita. Correzione: riflesso spostato nel terzo destro o al 60%, mai sopra il glifo;
+  scintilla al 55% del lato dell'icona, **senza disco centrale**; fianco #A9502F, non rosa.
+- Excel 07: più opaca delle altre due. Correzione: stesso riflesso che scorre e stesso fianco smussato delle
+  altre (fianco #0B5A2F), così le tre icone sembrano della stessa famiglia.
+
+**C6 · Scintilla di Claude (04, 05, 06, 07, avatar, icona): troppo "asterisco".** 12 raggi quasi uguali
+(lunghezze 0,80–1,00) con disco centrale: è un asterisco generico, mentre è il filo conduttore del video.
+Correzione in `drawSpark`: lunghezze che alternano con più stacco (≈1,00 / 0,70, con ±8% di variazione
+casuale), raggi **assottigliati** verso la punta (larghi 0,16 r alla base, 0,09 r in punta, punta
+arrotondata), angoli con variazione ±4°, **niente disco centrale** (i raggi si incontrano al centro). Vale per
+tutte le occorrenze.
+
+**C7 · Finestre: lo spessore non si vede.** Le finestre si leggono come schermate piatte con una cornice
+bianca da 10 px; l'ombra sul palco quasi non c'è. Lo stile chiesto (`PRODUZIONE.md`, punto 3) è "materiali
+spessi e lucidi".
+Correzione (senza superare il galleggio di ±2°):
+- **Fianco inferiore visibile da 10–12 px** sotto ogni finestra (estrusione vista dal basso o finta
+  estrusione), sfumato da #E9DFD3 a #B98A66, con il filo di luce arancio dal basso (#FF9A4A al 35%) sullo
+  spigolo: è la luce del palco che lo fa leggere come spessore.
+- Spigolo alto: linea di luce speculare 2 px bianco al 90%, che sfuma verso gli angoli.
+- Una linea sottile rgba(0,0,0,.12) da 1 px tra la cornice e la faccia dell'UI.
+- Ombra di contatto sotto ogni finestra: ellisse rgba(0,0,0,.55), larga il 90% della finestra, sfocata 50 px,
+  spostata di 30 px in basso, oltre alla pozza di luce calda che c'è già. Deve restare sopra y 850.
+
+### Da correggere (non bloccanti da soli, ma vanno fatti in questo giro)
+
+**C8 · 02 "Io sono Luca.", 3,15 s: metà bassa del riquadro vuota.** Con camera [540, 715, ×1,25] la barra
+sta a y≈503 e sotto restano ≈250 px di palco nero (y 600–850), mentre in alto la finestra è tagliata.
+Correzione: stesso zoom ×1,25, camera **[540, 541, 1,25]**: barra di scrittura centrata a **y≈720**, bordo
+basso della finestra a y≈820 (comunque ≤ 840), in alto si vedono i disegnini della chat. Il testo scritto
+resta a 55 px effettivi.
+
+**C9 · 03 "fatto", 4,35 s: spunte blu troppo piccole.** Sono l'unico gesto della battuta ma sono larghe
+≈38 px con un tratto sottile, attaccate al "9:41". Sul telefono il passaggio grigio → blu quasi non si vede.
+Correzione: doppia spunta larga **44 px**, tratto 3,5 px, **8 px di spazio** dopo "9:41"; il pop deve
+arrivare davvero a ×1,4 come da storyboard (nello styleframe è a ×1,18, va bene per l'istante scelto); push
+della battuta da ×1,03 a **×1,08** con camera (585, 490): bordo basso della finestra ≤ 835, intestazione
+ancora in quadro. Il "9:41" resta a 34 px.
+
+**C10 · 06, 9,50 s: scintilla senza bagliore e attaccata alla barra.** La scintilla da 56 px è terracotta
+piatta, senza il bagliore #FF9A4A chiesto, e il suo bordo basso (y≈707) tocca il campo "Messaggio" (y≈708).
+Correzione: scintilla **64 px** con bagliore #FF9A4A radiale di raggio 2× al 45% (stesso trattamento di C2);
+bolla e contorno alzati di altri **14 px** (bolla y≈544–640), così tra scintilla e campo restano ≥ 7 px.
+
+**C11 · 06 e 07: il contorno neon taglia la codina della bolla.** In alto a destra la punta della codina
+esce dal contorno. Correzione: il contorno segue la **forma della bolla compresa la codina**, a 8 px di
+distanza, stesso raggio d'angolo + 8.
+
+## Decisioni sui dubbi del motion designer (`note.md`)
+
+1. **Distintivo della scintilla (8,43–9,03):** non sopra il ⋮ e senza togliere il ⋮ (l'UI deve restare vera).
+   La scintilla da 64 px si posa **a destra del nome "Claude"**, 24 px dopo l'ultima lettera, centrata sulla
+   riga del nome (y 105 nel riquadro). Non sull'avatar: l'avatar è già la scintilla bianca e due scintille
+   nello stesso punto creerebbero confusione quando a 9,08 parte verso la bolla. Va segnalato al regista come
+   scostamento di posizione (860,105 → accanto al nome).
+2. **Contorno neon nel climax:** vedi C3 (acceso fino a 10,55, poi al 40%).
+3. **La mano a 11,40:** accettata. È un gesto naturale nel girato, sta al bordo destro e non copre il volto;
+   con la scala 1,08 (sorgente x 40–1040) si vedrebbe comunque, e cambiare l'alternanza toccherebbe il
+   montaggio senza motivo. Nessuna correzione.
+4. **Velo scuro al 68% sulla finestra parcheggiata:** accettato. Il frammento "ono Luca." si legge ma non
+   compete con Claude.
+5. **Fotogramma 0 con la sola icona:** accettato, è la scelta dello storyboard (una cosa sola). Il frame 0 va
+   rifatto solo per C4/C5 (icona).
+
+## Approvato così com'è
+
+- Impaginazione dello schermo diviso, linea arancio, didascalie (dimensione, colori, banda, silenzi).
+- UI di WhatsApp (intestazione, avatar Claude confermato, disegnini, campo, microfono/freccia, fotocamera
+  che sparisce mentre si scrive), UI di Claude (barra, saluto serif, box con "+" e invio arancio, bolla
+  utente, "Rispondi a Claude…", nessuna risposta scritta), foglio Excel (angolo di selezione, intestazioni
+  B e 2 evidenziate, bordo di selezione con quadratino, "9:41" allineato a destra).
+- Scostamenti dichiarati in `note.md` (bolla 440–896, striscia y 34–278, righe 62 px, dettagli non testuali
+  delle app).
+- "Io" in Inter senza grazie, che somiglia a "lo": nessuna correzione. È lo stesso nelle app vere (Roboto,
+  SF), e un carattere diverso renderebbe le UI meno credibili.
+
+## Cosa consegnare nel prossimo giro
+
+Rifare **00, 01, 03, 06, 07** (icone e finestre per C4–C7, più C9–C11), **02** (C8), **04 e 05** (icona
+Claude C5, scintilla C6, spessore C7) e `foglio.png`. In `note.md` aggiungere una riga per ogni correzione
+Cn con quello che è stato fatto.
