@@ -160,7 +160,7 @@ function renderAt(t) {
   if (t < tOpenWA + 0.6) { const q = spr(t, tOpenWA); waS = lerp(0.3, 1, q); waC = [540, lerp(400, waC[1], q)]; }
   // parcheggio (4,57–4,84) e ritorno (8,25–8,75)
   // parcheggio: piccola e scura DIETRO la finestra di Claude, ne sporge a sinistra (sempre dentro il quadro)
-  const PARK = { c: [390, 440], z: -80, s: 0.5, ry: 8 * D, rz: -1 * D, dim: 0.68 };
+  const PARK = { c: [350, 440], z: -80, s: 0.5, ry: 8 * D, rz: -1 * D, dim: 0.68 };
   const pk = eio(prog(t, 4.57, 0.27)), back = spr(t, W_.ora, 13, 0.62), backDim = eio(prog(t, W_.ora, 0.5));
   if (t >= 4.57 && t < W_.ora) {
     waC = [lerp(waC[0], PARK.c[0], pk), lerp(waC[1], PARK.c[1], pk)]; waZ = PARK.z * pk; waS = lerp(1, PARK.s, pk); waRY = PARK.ry * pk; waRZ = PARK.rz * pk; waDim = PARK.dim * pk;
