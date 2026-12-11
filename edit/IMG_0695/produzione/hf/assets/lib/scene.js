@@ -50,15 +50,21 @@ const float = (t, ph) => ({ rx: 0.6 * D * Math.sin(t * 0.8 + ph), ry: 0.8 * D * 
 const canvas = document.getElementById("gl");
 const S = createStage(canvas);
 const dust = makeDust(26, 3); S.scene.add(dust);
-let wa, cl_, xl, iWA, iCL, iXL, rip, spark, copy, avGlow, pulse, wireA, wireB;
+let wa, cl_, xl, iWA, iCL, iXL, rip, spark, copy, avGlow, pulse, wireA, wireB, wireGlow;
 const WA_RECT = [150, 50, 930, 810], CL_RECT = [170, 50, 950, 810], XL_RECT = [120, 462, 960, 830], STRIP = [150, 34, 930, 278];
 const rc = (r) => [(r[0] + r[2]) / 2, (r[1] + r[3]) / 2];
 
-// filo al neon: segmento verticale stirabile (texture uniforme in verticale), con anima chiara e alone
-function makeSeg() {
+// filo al neon: segmento verticale stirabile (texture uniforme in verticale).
+// R2: due strati. "glow" = solo l'alone, continuo su tutto il filo (una mesh, mai interrotto);
+// "core" = linea piena + anima chiara, l'unica parte che si interrompe attorno alla scintilla.
+// Entrambe le texture sono trasparenti ai lati: nessun bordo di piano visibile.
+function makeSeg(kind = "core") {
   const c = document.createElement("canvas"); c.width = 320; c.height = 16; const g = c.getContext("2d");
   const lg = (stops) => { const gr = g.createLinearGradient(0, 0, 320, 0); stops.forEach(([o, col]) => gr.addColorStop(o, col)); return gr; };
-  g.fillStyle = lg([[0, "rgba(255,154,74,0)"], [0.32, "rgba(255,154,74,0.10)"], [0.44, "rgba(255,154,74,0.45)"], [0.482, "rgba(255,154,74,1)"], [0.5, "rgba(255,240,222,1)"], [0.518, "rgba(255,154,74,1)"], [0.56, "rgba(255,154,74,0.45)"], [0.68, "rgba(255,154,74,0.10)"], [1, "rgba(255,154,74,0)"]]);
+  const N = (a) => `rgba(255,154,74,${a})`;
+  g.fillStyle = kind === "glow"
+    ? lg([[0, N(0)], [0.32, N(0.10)], [0.44, N(0.42)], [0.47, N(0.6)], [0.5, N(0.62)], [0.53, N(0.6)], [0.56, N(0.42)], [0.68, N(0.10)], [1, N(0)]])
+    : lg([[0, N(0)], [0.455, N(0)], [0.482, N(1)], [0.5, "rgba(255,240,222,1)"], [0.518, N(1)], [0.545, N(0)], [1, N(0)]]);
   g.fillRect(0, 0, 320, 16);
   const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(160, 1), new THREE.MeshBasicMaterial({ map: tx, transparent: true, depthWrite: false, toneMapped: false }));
@@ -76,11 +82,12 @@ function build() {
   spark = makeSpark(72, { glowR: 90, glowA: 0.5 }); S.scene.add(spark.group);
   avGlow = glowSprite(new THREE.Color("#FF9A4A"), 150, 0); S.scene.add(avGlow);
   pulse = new THREE.Group(); const pc = glowSprite(new THREE.Color("#FFFFFF"), 34, 1), ph = glowSprite(new THREE.Color("#FF9A4A"), 130, 0.8); pc.position.z = 1; pulse.add(ph, pc); S.scene.add(pulse);
-  wireA = makeSeg(); wireB = makeSeg();
+  wireGlow = makeSeg("glow"); wireA = makeSeg(); wireB = makeSeg();
   // la copia della bolla (stessa grafica dell'originale)
   const g0 = document.createElement("canvas").getContext("2d");
   const b = waBubbleRect(g0, 0, 0, WA.BUB_H_C), CW = Math.ceil(-b.x) + 60, CH = WA.BUB_H_C + 30;
   copy = makeCard(CW, CH, (g) => drawWABubble(g, { x: 24, y: 12, w: -b.x, h: WA.BUB_H_C }, { ticks: "blue" }));
+  copy.group.traverse((o) => { o.renderOrder = 12; }); // R4: la copia del messaggio passa sempre sopra la scintilla (renderOrder 10/11)
   copy.bw = -b.x; S.scene.add(copy.group);
 }
 
@@ -219,9 +226,14 @@ function renderAt(t) {
   const cs = {};
   cs.phA = 1 - 0.5 * eio(prog(t, W_.scrivi2, 0.2));
   if (t >= W_.scrivi2 && t < W_.me[1] + 0.01) cs.cursor = t < W_.ciao[0] ? blink(t, W_.scrivi2) : true;
-  if (t >= W_.ciao[0] && t < 7.96) cs.typed = typed(t, CL_WORDS);
+  // R5: il testo resta nel box fino a 8,00, poi sale nella bolla; saluto e scintilla centrale svaniscono in 0,12 s da 7,96
+  // (≤ 25% già a 8,033, prima che la bolla arrivi alla loro altezza a 8,067)
+  if (t >= W_.ciao[0] && t < 8.0) cs.typed = typed(t, CL_WORDS);
   if (t >= 7.96) {
-    cs.sendP = +spr(t, 7.96, 14, 0.62).toFixed(4); cs.fadeP = +eio(prog(t, 7.96, 0.14)).toFixed(4); cs.boxP = +eio(prog(t, 7.96, 0.3)).toFixed(4);
+    cs.fadeP = +eio(prog(t, 7.96, 0.12)).toFixed(4); cs.boxP = +eio(prog(t, 7.96, 0.3)).toFixed(4);
+  }
+  if (t >= 8.0) {
+    cs.sendP = Math.max(0.0001, +spr(t, 8.0, 14, 0.62).toFixed(4)); // a 8,00 esatto il testo è già nella bolla (ferma), nessun fotogramma con il box vuoto
     cs.respA = +eout(prog(t, 8.04, 0.15)).toFixed(3); cs.respGlow = +(0.55 + 0.45 * Math.sin((t - 8.04) * 2 * Math.PI / 0.7)).toFixed(3);
     cs.respHide = t >= W_.ora; // a 8,25 la scintilla si stacca: da qui è l'oggetto 3D
   }
@@ -322,9 +334,10 @@ function renderAt(t) {
   if (wire) {
     const gy = sp ? toPx(sp.pos)[1] : null, R = 28;
     const z = 30;
+    wireGlow.set(wire.x, wire.y0, wire.y1, z - 1); // alone continuo, anche sotto la scintilla
     if (gy != null && gy > wire.y0 + R && gy < wire.y1 + R) { wireA.set(wire.x, wire.y0, Math.min(wire.y1, gy - R), z); wireB.set(wire.x, gy + R, wire.y1, z); }
     else { wireA.set(wire.x, wire.y0, wire.y1, z); wireB.set(0, 0, 0, z, 0); }
-  } else { wireA.set(0, 0, 0, 0, 0); wireB.set(0, 0, 0, 0, 0); }
+  } else { wireGlow.set(0, 0, 0, 0, 0); wireA.set(0, 0, 0, 0, 0); wireB.set(0, 0, 0, 0, 0); }
   if (sp) { spark.group.position.copy(sp.pos); spark.set(sp.size, sp.glowR, sp.glowA, 1); spark.spark.rotation.z = 0.15 * Math.sin(t * 1.3); }
   else spark.set(0, 1, 0, 0);
 
