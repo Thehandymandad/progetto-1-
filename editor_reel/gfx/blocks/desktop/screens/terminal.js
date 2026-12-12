@@ -92,7 +92,7 @@ function drawAsk(x, w, t, st) {
   x.save(); x.translate(B.x, B.y); x.scale(1, Math.max(0.01, k)); x.translate(-B.x, -B.y);
   x.fillStyle = '#1c1d22'; rr(x, B.x, B.y, B.w, B.h, 16); x.fill();
   x.strokeStyle = '#D97757'; x.globalAlpha = 0.85; x.lineWidth = 3; rr(x, B.x, B.y, B.w, B.h, 16); x.stroke(); x.globalAlpha = 1;
-  const n = st.askA == null ? st.ask.length : Math.round(clamp((t - st.askA) / (st.askB - st.askA)) * st.ask.length);
+  const n = st.askA == null ? st.ask.length : st.askN ? st.askN(t) : Math.round(clamp((t - st.askA) / (st.askB - st.askA)) * st.ask.length);
   const X0 = B.x + 30; let left = n, Y = B.y + 15 + LH / 2, cx = X0 + 44, cy = Y;
   text(x, '>', X0, Y, FS, '#9a9a9a', { weight: 700, fam: MONO });
   B.rows.forEach((row, i) => {

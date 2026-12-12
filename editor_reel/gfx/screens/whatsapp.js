@@ -16,14 +16,6 @@ export default {
     const hdrB = 100 + 90 * s;                          // fondo dell'intestazione
     x.fillStyle = '#0b141a'; x.fillRect(0, 0, w, h);
     x.fillStyle = 'rgba(255,255,255,0.035)'; for (let i = 0; i < 14; i++) for (let j = 0; j < 26; j++) { x.beginPath(); x.arc(20 + i * 45 + (j % 2) * 22, 140 + j * 45, 4 + ((i * 7 + j * 3) % 3), 0, 7); x.fill(); }
-    // data e avviso di crittografia (in alto nella chat)
-    const cy0 = hdrB + 30 * s;
-    x.font = `500 ${20 * s}px Inter`; const cw = x.measureText('OGGI').width + 64 * s;
-    x.fillStyle = '#182229'; rr(x, w / 2 - cw / 2, cy0, cw, 40 * s, 10 * s); x.fill(); x.fillStyle = '#8696a0'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('OGGI', w / 2, cy0 + 21 * s);
-    x.font = `400 ${19 * s}px Inter`; const nL = wrapLines(x, '🔒 I messaggi sono crittografati end-to-end.\nTocca per saperne di più.', w - 140 - 40 * s);
-    const nY = cy0 + 62 * s, nH = 22 * s + nL.length * 24 * s;
-    x.fillStyle = '#1a2a24'; rr(x, 70, nY, w - 140, nH, 12); x.fill(); x.fillStyle = '#ffd279';
-    nL.forEach((l, i) => x.fillText(l, w / 2, nY + 11 * s + 12 * s + i * 24 * s));
     const TXT = st.text || '';
     const typing = st.kbIn != null && t >= st.kbIn + 0.08 && t < st.send; const txt = typed(TXT, st.typeA, st.typeB, t);
     const kbk = st.kbIn == null ? 0 : eout(lin(t, st.kbIn, st.kbIn + 0.25)) * (1 - eout(lin(t, st.send + 0.01, st.send + 0.26)));
@@ -50,6 +42,21 @@ export default {
       const bh = 30 * s + L.length * bLh + 14 * s + (inline ? 0 : 26 * s);
       return { L, bw, bh };
     };
+    // data e avviso di crittografia (in alto nella chat)
+    const cy0 = hdrB + 30 * s;
+    x.font = `500 ${20 * s}px Inter`; const cw = x.measureText('OGGI').width + 64 * s;
+    const nY0 = cy0 + 62 * s, nm = Math.max(36, 70 - 45 * (s - 1));   // margini dell'avviso (più larghi col testo grande)
+    x.font = `400 ${19 * s}px Inter`; const nL0 = wrapLines(x, '🔒 I messaggi sono crittografati end-to-end.\nTocca per saperne di più.', w - 2 * nm - 40 * s);
+    // la chat scorre: se campo e bolle arrivano fin sotto l'avviso, data e avviso salgono (e passano sotto l'intestazione)
+    const sumB = bubbles.reduce((a, b) => a + (bubbleBox(b).bh + 14 * s) * Math.min(1, b.k ?? 1), 0);
+    const scroll = Math.max(0, nY0 + 22 * s + nL0.length * 24 * s + 16 * s - (barY - 30 * s - sumB));
+    x.save(); x.beginPath(); x.rect(0, hdrB, w, h - hdrB); x.clip(); x.translate(0, -scroll);
+    x.fillStyle = '#182229'; rr(x, w / 2 - cw / 2, cy0, cw, 40 * s, 10 * s); x.fill(); x.fillStyle = '#8696a0'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('OGGI', w / 2, cy0 + 21 * s);
+    x.font = `400 ${19 * s}px Inter`; const nL = wrapLines(x, '🔒 I messaggi sono crittografati end-to-end.\nTocca per saperne di più.', w - 2 * nm - 40 * s);
+    const nY = cy0 + 62 * s, nH = 22 * s + nL.length * 24 * s;
+    x.fillStyle = '#1a2a24'; rr(x, nm, nY, w - 2 * nm, nH, 12 * s); x.fill(); x.fillStyle = '#ffd279';
+    nL.forEach((l, i) => x.fillText(l, w / 2, nY + 11 * s + 12 * s + i * 24 * s));
+    x.restore();
     let by = barY - 30 * s; let sentR = null, replyR = null;
     x.save(); x.beginPath(); x.rect(0, hdrB, w, h - hdrB); x.clip();
     for (let i = bubbles.length - 1; i >= 0; i--) {

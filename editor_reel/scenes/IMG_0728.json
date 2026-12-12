@@ -90,7 +90,8 @@
    "text": "Il *software* per il nostro *laser*",
    "icon": "laser",
    "accent": "#FF5A4D",
-   "until": "utilizzeremo"
+   "until": "utilizzeremo",
+   "outLead": 0.32
   },
   {
    "block": "window",
@@ -121,7 +122,8 @@
    "zoomScale": 1.75,
    "until": "comanderemo",
    "zoomOut": "comanderemo",
-   "exit": 0
+   "exit": 0,
+   "lead": 0.02
   },
   {
    "block": "voice_command",
@@ -131,7 +133,7 @@
    "label": "Con la voce",
    "accent": "#F472B6",
    "until": "siete",
-   "outLead": 0.3
+   "outLead": 0.0
   },
   {
    "block": "emoji",
@@ -161,9 +163,7 @@
    "until": "end",
    "scale": 0.91,
    "zoom": "ciao",
-   "zoomOut": {
-    "t": 13.4
-   }
+   "zoomOut": "end"
   }
  ]
 }

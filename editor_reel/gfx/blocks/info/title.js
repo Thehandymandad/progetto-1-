@@ -59,9 +59,9 @@ export default {
         if (t < tEnd || last < tEnd) { draw(t); last = t; }
         const a = lin(t, t0, t0 + 0.45), out = eio(lin(t, c.tOut, c.t1));
         const base = 520 + H / 2 + 40;   // perno sul bordo basso della lastra
-        c.place(piv, 540, base + Math.sin(t * 1.7) * 6 + out * 700, 0);
+        c.place(piv, 540, base + Math.sin(t * 1.7) * 6 + out * 1150, 0);
         piv.rotation.set(mix(-Math.PI / 2, -0.08, back(a)) - out * 0.6, Math.sin(t * 0.9) * 0.04, 0); piv.scale.setScalar(c.S * mix(0.7, 1, eout(a)));
-        if (icon) { const b = lin(t, t0 + 0.4, t0 + 0.8); ig.visible = b > 0; c.place(ig, 540 - W / 2 + 40, 560 - H / 2 + 10 + Math.sin(t * 2) * 8 + out * 700, 90); ig.scale.setScalar(c.S * elastic(b)); ig.rotation.set(0.2, -0.5 + (1 - eout(b)) * 4 + 0.1 * Math.sin(t * 1.4), 0.12); }
+        if (icon) { const b = lin(t, t0 + 0.4, t0 + 0.8); ig.visible = b > 0; c.place(ig, 540 - W / 2 + 40, 560 - H / 2 + 10 + Math.sin(t * 2) * 8 + out * 1150, 90); ig.scale.setScalar(c.S * elastic(b)); ig.rotation.set(0.2, -0.5 + (1 - eout(b)) * 4 + 0.1 * Math.sin(t * 1.4), 0.12); }
         
       },
     };

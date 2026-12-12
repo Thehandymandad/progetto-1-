@@ -53,6 +53,12 @@ Il **colore del pannello** è l'`accent` della scena attiva.
 
 **Coordinate palco.** Ogni blocco ragiona in un riquadro canonico 1080x1040, cioè il pannello del reel. `(0,0)` è in alto a sinistra del pannello e il centro è `(540,520)`. Il layout lo mappa sul fotogramma: nel reel con scala 1, su YouTube con scala 0.84 (`c.S`). In questo modo **lo stesso blocco funziona in tutti e due i formati**.
 
+**Palco che segue il pannello.** Il motore disegna i blocchi di palco (`stage: true`) in due passaggi: prima i blocchi
+del palco, **spostati insieme al pannello** mentre entra o esce (`panelRect(L, k)`: in x su YouTube, in y nel reel) e
+**ritagliati sul pannello**; poi i blocchi `stage: false` (badge, emoji, lower_third) sopra il video, senza ritaglio.
+Così un blocco che parte insieme allo split non esce mai sul volto né sul video pieno. Nei blocchi non serve
+compensare: si ragiona sempre a split completo (`clipPanel` di `data/_kit.js` usa già il pannello a split completo).
+
 **Regole:**
 - **Mai sul volto.** I blocchi di palco stanno nel pannello. I blocchi sopra il volto (`stage:false`) vanno solo a lato, in alto, tramite `c.overlay()`.
 - **Finestre e telefoni sempre interi**, con almeno 40 px di margine dal bordo del pannello, anche durante i movimenti. Le parti 3D devono stare entro u 40..1040 e v 40..1000.
@@ -134,7 +140,13 @@ microfono al cursore, mentre nel riquadro si scrive `text`.
 Parametri: `say` (parole che volano, default quelle della scena), `text` (comando, default le parole di `say`),
 `window` (parametri della finestra, default quelli dell'ultima `window` del video), `enter` (`"none"` se continua una
 finestra: metti `"exit": 0` sulla scena `window` prima e `zoomOut` dopo la sua fine), `label`, `icon` (default `mic`),
-`micPos` [u,v], `accent`. Le parole atterrano prima dell'uscita (volo 0,3–0,5 s).
+`micPos` [u,v], `accent`, `group` (default 0.45: parole dette con inizi a meno di 0,45 s, max 3, volano insieme in una
+pastiglia, come una pagina di sottotitoli; `0` = una pastiglia per parola).
+Il comando si scrive **a pezzi**, uno per pastiglia: ogni pezzo parte quando la sua pastiglia arriva al cursore
+(volo 0,42 s la prima, 0,32 le altre) e l'ultimo finisce entro 0,15 s. La pastiglia atterra con il bordo sinistro sul
+cursore (sempre dopo l'ultimo carattere), quindi non copre mai il testo. Lascia almeno 0,5 s di comando fermo prima
+dell'uscita (in genere `until` sulla parola dopo con `"outLead": 0`). In uscita microfono, onda ed etichetta scendono
+insieme alla finestra (niente rimpicciolimento).
 
 ## 4. Schermi del telefono: `gfx/screens/more/<nome>.js`
 
@@ -175,6 +187,16 @@ Lo schermo indica cosa inquadrare scrivendo in `draw` `st.focusRect = [x, y, w, 
 `whatsapp` inquadra il campo di scrittura mentre si digita, poi segue la bolla inviata (e la risposta, se c'è); `home`
 passa quello dell'app che apre. Uno schermo senza `focusRect` usa il punto `[0.5, 0.8]`. Con lo zoom il canvas dello
 schermo è a doppia densità (resta nitido).
+
+**Testo grande (niente ritaglio).** Uno schermo che dichiara `textScale: true` (oggi `whatsapp`, e `home` quando apre
+WhatsApp tramite `textScaleOf`) durante lo zoom **non viene ritagliato**: il blocco gli passa `st.ts` (da 1 a
+`zoomScale`, default calcolato perché il testo del campo arrivi a `zoomText` px) e lo schermo si ridisegna più grande,
+come il "testo grande" di iOS: intestazione, campo, bolle e font crescono, il testo va a capo dentro lo schermo, il
+campo cresce in altezza, la tastiera resta larga quanto lo schermo (10 tasti interi per riga) e cresce solo in altezza,
+la chat scorre sotto l'intestazione. Nessun elemento è mai tagliato ai lati. Per i nuovi schermi conviene fare lo
+stesso (leggere `st.ts` e moltiplicare misure e font); senza `textScale` resta lo zoom a ritaglio.
+`"zoomOut": "end"` (o `false`) = resta zoomato fino alla fine (utile per chiudere il video sul messaggio grande).
+`keyboard(x, w, h, dark, tasto, ks)` / `keyboardAnim(…, t, ks)` in `core/ui.js`: `ks` = fattore d'altezza della tastiera.
 
 ## 5. Effetti sonori disponibili
 

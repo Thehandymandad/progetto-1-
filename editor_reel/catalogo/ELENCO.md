@@ -70,7 +70,7 @@ Totale: 66 tra blocchi e schermi, 140 icone.
 ## Schermi telefono (blocco phone, "app") (2)
 
 - **claude**: App Claude (tema chiaro crema): saluto, compositore, messaggio inviato, risposta in Lora che si scrive. st: { user, greeting, text, typeA, typeB, send, kbIn, reply, replyA, replyB }
-- **whatsapp**: Chat WhatsApp (tema scuro): contatto, tastiera, testo digitato, bolla inviata con spunte blu, risposta opzionale. st: { contact, avatar, clock, text, typeA, typeB, send, kbIn, reply, replyA, history:[{me,text,time}] } Per lo zoom del blocco phone scrive st.focusRect: il campo di scrittura mentre si digita, poi la bolla inviata.
+- **whatsapp**: Chat WhatsApp (tema scuro): contatto, tastiera, testo digitato, bolla inviata con spunte blu, risposta opzionale. st: { contact, avatar, clock, text, typeA, typeB, send, kbIn, reply, replyA, history:[{me,text,time}] } Testo grande (textScale): negli zoom del blocco phone st.ts > 1 e la schermata si RIDISEGNA più grande (come il
 
 ## Altri schermi telefono (16)
 
