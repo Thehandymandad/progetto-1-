@@ -45,11 +45,9 @@ Il riferimento alterna di continuo tre inquadrature. Noi ne usiamo tre, e la pri
 - **Titolo-cinema:** nome di un prodotto in grande, con bagliore e sottotitolo in corsivo. Il volto va nella schedina.
 - **Capitolo chiaro:** per staccare una sezione, fondo crema con testi scuri e accento, stessa grammatica.
 
-## 4. Didascalie
+## 4. Sottotitoli
 
-- PIENO: grandi, centrate, sotto il mento.
-- SCHEDA: piccole, sotto la scheda del volto, oppure nascoste se la tavola ripete già la parola.
-- SCHERMO: piccole in basso, oppure nascoste.
+**Su YouTube niente sottotitoli**, per richiesta dell'utente: contano solo i testi delle grafiche (tavole, titoli, UI). Il motore li spegne da solo nel formato youtube; si riaccendono solo per un video specifico con `"captions": {"show": true}`. Nel reel restano.
 
 ## 5. Regole della troupe che restano
 

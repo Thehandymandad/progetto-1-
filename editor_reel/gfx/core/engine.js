@@ -112,14 +112,18 @@ export async function start({ plan, scenes, format } = {}) {
   // si trasforma con continuità. Nel pieno le grandezze della scheda restano quelle dell'inquadratura vicina.
   const KEYS = ['a', 'cx', 'cy', 'cw', 'ch', 'cr', 'mx', 'my', 'ms', 'ax', 'ay', 'aw', 'ah', 'q'];
   const PIENO = { a: 0 };
-  function shotState(shot, side) {
+  // scala del palco in SCHERMO: per scena "shotScale", altrimenti per blocco (le finestre desktop sono larghe e basse,
+  // quindi si ingrandiscono di più del telefono, che è già alto quasi quanto il fotogramma)
+  const SCALE_SCHERMO = { window: 1.3, voice_command: 1.12, laptop: 1.2, desk: 1.15 };
+  const DY_SCHERMO = { voice_command: -70 };   // "shotY": il microfono e la sua scritta stanno sotto la finestra
+  function shotState(shot, side, scale, dy = 0) {
     if (shot === 'schermo') {
       const M = SH.mini, Q = SH.schermo, cx = W - M.m - M.w, cy = H - M.m - M.h, aw = cx - Q.gap - Q.edge;
-      return { a: 1, cx, cy, cw: M.w, ch: M.h, cr: M.r, ax: Q.edge, ay: 0, aw, ah: H, mx: Q.edge + aw / 2, my: H / 2, ms: Q.s, q: 0 };
+      return { a: 1, cx, cy, cw: M.w, ch: M.h, cr: M.r, ax: Q.edge, ay: 0, aw, ah: H, mx: Q.edge + aw / 2, my: H / 2 + dy, ms: scale ?? Q.s, q: 0 };
     }
     const C = SH.card, Q = SH.scheda, cx = side === 'right' ? W - C.m - C.w : C.m, cy = (H - C.h) / 2;
     const ax = side === 'right' ? Q.edge : cx + C.w + Q.gap, aw = side === 'right' ? cx - Q.gap - Q.edge : W - Q.edge - ax;
-    return { a: 1, cx, cy, cw: C.w, ch: C.h, cr: C.r, ax, ay: 0, aw, ah: H, mx: ax + aw / 2, my: H / 2, ms: Q.s, q: 1 };
+    return { a: 1, cx, cy, cw: C.w, ch: C.h, cr: C.r, ax, ay: 0, aw, ah: H, mx: ax + aw / 2, my: H / 2 + dy, ms: scale ?? Q.s, q: 1 };
   }
   const shotKF = []; const shotLog = [];
   if (SH) {
@@ -131,9 +135,11 @@ export async function start({ plan, scenes, format } = {}) {
         const shot = s.raw.shot === 'schermo' ? 'schermo' : 'scheda';
         if (s.raw.side === 'left' || s.raw.side === 'right') side = s.raw.side;
         else if (shot === 'scheda' && !side) side = lastSide === 'left' ? 'right' : 'left';
-        const key = shot === 'schermo' ? 'schermo' : shot + ':' + side;
+        const sc = typeof s.raw.shotScale === 'number' ? s.raw.shotScale : (shot === 'schermo' ? SCALE_SCHERMO[s.raw.block] : undefined);
+        const dy = typeof s.raw.shotY === 'number' ? s.raw.shotY : (shot === 'schermo' ? DY_SCHERMO[s.raw.block] ?? 0 : 0);
+        const key = (shot === 'schermo' ? 'schermo' : shot + ':' + side) + ':' + (sc ?? '') + ':' + dy;
         s.shot = shot; s.side = shot === 'scheda' ? side : null;
-        if (key !== prev) { const tk = Math.max(s.t0 - SH.lead, (shotKF[shotKF.length - 1]?.t ?? -9) + 0.05); shotKF.push({ t: tk, S: shotState(shot, side) }); prev = key; shotLog.push({ t: +tk.toFixed(3), shot, side: s.side, block: s.raw.block }); }
+        if (key !== prev) { const tk = Math.max(s.t0 - SH.lead, (shotKF[shotKF.length - 1]?.t ?? -9) + 0.05); shotKF.push({ t: tk, S: shotState(shot, side, sc, dy) }); prev = key; shotLog.push({ t: +tk.toFixed(3), shot, side: s.side, block: s.raw.block }); }
       }
       if (side) lastSide = side;
       shotKF.push({ t: b - 0.1, S: PIENO }); shotLog.push({ t: +(b - 0.1).toFixed(3), shot: 'pieno' });
@@ -195,7 +201,9 @@ export async function start({ plan, scenes, format } = {}) {
   }
   function drop(s) { const inst = live.get(s); if (!inst) return; inst.dispose?.(); scene.remove(inst.root); dispose(inst.root); live.delete(s); }
 
-  const caps = SC.captions === false ? () => { } : makeCaptions({
+  // YouTube: niente sottotitoli (contano solo i testi delle grafiche), salvo "captions": {"show": true} nel file scene.
+  const capsOff = SC.captions === false || (SH && !SC.captions?.show);
+  const caps = capsOff ? () => { } : makeCaptions({
     words: WORDS, layout: L, brand, hidden: hiddenCaps,
     quote: new Set([...quotes, ...((SC.captions?.quote || []).flatMap(r => { const sp = api.span(r, 0); const a = []; if (sp) for (let k = sp[2]; k <= sp[3]; k++) a.push(k); return a; }))]),
     pages: SC.captions?.pages || autoPages(WORDS, quotes, SC.captions?.maxChars || L.captions.maxChars, SC.captions?.maxWords || 4),
@@ -223,6 +231,8 @@ export async function start({ plan, scenes, format } = {}) {
     camera.position.x = Math.sin(t * 0.7) * 30 * drift; camera.position.y = Math.cos(t * 0.5) * 20 * drift;
     camera.lookAt(camera.position.x * 0.5, camera.position.y * 0.5, 0);
     octx.clearRect(0, 0, W, H);
+    // fotogramma vuoto (niente scene, niente sottotitoli, volto pieno): render.mjs non lo disegna né lo salva
+    window.FRAME_EMPTY = capsOff && active.length === 0 && (SH ? !(shotAt(t).a > 0) : !(k > 0));
     if (SH) return renderShots(t, k, active);
     drawStage(octx, L, t, k, accentAt(t));
     // Due passaggi. 1) blocchi del palco (stage:true): seguono il pannello mentre entra/esce (traslati di quanto il

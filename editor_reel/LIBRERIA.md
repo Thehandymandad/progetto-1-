@@ -239,3 +239,10 @@ non con `destination-out`.
 Il file di prova contiene `"script": "testo finto…"`, che sostituisce la trascrizione (una parola ogni 0.32 s). Il comando produce `work/prove/x_<formato>/foglio.jpg`, un provino con 3 fotogrammi per scena. Con `all` produce anche il video di prova con gli effetti.
 
 **Controllare sempre il provino in tutti e due i formati** prima di dire che un blocco è pronto.
+
+## Inquadrature YouTube: regolazioni per scena
+
+- `"shot": "scheda" | "schermo"` e `"side": "left" | "right"`: vedi `STILE.md`.
+- `"shotScale"`: scala del palco nell'inquadratura. I default in SCHERMO dipendono dal blocco: `window` 1.3, `voice_command` 1.12, `laptop` 1.2, `desk` 1.15, il resto 1.0.
+- `"shotY"`: spostamento verticale del palco in px. Default `voice_command` -70, perché microfono e scritta stanno sotto la finestra.
+- YouTube non ha sottotitoli: si riaccendono con `"captions": {"show": true}`. I fotogrammi senza niente di visibile (volto pieno) non passano per il PNG (`window.FRAME_EMPTY`).

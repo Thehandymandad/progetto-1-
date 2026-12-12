@@ -28,14 +28,15 @@ else if (ts[0] === 'scenes') { // 3 fotogrammi per scena: appena entrata, a met�
   const set = new Set(); for (const s of info.scenes) for (const t of [s.t0 + 0.5, (s.t0 + s.tOut) / 2, s.tOut - 0.05]) if (t > 0 && t < info.dur) set.add(Math.round(t * FPS));
   frames = [...set].sort((a, b) => a - b); }
 else frames = ts.map(s => Math.round(parseFloat(s) * FPS));
-const ks = {}, cams = {}; const t0 = Date.now();
+const ks = {}, cams = {}; const t0 = Date.now(); let empty = 0;
 // Fotogrammi divisi in blocchi contigui tra più pagine (WORKERS, default = core disponibili, max 6):
 // il motore è una funzione pura del tempo, quindi ogni pagina può partire da metà video.
 const NW = Math.max(1, Math.min(+(process.env.WORKERS || os.cpus().length), 6, Math.ceil(frames.length / 30)));
 const shot = async (pg, f) => {
-  const r = await pg.evaluate(t => { const k = window.renderFrame(t); return [k, document.getElementById('out').toDataURL('image/png'), window.CAM || null]; }, f / FPS);
+  // un fotogramma vuoto (window.FRAME_EMPTY) non si codifica in PNG: comp.py lo tratta come senza grafica
+  const r = await pg.evaluate(t => { const k = window.renderFrame(t); return [k, window.FRAME_EMPTY ? null : document.getElementById('out').toDataURL('image/png'), window.CAM || null]; }, f / FPS);
   ks[f] = r[0]; if (r[2]) cams[f] = r[2];
-  fs.writeFileSync(`${outDir}/${String(f).padStart(5, '0')}.png`, Buffer.from(r[1].split(',')[1], 'base64'));
+  if (r[1]) fs.writeFileSync(`${outDir}/${String(f).padStart(5, '0')}.png`, Buffer.from(r[1].split(',')[1], 'base64')); else empty++;
 };
 const openPage = async () => {
   const ctx = await b.newContext({ viewport: { width: 1920, height: 1920 } }); const pg = await ctx.newPage();
@@ -53,5 +54,5 @@ await Promise.all([...Array(NW).keys()].map(async w => {
 }));
 fs.writeFileSync(`${outDir}/k.json`, JSON.stringify(ks));
 if (Object.keys(cams).length) fs.writeFileSync(`${outDir}/cam.json`, JSON.stringify(cams));
-console.log('frames', frames.length, 'sec', (Date.now() - t0) / 1000, 'errori', errors);
+console.log('frames', frames.length, 'vuoti', empty, 'sec', (Date.now() - t0) / 1000, 'errori', errors);
 await b.close();
