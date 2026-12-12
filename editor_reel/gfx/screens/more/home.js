@@ -19,6 +19,8 @@ const label = n => LABEL[n] || n.charAt(0).toUpperCase() + n.slice(1);
 
 export default {
   name: 'home', dark: true, accent: '#7C8CFF',
+  // testo grande negli zoom: vale se lo supporta l'app che si apre (st.ts passa allo schermo aperto)
+  textScaleOf: st => !!st.target?.textScale,
   prepare(c, s, r, st) {
     st.open = iconName(r.open || 'whatsapp');
     st.apps = (r.apps || APPS).map(iconName).slice(0, 16); st.dock = (r.dock || DOCK).map(iconName).slice(0, 4);
@@ -47,7 +49,7 @@ export default {
     }
     if (t >= st.tFull) {
       const a = eout(lin(t, st.tFull, st.tFull + 0.25));
-      if (st.target) { x.save(); x.globalAlpha = a; st.target.draw(x, w, h, t, st.sub); x.restore(); st.focusRect = st.sub.focusRect; }
+      if (st.target) { st.sub.ts = st.ts; x.save(); x.globalAlpha = a; st.target.draw(x, w, h, t, st.sub); x.restore(); st.focusRect = st.sub.focusRect; }
     }
   },
 };

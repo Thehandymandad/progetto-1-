@@ -67,7 +67,9 @@ export function proj(c, obj, lx = 0, ly = 0, lz = 0) {
   return [(_v.x + 1) / 2 * c.L.W, (1 - _v.y) / 2 * c.L.H];
 }
 // limita il disegno 2D al pannello (così nulla finisce sul volto durante l'apertura dello split)
-export function clipPanel(x, c, k) { const P = panelRect(c.L, k); x.beginPath(); x.roundRect(P.x, P.y, P.w, P.h + 60, P.r); x.clip(); }
+// il motore disegna già i blocchi del palco traslati con il pannello e ritagliati su di esso: qui basta il pannello a
+// split completo (nelle coordinate traslate coincide con il pannello vero anche mentre entra o esce)
+export function clipPanel(x, c, k) { const P = panelRect(c.L, 1); x.beginPath(); x.roundRect(P.x, P.y, P.w, P.h + 60, P.r); x.clip(); }
 // testo con ombra morbida e bagliore opzionale
 export function txt(x, s, X, Y, size, o = {}) {
   const { color = '#fff', weight = 900, family = 'Montserrat', align = 'center', base = 'middle', glow = null, shadow = 0.55, maxW = 0, sc = 1, box = null } = o;

@@ -9,6 +9,8 @@
 //        fotogramma. zoomOut = parola/{t} in cui torna indietro (default: 0.5 s prima dell'uscita).
 //        focus = [fx,fy] 0..1 per un punto fisso (default: la zona indicata dallo schermo), zoomScale = ingrandimento
 //        massimo dello schermo (default: calcolato da zoomText), zoomPhone = scala del telefono durante lo zoom.
+//        Schermi con testo grande (textScale: whatsapp, e home quando apre whatsapp): niente ritaglio, la schermata
+//        si ridisegna più grande (st.ts da 1 a zoomScale). zoomOut: "end" (o false) = resta zoomato fino alla fine.
 import { lin, eout, eio, back, mix, clamp } from '../core/util.js';
 import { makePhone, PHONE } from '../core/devices.js';
 import { SCREENS } from '../screens/index.js';
@@ -43,7 +45,7 @@ export default {
       const zs = c.span(r.zoom, s.at?.i);
       if (zs) {
         st.zA = zs[0] - 0.1;
-        const out = r.zoomOut != null ? st.at(r.zoomOut, null) : null;
+        const out = r.zoomOut === 'end' || r.zoomOut === false ? Infinity : r.zoomOut != null ? st.at(r.zoomOut, null) : null;
         st.zB = out ?? (typeof r.zoom === 'string' && r.zoom.includes('..') ? zs[1] : s.tOut - 0.5);
         st.zB = Math.max(st.zB, st.zA + 0.8);
         c.sfx('swoosh', st.zA, 0.45);
@@ -63,11 +65,16 @@ export default {
     const pxPerCanvas = (P.SW / P.w) * scZ * c.S;                           // px del fotogramma per px dello schermo
     const Zmax = r.zoomScale ?? Math.max(1, (r.zoomText ?? 38) / ((st.focusFont ?? 30) * pxPerCanvas));
     const zkAt = t => (zoomed ? eio(lin(t, st.zA, st.zA + 0.55)) * (1 - eio(lin(t, st.zB, st.zB + 0.5))) : 0);
+    // testo grande: se lo schermo lo sa fare (textScale), invece di ritagliare lo ridisegna più grande (st.ts),
+    // così nessun elemento è tagliato ai lati; ts è calcolato perché il testo del campo (31 px) arrivi a zoomText px
+    const bigText = !Array.isArray(r.focus) && (scr.textScale || scr.textScaleOf?.(st));
+    const TS = r.zoomScale ?? Math.max(1, (r.zoomText ?? 38) / (31 * pxPerCanvas));
     return {
       update(t) {
         const zk = zkAt(t), fl = 1 - zk * 0.88;
         const x = P.ctx;
-        if (zk > 0.001) {
+        if (bigText) { st.ts = mix(1, TS, zk); scr.draw(x, P.w, P.h, t, st); }
+        else if (zk > 0.001) {
           // 1° passaggio: lo schermo dice dove sta il messaggio (st.focusRect), 2° passaggio: ingrandito lì
           st.focusRect = null; scr.draw(x, P.w, P.h, t, st);
           let Z = Zmax, cx = P.w / 2, cy = P.h * 0.8; const R = Array.isArray(r.focus) ? null : st.focusRect;

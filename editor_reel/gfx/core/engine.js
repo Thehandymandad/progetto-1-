@@ -6,7 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { lin, eio, hexRgb, mix, dispose } from './util.js';
 import { makeLayout, STAGE_W, STAGE_H } from './layouts.js';
 import { makeCaptions, autoPages, BRAND } from './captions.js';
-import { drawStage } from './stage.js';
+import { drawStage, panelRect } from './stage.js';
 import { BLOCKS } from '../blocks/index.js';
 
 const FONTS = ['900 100px Montserrat', '400 30px Lora', '500 30px Lora', '400 30px Inter', '500 30px Inter', '600 30px Inter', '700 30px Inter', '800 30px Inter', '900 30px Inter', '400 30px "JetBrains Mono"', '700 30px "JetBrains Mono"'];
@@ -158,9 +158,26 @@ export async function start({ plan, scenes, format } = {}) {
     camera.lookAt(camera.position.x * 0.5, camera.position.y * 0.5, 0);
     octx.clearRect(0, 0, W, H);
     drawStage(octx, L, t, k, accentAt(t));
-    for (const i of active) i.under?.(octx, t, k);          // 2D sotto il 3D
-    if (active.length) { renderer.render(scene, camera); octx.drawImage(glc, 0, 0); }
-    for (const i of active) i.over?.(octx, t, k);           // 2D sopra il 3D
+    // Due passaggi. 1) blocchi del palco (stage:true): seguono il pannello mentre entra/esce (traslati di quanto il
+    // pannello non è ancora arrivato) e sono ritagliati sul pannello, così non escono mai sul volto né sul video pieno.
+    // 2) blocchi sopra il video (stage:false: badge, emoji, lower_third): senza ritaglio, sopra a tutto.
+    const onStage = i => i.c.s.stage, nStage = active.filter(onStage).length;
+    if (nStage) {
+      const P = panelRect(L, k);
+      const [ox, oy] = L.side === 'bottom' ? [0, P.y - L.stage.y] : [P.x + P.w - (L.stage.x + L.stage.w), 0];
+      octx.save(); octx.beginPath(); octx.roundRect(P.x, P.y, P.w, P.h, P.r); octx.clip(); octx.translate(ox, oy);
+      for (const i of active) if (onStage(i)) i.under?.(octx, t, k);          // 2D sotto il 3D
+      for (const i of active) i.root.visible = onStage(i);
+      renderer.render(scene, camera); octx.drawImage(glc, 0, 0);
+      for (const i of active) if (onStage(i)) i.over?.(octx, t, k);           // 2D sopra il 3D
+      octx.restore();
+    }
+    if (nStage < active.length) {
+      for (const i of active) i.root.visible = !onStage(i);
+      renderer.render(scene, camera); octx.drawImage(glc, 0, 0);
+      for (const i of active) if (!onStage(i)) { i.under?.(octx, t, k); i.over?.(octx, t, k); }
+    }
+    for (const i of active) i.root.visible = true;
     for (const f of flashes) { const a = t > f.t ? 1 - lin(t, f.t, f.t + f.d) : 0; if (a > 0) { const [r, g, b] = hexRgb(f.color); octx.fillStyle = `rgba(${r},${g},${b},${f.amount * a})`; octx.fillRect(0, 0, W, H); } }
     caps(octx, t, k);
     return k;

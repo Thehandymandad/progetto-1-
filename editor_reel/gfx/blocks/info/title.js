@@ -43,8 +43,9 @@ export default {
       rowsW.forEach(row => {
         const rw = row.reduce((a, wd) => a + x.measureText(wd.w).width, 0) + x.measureText(' ').width * (row.length - 1); let cx = W / 2 - rw / 2; const cy = y + fs * 0.56;
         row.forEach(wd => {
+          // molla con il rimbalzo limitato: la parola non supera mai il suo spazio (niente "ILSOFTWARE" mentre entra)
           const ww = x.measureText(wd.w).width; const k = lin(t, t0 + 0.25 + wi * 0.07, t0 + 0.45 + wi * 0.07); wi++;
-          if (k > 0) { x.save(); x.translate(cx + ww / 2, cy + (1 - eout(k)) * 30); const sc = back(k); x.scale(sc, sc); x.fillStyle = wd.key ? acc : '#ffffff'; if (wd.key) { x.shadowColor = acc; x.shadowBlur = 24; } x.fillText(wd.w, -ww / 2, 0); x.restore(); }
+          if (k > 0) { x.save(); x.translate(cx + ww / 2, cy + (1 - eout(k)) * 30); const sc = mix(eout(k), back(k), Math.min(1, 6 * x.measureText(' ').width / ww)); x.scale(sc, sc); x.fillStyle = wd.key ? acc : '#ffffff'; if (wd.key) { x.shadowColor = acc; x.shadowBlur = 24; } x.fillText(wd.w, -ww / 2, 0); x.restore(); }
           cx += ww + x.measureText(' ').width;
         });
         y += fs * 1.06;
