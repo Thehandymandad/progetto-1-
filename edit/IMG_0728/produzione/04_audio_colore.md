@@ -27,6 +27,12 @@ Il motore grafico non l'ho toccato (`gfx/`, `scenes/`). Le due chiavi da aggiung
 
 Obiettivi rispettati: -14/-15 LUFS e true peak ≤ -1,5 dBTP (resta 1,5 dB di margine per l'AAC).
 
+**Correzione (giro 2, vedi `04_audio_giro2.md`).** Le due righe "Mix" qui sopra sono state misurate su un mix
+**difettoso**: nel grafo unico di `run.sh` il `loudnorm` della voce perdeva gli ultimi ~3 s, e con lui la base in
+ducking. Sul render di IMG_0728 mancavano la voce e la base da 11,5 s ("ciao, come stai") e c'era silenzio digitale
+da 13,03 s. Il mix ora è in due passaggi (`pipeline/mix.sh`). Misure vere del mix corretto: **-14,9 LUFS**, LRA 3,6 LU,
+**true peak -3,0 dBTP**. La riga "Solo voce" (-15,4 LUFS, -1,5 dBTP) era giusta e non cambia.
+
 **Rumore nelle pause** (RMS in dBFS sulla sola voce dopo la catena; le pause prese dai tempi delle parole in
 `plan.json`, 40 ms dentro ogni bordo):
 
@@ -55,10 +61,14 @@ Il bip sporge rispetto al fondo vicino di 53 dB nel girato e di 7 dB dopo i notc
   0,0007 e 0,0020, contro 0,07 tipico nel parlato. Le giunte cadono nel silenzio e `cut.py` ci mette già un fade di
   12/15 ms. Un crossfade da 20 ms non servirebbe a niente.
 - **Sincronia:** i notch spostano l'audio di 7 campioni (0,15 ms), cioè di niente. Nota per tutti i video:
-  `alimiter`, alla fine del mix di `run.sh`, ritarda l'audio di 240 campioni (5 ms). È impercettibile e non l'ho
+  `alimiter`, alla fine del mix (ora in `pipeline/mix.sh`), ritarda l'audio di 240 campioni (5 ms). È impercettibile e non l'ho
   toccato.
-- **Musica sotto la voce:** con `MUSIC=0.16` la base, mentre lui parla, sta in media **34,5 dB sotto la voce**
-  (minimo 14 dB). Risale a circa -38 dBFS solo nel fermo immagine finale. Gli effetti stanno circa 21 dB sotto la
+- **Musica sotto la voce:** con `MUSIC=0.16` la base, mentre lui parla, sta in media **circa 37 dB sotto la voce**
+  (finestre da 100 ms con voce sopra -25 dBFS; minimo 9 dB, solo sugli attacchi delle parole, prima che il ducking
+  intervenga). ~~Risale a circa -38 dBFS solo nel fermo immagine finale.~~ **Corretto al giro 2:** sul primo render
+  la base nel fermo non c'era affatto (spariva a 11,5 s, silenzio digitale da 13,03 s). Con il mix in due passaggi la
+  base risale a **-31,6 dBFS** RMS nel fermo (13,05-13,90 s; da -40 a -27 dBFS su finestre da 100 ms) e poi sfuma in
+  0,6 s fino alla fine del video (14,50 s). Gli effetti stanno circa 21 dB sotto la
   voce. È lo stesso equilibrio del motore (sul reel IMG_0695 la base è ancora più bassa), quindi **lascio 0.16**.
 
 ### Catene provate e scartate
@@ -120,8 +130,10 @@ tocca solo il girato. Ho controllato anche il banding sul muro con il contrasto 
 prima (195 contro 193), si vede solo la grana del muro.
 
 ## File toccati
-- `editor_reel/run.sh`: la catena della voce, il volume della base e il grade si possono regolare per video. **Senza
-  chiavi la stringa ffmpeg è identica a prima** (controllato con `scenes/IMG_0695.json`).
+- `editor_reel/run.sh`: la catena della voce, il volume della base e il grade si possono regolare per video.
+  **Senza chiavi la catena della voce è identica a prima** (controllato con `scenes/IMG_0695.json`). Giro 2: catena
+  della voce e mix sono passati in `editor_reel/pipeline/mix.sh`, chiamato da `run.sh`; il grafo del mix è cambiato
+  (due passaggi, dissolvenza della base) per tutti i video.
 - `editor_reel/pipeline/comp.py`: legge la variabile `GRADE` (gain, exposure, sat, hdr) e converte i girati HDR.
   **Su un girato SDR senza GRADE il risultato è identico byte per byte**: controllato su IMG_0695, quattro
   fotogrammi, `cmp` uguale.

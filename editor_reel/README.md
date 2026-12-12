@@ -28,7 +28,8 @@ Esempio completo: `scenes/IMG_0695.json` rifà il reel "WhatsApp → Claude → 
 | 5 | `gfx/` + `render.mjs` | Motore three.js in Chromium headless (`gfx/core/engine.js`): PNG trasparenti + `sfx.json` |
 | 6 | `pipeline/comp.py` | Color grade + vignetta, zoom a ogni stacco, sposta il volto nello split, sovrappone le grafiche |
 | 7 | `pipeline/audio.py` | Effetti sonori dagli eventi di `sfx.json` + base musicale originale |
-| 8 | `run.sh` | Mix voce + musica in ducking + effetti, encode finale |
+| 8 | `pipeline/mix.sh` | Mix in due passaggi: voce trattata (`voice.wav`), poi musica in ducking (dissolvenza 0,6 s in coda) + effetti; si prova da solo |
+| 9 | `run.sh` | Encode finale (video + `mix.wav`) |
 
 ## Formati
 - **reel** 9:16: pannello dal basso, volto sopra (come il tuo video).
