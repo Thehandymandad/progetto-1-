@@ -1,4 +1,4 @@
-# Script: "Ho creato un editor video automatico con Claude Code"
+# Script: "Registro sabato sera, esce domenica mattina: il mio editor automatico con Claude Code"
 
 **Durata stimata:** 8,5-10 minuti, letto con calma (~1.350 parole, a 135-160 parole al minuto).
 
@@ -11,12 +11,21 @@ Tra parentesi quadre c'è cosa si vede, già pensato per il nostro stile:
 
 ---
 
-## 1. Apertura (0:00 – 0:40)
+## 1. Apertura: il gancio (0:00 – 1:00)
+
+[PIENO – inquadratura un po' più stretta, luce di casa, sera]
+È sabato sera. Sto registrando questo video adesso, e domani mattina, domenica, sarà già online.
 
 [PIENO]
-Questo video non l'ho montato io. Ho registrato, ho dato il file a un programma, e lui ha tagliato le pause, ha messo le grafiche, ha sistemato colore e audio. Tutto da solo.
+Questa settimana ho lavorato tutti i giorni e non ho avuto un minuto per fare un video per YouTube. Chi lavora lo sa: le idee ti vengono, ma il tempo per montarle non c'è mai. Registrare è la parte facile. Il montaggio, tagliare, mettere le grafiche, sistemare l'audio, ti porta via ore. E di solito è lì che il video muore.
 
-[SCHEDA – titolo: "Un editor *automatico*"]
+[SCHEDA – titolo: "Sabato sera → *domenica mattina*"; tre righe che entrano una alla volta con un'icona ciascuna: "Registro stasera" (luna), "Si monta di notte" (ingranaggio), "Esce domattina" (sole)]
+Stavolta però va diversamente. Io registro stasera. Poi lo do al mio editor, che lavora mentre dormo: taglia le pause, mette le grafiche, sistema colore e audio. Domattina lo riguardo, e se va bene lo pubblico.
+
+[PIENO]
+E l'editor non l'ho comprato: me lo sono costruito, con l'intelligenza artificiale. Se sei come me, lavori tutta la settimana e i progetti li porti avanti la sera o nel weekend, questo cambia le cose. Ti viene un'idea, la registri e il resto lo fa lui.
+
+[SCHEDA – titolo: "Un editor *tutto mio*"]
 Oggi ti faccio vedere come l'ho costruito, cosa devi installare e a cosa serve ogni pezzo. Niente di complicato: te lo spiego passo per passo, e alla fine potrai farlo anche tu.
 
 [PIENO]
@@ -24,7 +33,7 @@ Partiamo.
 
 ---
 
-## 2. L'idea (0:40 – 1:40)
+## 2. L'idea (1:00 – 1:50)
 
 [PIENO]
 L'idea è semplicissima. Quando monti un video a mano fai sempre le stesse cose:
@@ -159,20 +168,20 @@ Una volta l'audio si interrompeva tre secondi prima della fine e non me n'ero ac
 
 ---
 
-## 7. Quanto ci mette (8:30 – 9:10)
+## 7. Quanto ci mette (8:30 – 9:15)
 
 [SCHEDA – titolo: "Quanto ci *mette*"; due numeri che contano]
 Per un pezzo da 15 secondi il computer impiega circa **due minuti** a fare tutto: grafiche, colore, audio e controllo.
 
 [PIENO]
-È più lento del tempo reale, quindi su un video lungo ci vuole un po'. Però mentre lavora io faccio altro, e soprattutto non devo stare ore sulla timeline.
+È più lento del tempo reale, quindi un video lungo come questo richiede un po' di tempo. Ma è proprio il punto: lo lancio stasera, lui lavora di notte, e io intanto dormo. Non devo stare ore sulla timeline.
 
 [PIENO]
-La cosa più bella è che lo stile resta sempre uguale: stessi colori, stesse animazioni, stessa qualità. Il canale ha un'identità riconoscibile, senza fatica.
+E lo stile resta sempre uguale: stessi colori, stesse animazioni, stessa qualità. Il canale ha un'identità riconoscibile, anche quando hai poco tempo.
 
 ---
 
-## 8. Chiusura (9:10 – 9:50)
+## 8. Chiusura (9:15 – 10:00)
 
 [PIENO]
 Ricapitolando:
@@ -186,12 +195,16 @@ Ricapitolando:
 Non serve saper programmare: serve sapere cosa vuoi e spiegarlo bene. Il resto lo costruisce Claude Code.
 
 [PIENO]
-Se vuoi che faccia un video su un pezzo in particolare, come le grafiche o l'audio, scrivimelo nei commenti. Ci vediamo nel prossimo video. Ciao!
+Questo video l'ho registrato sabato sera, dopo una settimana di lavoro, e se lo stai guardando vuol dire che domenica mattina era online. Se anche tu hai mille idee e poco tempo, ecco da dove partire.
+
+[PIENO]
+Se vuoi che faccia un video su un pezzo in particolare, come le grafiche o l'audio, scrivimelo nei commenti. Ci vediamo nel prossimo video. Buona domenica, ciao!
 
 ---
 
 ### Note per la registrazione
 
+- **Il gancio:** registra davvero il sabato sera e dillo con naturalezza, senza leggere. Per il titolo YouTube, per esempio: "Registro sabato sera, pubblico domenica: il mio editor automatico".
 - **Inquadrature:** le parti [PIENO] sono il 50% circa. Lì guarda in camera e parla tranquillo.
 - **Durata:** se una sezione ti viene lunga, la prima da accorciare è la 5, che ha più dettagli tecnici.
 - **Nomi corretti per la trascrizione:** Claude Code, ffmpeg, Python, Node.js, three.js, Playwright, Chromium, Whisper, OpenCV. Se Whisper li scrive male (per esempio "cloud code"), li sistema il montatore nella chiave `rename` del file delle scene.
