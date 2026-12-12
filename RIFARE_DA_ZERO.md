@@ -1,13 +1,17 @@
 # Rifare l'editor da zero: tutto quello che serve
 
-Questa guida spiega come ricostruire l'editor video automatico con lo stesso stile, le stesse icone, le stesse grafiche e la stessa troupe. È scritta in modo semplice: se un termine è tecnico, accanto c'è la spiegazione.
+Questa guida spiega come ricostruire l'editor video automatico: lo stesso motore, le stesse icone, le stesse grafiche e la stessa troupe. **Lo stile lo scegli tu**: puoi tenere quello di questo canale oppure farne uno tuo. È scritta in modo semplice: se un termine è tecnico, accanto c'è la spiegazione.
+
+**Motore e stile sono due cose separate.**
+- Il **motore** è uguale per tutti: trascrive, taglia, aggancia le grafiche alle parole, disegna, compone, mixa e controlla.
+- Lo **stile** è quello che vede e sente lo spettatore: colori, font, sottotitoli, forma delle icone, come entrano le animazioni, inquadrature, colore del girato, musica. Lo decidi tu in una **scheda dello stile** (capitolo 4) e il motore la segue.
 
 Le strade sono due.
 
-- **Strada A, copia identica (10 minuti).** Scarichi questo progetto e lo installi. Ottieni l'editor esattamente com'è, pixel per pixel. Vedi il capitolo 1.
-- **Strada B, ricostruzione da zero con Claude Code (qualche giorno).** Dai a Claude Code i prompt del capitolo 12, uno alla volta, con le specifiche dei capitoli 2-11. Ottieni lo stesso editor, scritto di nuovo. Le misure, i colori e i tempi qui sotto sono quelli veri del progetto, quindi il risultato è lo stesso stile.
+- **Strada A, partire da questo progetto (10 minuti).** Scarichi il progetto e lo installi. Ottieni l'editor esattamente com'è, pixel per pixel, con lo stile di questo canale. Se vuoi un altro stile, lo cambi dopo seguendo il capitolo 4.4. Vedi il capitolo 1.
+- **Strada B, ricostruzione da zero con Claude Code (qualche giorno).** Compili la scheda dello stile (capitolo 4), poi dai a Claude Code i prompt del capitolo 12, uno alla volta, con le specifiche dei capitoli 2-11. Ottieni lo stesso motore, scritto di nuovo, con il tuo stile. Se lasci la scheda con i valori di esempio, ottieni lo stile di questo canale: misure, colori e tempi sono quelli veri del progetto.
 
-Per una copia *identica al pixel* la strada giusta è la A: il codice esatto (per esempio come è disegnata ognuna delle 140 icone) sta nei file del progetto. Questa guida dà tutte le regole per rifarlo uguale.
+Per una copia *identica al pixel* la strada giusta è la A: il codice esatto (per esempio come è disegnata ognuna delle 140 icone) sta nei file del progetto.
 
 ---
 
@@ -50,7 +54,7 @@ progetto/
 
 ---
 
-## 1. Strada A: copia identica
+## 1. Strada A: partire da questo progetto
 
 ### 1.1 Cosa installare (Mac)
 
@@ -169,6 +173,8 @@ Stampa `indice  tempo  parola`. Serve per scrivere il file di regia.
 
 ### 3.5 Formato YouTube 16:9: le tre inquadrature (dettagli in `editor_reel/STILE.md`)
 
+Il meccanismo (il volto che si sposta in una scheda e la grafica accanto) è del motore. Misure, colori e quali inquadrature usare sono stile: qui ci sono i valori di esempio, che la scheda del capitolo 4 può cambiare.
+
 | Inquadratura | Cosa si vede | Misure |
 |---|---|---|
 | **PIENO** | Volto a tutto schermo | Zoom "punch-in" sulle parole forti (`punch: [{at, z: 1.08-1.14, dur}]`) |
@@ -190,6 +196,8 @@ Stampa `indice  tempo  parola`. Serve per scrivere il file di regia.
 - **Niente sottotitoli su YouTube.** Si riaccendono solo con `"captions": {"show": true}`.
 
 ### 3.6 Il pannello del reel (`drawStage`)
+
+Valori di esempio: colori e griglia si cambiano dalla scheda dello stile.
 - **Fondo:** gradiente `#121821` → `#05070b`.
 - **Bagliore** radiale del colore della scena al 42%.
 - **Pavimento prospettico:**
@@ -228,9 +236,168 @@ Lo schema completo e tutti i campi di `c` sono in `editor_reel/LIBRERIA.md` §3.
 
 ---
 
-## 4. Lo stile fisso (non cambia mai)
+## 4. Lo stile: scegli il tuo
 
-### 4.1 Font
+### 4.1 Cosa puoi cambiare e cosa no
+
+**Cosa puoi cambiare (è stile):**
+- colori: accento, parola attiva dei sottotitoli, sfondi, colori delle app;
+- font di titoli, sottotitoli, UI ed etichette;
+- sottotitoli: se ci sono, dove stanno, quanto sono grandi, maiuscolo o no, quante parole per pagina;
+- inquadrature: come si sposta il volto quando entra la grafica;
+- forma e materiale delle icone e degli oggetti: 3D lucido, piatto, a contorno, opaco;
+- movimento: entrate con molla o morbide, velocità, fluttuazione;
+- colore del girato, zoom a ogni stacco, musica, effetti sonori, volume della voce;
+- ritmo del montaggio: quanto si tagliano le pause;
+- regole del regista: quanta grafica, quanto volto pieno, ogni quanto cambiare inquadratura.
+
+**Cosa conviene tenere (rende il video leggibile in qualsiasi stile):**
+- la grafica non copre mai il volto;
+- le UI si vedono sempre intere, con un margine dai bordi;
+- il testo da leggere è grande (almeno 36 px sul fotogramma finale);
+- ogni animazione mostra quello che stai dicendo in quel momento;
+- icone e UI sono ricostruzioni in stile, mai loghi ufficiali;
+- il controllo automatico alla fine.
+
+**Il motore non cambia mai:** trascrizione, tagli, tempi agganciati alle parole, disegno dei fotogrammi, compositing, mix e controllo.
+
+### 4.2 La scheda dello stile
+
+Copia questa scheda in un file `STILE_PERSONALE.md` e cambia i valori. Lasciala com'è per avere lo stile di questo canale. Se un valore non ti interessa, cancellalo: vale quello di esempio.
+
+```yaml
+nome_stile: "Il mio stile"
+
+colori:
+  accento: "#FF5A36"            # il colore principale delle grafiche (una parola del titolo, barre, bordo della scheda)
+  parola_attiva: "#FFE14D"      # la parola che stai dicendo nei sottotitoli
+  testo: "#F3EDE6"              # testo principale delle grafiche
+  testo_secondario: "#CFC4BA"
+  etichette: "#9A8F86"
+  sfondo_youtube: ["#2a1b13", "#1a110c", "#0b0705"]   # dal centro ai bordi
+  pannello_reel: ["#121821", "#05070b"]               # dall'alto al basso
+  colori_app_nei_sottotitoli: si                      # WhatsApp verde, Claude arancio, … (no = tutte bianche)
+
+font:
+  sottotitoli: "Montserrat 900"
+  titoli: "Inter 800"
+  testo_ui: "Inter"
+  corsivo: "Lora italic 500"     # per la seconda metà di un titolo; vuoto = niente corsivo
+  etichette: "JetBrains Mono"
+
+sottotitoli:
+  reel: si
+  youtube: no
+  maiuscolo: si
+  contorno: "nero"               # nero | ombra | nessuno
+  max_caratteri: 16
+  max_parole: 4
+  posizione_reel: "giunta"       # giunta (sul bordo del pannello) | basso
+
+inquadrature_youtube:            # vedi §3.5
+  modi: [pieno, scheda, schermo] # togli quelli che non vuoi
+  scheda: { larghezza: 500, altezza: 640, angoli: 28, margine: 90, alone: si, bordo: si }
+  schedina: { larghezza: 300, altezza: 380, angoli: 22, margine: 40 }
+  durata_passaggio: 0.5          # secondi
+  punch_in: [1.08, 1.14]         # zoom sulle parole forti; [] = niente
+  volto_pieno: "circa metà del tempo"
+  cambio_inquadratura: "ogni 3-8 s"
+
+reel:
+  pannello_da: "basso"           # basso | nessuno (grafica sopra il video, di lato)
+  volto_sale_di: 460             # px quando il pannello è aperto
+
+oggetti_e_icone:
+  aspetto: "3D lucido"           # 3D lucido | 3D opaco | piatto | contorno
+  spessore_icone: 0.17           # rispetto al lato (0 = piatte)
+  angoli_icone: 0.27             # rispetto al lato (0.5 = cerchio)
+  luce_sulla_faccia: si          # riflesso morbido in alto
+  luci: { key: 2.2, rim: 1.4, colore_rim: "#88ccff" }
+
+movimento:
+  entrata: "molla"               # molla (back/elastic) | morbida (ease-out) | taglio secco
+  durata_entrata: 0.4
+  durata_uscita: 0.3
+  fluttuazione: si               # leggero galleggiamento degli oggetti in scena
+  sfasamento_testi: 0.07         # secondi tra un elemento e il successivo
+
+girato:
+  contrasto: 1.10
+  calore: [1.02, 1.0, 0.97]      # rosso, verde, blu
+  saturazione: 1.04
+  vignetta: 0.35
+  zoom_a_ogni_stacco: [1.0, 1.13, 1.0, 1.10, 1.0, 1.12]   # [1.0] = niente zoom
+
+audio:
+  voce_lufs: -15
+  musica: "sintetizzata 124 bpm" # oppure il percorso di un tuo file musicale (con i diritti)
+  volume_musica: 0.16
+  effetti: si                    # whoosh, pop, ding sui movimenti
+  volume_effetti: 0.55
+
+montaggio:
+  taglia_pause_oltre: 0.28       # secondi; più alto = ritmo più calmo
+  margine_parole: 0.07
+
+regia:
+  quanta_grafica: "solo quando serve"   # solo quando serve | spesso | quasi sempre
+  tavole: si                     # grafiche editoriali con titolo e dati
+  momenti_speciali: "pochi"      # parola-impatto, titolo-cinema
+```
+
+### 4.3 Tre esempi di stili diversi
+
+Sono solo esempi per far capire quanto può cambiare. Ognuno è un'altra scheda, con lo stesso motore.
+
+| | **Chiaro e pulito** (tutorial, ufficio) | **Neon** (tech, gaming) | **Elegante** (racconto, documentario) |
+|---|---|---|---|
+| Colori | Fondo `#F6F4EF`, testo `#1C1C1E`, accento blu `#2F6BFF` | Fondo `#07060F`, accento ciano `#22F3FF` e magenta `#FF2BD6` | Fondo `#101010`, testo `#EDE6DA`, accento oro `#C8A45C` |
+| Font | Inter ovunque, sottotitoli Inter 700 non maiuscolo | Titoli in un font squadrato, etichette mono | Titoli serif (Lora o Playfair), testo Inter 400 |
+| Sottotitoli | Sì, in basso, piccoli, parola attiva blu | Sì, grandi, parola attiva ciano con bagliore | No |
+| Inquadrature | Pieno e schermo, niente scheda | Tutte e tre, passaggi veloci (0,3 s) | Pieno e scheda, passaggi lenti (0,8 s) |
+| Icone | Piatte, angoli 0,22, spessore 0 | 3D lucide con bordo luminoso | A contorno sottile, monocromatiche oro |
+| Movimento | Morbido, niente fluttuazione | Molla forte, fluttuazione, lampi | Morbido e lento, testi in dissolvenza |
+| Girato | Neutro, niente vignetta, niente zoom | Contrasto alto, freddo | Caldo, vignetta forte, zoom lenti |
+| Audio | Musica bassa, pochi effetti | Musica elettronica alta, tanti effetti | Pianoforte o ambiente, effetti quasi assenti |
+
+### 4.4 Cambiare stile su questo progetto (Strada A)
+
+Il modo più semplice: apri Claude Code nel progetto, dagli la tua scheda e scrivi **"Applica lo stile di STILE_PERSONALE.md a tutto l'editor, poi rifai i provini e il catalogo icone"**. Il prompt 0 del capitolo 12 fa anche questo.
+
+Se vuoi sapere dove sta ogni cosa:
+
+| Cosa | Dove si cambia |
+|---|---|
+| Colore della parola attiva e colori delle app nei sottotitoli | `editor_reel/gfx/core/captions.js` (`ACTIVE`, `BRAND`) |
+| Font, grandezza e regole dei sottotitoli | `core/captions.js` (`autoPages`, font) e `core/layouts.js` (`captions`) |
+| Sottotitoli sì o no per un video | nel file di regia: `"captions": false` oppure `"captions": {"show": true}` |
+| Font disponibili | `gfx/fonts.css` e `gfx/package.json` (pacchetti @fontsource); i nomi dei font sono scritti nei blocchi: si cambiano con un "cerca e sostituisci" |
+| Colori delle tavole YouTube (accento, testi, etichette) | `gfx/blocks/tavola/_kit.js` (`P`, `F`) |
+| Accento di una singola scena | nel file di regia: `"accent": "#…"` |
+| Fondo caldo YouTube e pannello del reel | `core/stage.js` (`drawWarm`, `drawStage`) |
+| Misure di scheda, schedina, passaggi, posizioni | `core/layouts.js` (`shots`, `stage`, `video`) |
+| Luci e resa 3D | `core/engine.js` (luci key e rim, tone mapping) e `core/util.js` (`phys`, il materiale lucido) |
+| Entrate, uscite, curve di movimento | `core/util.js` (easing) e i valori `lead`/`exit` di ogni blocco |
+| Icone: colori, glifi, spessore, angoli | `core/icons.js` (`ICONS`, `makeIcon3D`, `iconCanvas`) |
+| Colore del girato, vignetta, zoom a ogni stacco | `pipeline/comp.py` (LUT, `vig`, `ZOOMS`); per un solo video la chiave `"grade"` del file di regia |
+| Musica ed effetti | `pipeline/audio.py` (bpm, accordi, effetti); volume per video con `"audio": {"music": …}` |
+| Voce e loudness | `pipeline/mix.sh` (`loudnorm`, compressore); se cambi la loudness, cambia anche i limiti in `tools/qc.py` |
+| Ritmo dei tagli | `pipeline/plan.py` (`MAX_GAP`, `PAD`) |
+| Quanta grafica, ritmo delle inquadrature, regole del regista | `editor_reel/STILE.md`, `.claude/agents/regista.md`, `PRODUZIONE.md` |
+
+Dopo ogni cambio: `tools/prova_tutto.sh` rifà i provini di tutti i blocchi, e il catalogo delle icone si rigenera dalla pagina `gfx/catalogo/icone.html`. Controlla che i testi restino leggibili e che le UI restino intere.
+
+**Consiglio:** prima di cambiare tanti valori sparsi, chiedi a Claude Code di **raccoglierli in un solo file** (`gfx/core/tema.js` per la grafica e `pipeline/tema.json` per colore e audio) e di far leggere a tutti i blocchi i valori da lì. Dopo, cambiare stile vuol dire cambiare un file. Nella Strada B si fa così fin dall'inizio (prompt 2).
+
+### 4.5 Più stili nello stesso editor
+
+Puoi tenere più schede, per esempio `stili/canale.md` e `stili/cliente_x.md`. Ognuna diventa un file tema (`tema_canale.js`, `tema_cliente_x.js`). Nel file di regia di ogni video scrivi `"stile": "cliente_x"` e il motore carica quel tema. Chiedilo a Claude Code: "aggiungi la scelta del tema per video, con la chiave stile nel file di regia".
+
+### 4.6 Lo stile di esempio in dettaglio (quello di questo canale)
+
+Sono i valori che trovi già nel progetto e nella scheda di esempio. Se fai un tuo stile, al loro posto metti i tuoi.
+
+#### 4.6.1 Font
 
 | Font | Dove |
 |---|---|
@@ -239,7 +406,7 @@ Lo schema completo e tutti i campi di `c` sono in `editor_reel/LIBRERIA.md` §3.
 | **Lora 400/500, anche corsivo** | Le risposte di Claude e i pezzi in corsivo dei titoli |
 | **JetBrains Mono 400/700** | Terminale, etichette e dati piccoli delle tavole |
 
-### 4.2 Colori
+#### 4.6.2 Colori
 
 | Uso | Colore |
 |---|---|
@@ -261,13 +428,13 @@ Lo schema completo e tutti i campi di `c` sono in `editor_reel/LIBRERIA.md` §3.
 - **Automazioni:** Zapier `#FF8A3D`, Make `#C084FC`.
 - **Altri:** Shopify `#8EE06A`, Stripe `#8B8CFF`, Canva `#4FD1E8`, Figma `#FF7AB6`, Trello `#6EA8FF`, Calendar `#6EA8FF`, Python `#FFD24D`.
 
-### 4.3 Sottotitoli del reel (`core/captions.js`)
+#### 4.6.3 Sottotitoli del reel (`core/captions.js`)
 - **Parola per parola:** Montserrat 900 maiuscolo con contorno nero. La parola che stai dicendo è gialla, i nomi delle app nel loro colore.
 - **Pagine:** massimo **16 caratteri** e **4 parole**. Si va a pagina nuova dopo una pausa di più di **0,22 s**, dopo la punteggiatura o all'inizio e alla fine di una citazione.
 - **Parole brevi:** una parola breve ("e", "ad") rimasta in fondo a una pagina passa alla pagina dopo.
 - **Citazioni:** le frasi in `"captions": {"quote": ["io..luca"]}` vanno tra virgolette.
 
-### 4.4 Movimento
+#### 4.6.4 Movimento
 
 | Momento | Regola |
 |---|---|
@@ -281,7 +448,9 @@ Scale tipiche:
 - icona 290;
 - finestra 900x600 a scala ≤ 0,95.
 
-### 4.5 Regole di impaginazione
+#### 4.6.5 Regole di impaginazione
+
+Queste valgono in qualsiasi stile (§4.1).
 - **Mai grafica sul volto.**
 - **UI sempre intere:** tutti e quattro i bordi restano visibili, con almeno 40 px di margine, anche durante gli zoom. Si disegnano piccole e si avvicina la camera.
 - **Testo da leggere:** almeno **36 px** sul fotogramma finale.
@@ -318,6 +487,18 @@ Scale tipiche:
 - **excel/word/powerpoint/outlook/teams:** "tessera con lettera". Foglio chiaro dietro (con griglia, righe, torta o busta) e tessera scura con la lettera davanti.
 
 L'elenco completo con i colori di fondo è nell'**Appendice A**. Il catalogo visivo è `editor_reel/catalogo/icone.png`.
+
+### 5.2 Icone in un altro stile
+
+Le icone sono fatte di tre pezzi indipendenti, quindi si cambiano senza ridisegnarle tutte:
+
+| Pezzo | Cosa puoi cambiare | Esempio |
+|---|---|---|
+| **Fondo** | Colori dell'app (Appendice A), un solo colore per tutte, oppure trasparente | Tutte nere con il glifo nel colore dell'app |
+| **Glifo** | Pieno bianco, a contorno sottile, nel colore d'accento | Contorno oro 18 px per uno stile elegante |
+| **Corpo** | Tessera 3D spessa (`spessore 0.17`), sottile, piatta (`0`); angoli da quadrati a cerchio (`0.5`); lucida od opaca | Piatte con angoli 0,22 per uno stile pulito |
+
+Le icone nuove si aggiungono con lo stesso schema: fondo + glifo disegnato con poche primitive, sempre stilizzato.
 
 ---
 
@@ -482,52 +663,61 @@ I ritocchi di parametri li applica direttamente il produttore (la sessione princ
 
 ## 12. I prompt per Claude Code, in ordine (Strada B)
 
-Apri Claude Code in una cartella vuota e incolla un prompt alla volta. Prima di passare al successivo, controlla il risultato (fogli contatto e provini). Dai sempre anche questa guida: "segui RIFARE_DA_ZERO.md".
+Apri Claude Code in una cartella vuota con dentro questa guida e la tua scheda `STILE_PERSONALE.md` (capitolo 4.2). Incolla un prompt alla volta. Prima di passare al successivo, controlla il risultato (fogli contatto e provini).
+
+In tutti i prompt vale questa regola, che conviene scrivere anche nel `CLAUDE.md` del progetto:
+> Segui RIFARE_DA_ZERO.md per il motore. Ogni colore, font, misura, tempo di animazione, valore di colore del girato e di audio viene dalla scheda STILE_PERSONALE.md, tramite i file tema; dove la scheda non dice niente, usa i valori di esempio del capitolo 4.6 e dei capitoli 3, 5, 7 e 8. Nessun valore di stile scritto direttamente nei blocchi.
+
+**Prompt 0: lo stile.**
+> Leggi STILE_PERSONALE.md. Crea `editor_reel/gfx/core/tema.js` (colori, font, sottotitoli, inquadrature, aspetto di icone e oggetti, luci, movimento) e `editor_reel/pipeline/tema.json` (colore del girato, zoom, audio, ritmo dei tagli) con quei valori, completando i mancanti con lo stile di esempio. Scrivi anche `editor_reel/STILE.md` con le regole di regia della scheda (quanta grafica, inquadrature, ritmo). Se la scheda ha valori che rendono il testo illeggibile (contrasto basso, testo troppo piccolo), dimmelo e proponi la correzione più vicina.
 
 **Prompt 1: la base.**
-> Crea `editor_reel/` con la pipeline del capitolo 2: `transcribe.py` (faster-whisper small, italiano, tempi per parola), `plan.py` (silencedetect -35 dB 0,2 s, taglio delle pause oltre 0,28 s, margine 0,07 s, tempi rimappati, rename dei nomi delle app), `cut.py` (micro-fade di 12/15 ms, 30 fps, 1 s di coda), `parole.py`, e un `run.sh` che per ora si ferma alle parole numerate. Provalo su un mio video.
+> Crea `editor_reel/` con la pipeline del capitolo 2: `transcribe.py` (faster-whisper small, italiano, tempi per parola), `plan.py` (silencedetect -35 dB 0,2 s, taglio delle pause e margine presi da `tema.json`, tempi rimappati, rename dei nomi delle app), `cut.py` (micro-fade di 12/15 ms, 30 fps, 1 s di coda), `parole.py`, e un `run.sh` che per ora si ferma alle parole numerate. Provalo su un mio video.
 
 **Prompt 2: il motore.**
-> Crea `editor_reel/gfx/`: `package.json` con three 0.170, playwright 1.63 e i font @fontsource (Montserrat, Inter, Lora con corsivo, JetBrains Mono); `index.html` con importmap e un canvas trasparente; `core/util.js` (easing, forme arrotondate, canvas come texture, bagliori, materiale lucido); `core/engine.js` con `window.renderFrame(t)` e le impostazioni 3D del §3.2; `core/layouts.js` con il palco 1080x1040 e i formati reel e YouTube del §3.4-3.5; il sistema dei tempi delle scene del §3.7; `render.mjs` con Chromium headless, 30 fps, PNG trasparenti, pagine in parallelo, salto dei fotogrammi vuoti, `k.json`, `cam.json`, `layout.json`, `sfx.json`.
+> Crea `editor_reel/gfx/`: `package.json` con three 0.170, playwright 1.63 e i font @fontsource della scheda; `fonts.css`; `index.html` con importmap e un canvas trasparente; `core/util.js` (curve di movimento, forme arrotondate, canvas come texture, bagliori, materiale degli oggetti secondo l'aspetto del tema); `core/engine.js` con `window.renderFrame(t)` e le impostazioni 3D del §3.2 (luci dal tema); `core/layouts.js` con il palco 1080x1040 e i formati reel e YouTube del §3.4-3.5 (misure dal tema); il sistema dei tempi delle scene del §3.7; `render.mjs` con Chromium headless, 30 fps, PNG trasparenti, pagine in parallelo, salto dei fotogrammi vuoti, `k.json`, `cam.json`, `layout.json`, `sfx.json`. Tutti i moduli leggono lo stile solo da `core/tema.js`.
 
 **Prompt 3: palco e sottotitoli.**
-> Aggiungi `core/stage.js` (pannello del reel del §3.6 e fondo caldo YouTube del §3.5, con il buco della scheda, l'alone e il bordo) e `core/captions.js` (sottotitoli del §4.3 con i colori del §4.2). Su YouTube i sottotitoli sono spenti.
+> Aggiungi `core/stage.js` (lo sfondo del pannello del reel e lo sfondo dietro la scheda del volto su YouTube, come nel §3.5-3.6 ma con i colori del tema) e `core/captions.js` (sottotitoli parola per parola come nel §4.6.3, con font, colori, maiuscolo, contorno, pagine e posizione del tema; spenti dove il tema dice no).
 
 **Prompt 4: le icone.**
-> Crea `core/icons.js`: le 140 icone dell'Appendice A, con i colori di fondo indicati, la luce morbida in alto e i glifi stilizzati disegnati a mano con primitive su canvas 512 (non loghi ufficiali), gli alias del §5.1, `makeIcon3D` (tessera spessa lucida con le misure del §5.1), `drawIcon` e `iconColor`. Fai una pagina catalogo che le mostra tutte e salvala come `catalogo/icone.png`. Controllala e correggi le icone poco leggibili.
+> Crea `core/icons.js`: le 140 icone dell'Appendice A con i glifi stilizzati disegnati a mano con primitive su canvas 512 (mai loghi ufficiali) e gli alias del §5.1. Aspetto, spessore, angoli, luce sulla faccia e colori dal tema (vedi §5.2): se il tema dice "colori delle app", usa i colori di fondo dell'Appendice A. Funzioni `makeIcon3D`, `drawIcon`, `iconColor`. Fai una pagina catalogo che le mostra tutte, salvala come `catalogo/icone.png`, controllala e correggi le icone poco leggibili.
 
 **Prompt 5: dispositivi e telefono.**
-> Crea `core/devices.js` (telefono 470x1000 in metallo con schermo canvas 600x1329, finestra macOS 3D, card, portatile) e `core/ui.js` (barra di stato, tastiera animata, avatar, spunte, cursore). Poi il blocco `phone` con gli schermi `whatsapp` (scuro, testo che si digita, bolla con spunte blu, zoom sul messaggio a testo grande) e `claude` (crema, risposta in Lora).
+> Crea `core/devices.js` (telefono 470x1000 con schermo canvas 600x1329, finestra 3D, card, portatile; materiali dal tema) e `core/ui.js` (barra di stato, tastiera animata, avatar, spunte, cursore). Poi il blocco `phone` con gli schermi `whatsapp` (scuro, testo che si digita, bolla con spunte, zoom sul messaggio a testo grande) e `claude` (chiaro, risposta in serif).
 
 **Prompt 6: la libreria.**
-> Crea i blocchi dell'Appendice B, pacchetto per pacchetto (base, desktop con i 14 schermi, data, info, tavola, schermi telefono), seguendo lo schema del §3.8 e le regole di movimento e impaginazione del capitolo 4. Per ogni pacchetto fai un file di prova in `scenes/prove/` con `"script"` finto, un provino in tutti e due i formati, e controllalo prima di passare al successivo. Scrivi `LIBRERIA.md` e `tools/elenco.py` che genera `catalogo/ELENCO.md`.
+> Crea i blocchi dell'Appendice B, pacchetto per pacchetto (base, desktop con i 14 schermi, data, info, tavola, schermi telefono), seguendo lo schema del §3.8, il movimento del tema e le regole che restano in ogni stile (§4.1). Per ogni pacchetto fai un file di prova in `scenes/prove/` con `"script"` finto, un provino in tutti e due i formati, e controllalo prima di passare al successivo. Scrivi `LIBRERIA.md`, `tools/elenco.py` che genera `catalogo/ELENCO.md` e `tools/prova_tutto.sh` che rifà tutti i provini.
 
 **Prompt 7: le inquadrature YouTube.**
-> Implementa le tre inquadrature del §3.5 e di `STILE.md`: PIENO con punch-in, SCHEDA a sinistra o a destra, SCHERMO con la schedina; passaggio di 0,5 s, `cam.json` per il compositing; la grafica non entra mai nella scheda del volto. Crea i blocchi `tavola` (occhiello, titolo con una parola d'accento e corsivo serif, items numero/barre/waffle/colonne/elenco/nodi, nota), `impatto` e `titolo_cinema`.
+> Implementa le inquadrature del tema (§3.5 e `STILE.md`): PIENO con punch-in, SCHEDA a sinistra o a destra, SCHERMO con la schedina, solo quelle che il tema tiene; durata del passaggio dal tema, `cam.json` per il compositing; la grafica non entra mai nella scheda del volto. Crea i blocchi `tavola` (occhiello, titolo con una parola d'accento e un pezzo in corsivo, items numero/barre/waffle/colonne/elenco/nodi, nota), `impatto` e `titolo_cinema`.
 
 **Prompt 8: compositing.**
-> Crea `pipeline/comp.py` come nel capitolo 7: HDR→SDR, grade con curva a S, tono caldo, saturazione e vignetta, zoom a ogni stacco, scheda del volto da `cam.json` centrata sul volto (YuNet di OpenCV), grafiche sopra solo nel riquadro dove c'è qualcosa, lavoro su tutti i core, `face.json`.
+> Crea `pipeline/comp.py` come nel capitolo 7, con i valori del girato presi da `tema.json` (contrasto, calore, saturazione, vignetta, zoom a ogni stacco): HDR→SDR, scheda del volto da `cam.json` centrata sul volto (YuNet di OpenCV), grafiche sopra solo nel riquadro dove c'è qualcosa, lavoro su tutti i core, `face.json`. Per un solo video si regola con la chiave `"grade"` del file di regia.
 
 **Prompt 9: audio.**
-> Crea `pipeline/audio.py` (effetti sintetizzati e base a 124 bpm del §8.1) e `pipeline/mix.sh` (mix in due passaggi del §8.2). Completa `run.sh` come nel capitolo 10.
+> Crea `pipeline/audio.py` (effetti sintetizzati del §8.1; musica sintetizzata oppure il file musicale indicato in `tema.json`) e `pipeline/mix.sh` (mix in due passaggi del §8.2 con loudness, volume della musica e degli effetti dal tema). Completa `run.sh` come nel capitolo 10.
 
 **Prompt 10: controllo.**
-> Crea `tools/qc.py` come nel capitolo 9 e lancialo alla fine di `run.sh`. Provalo su un mix volutamente rovinato (ultimi 1,5 s muti): deve trovare il difetto.
+> Crea `tools/qc.py` come nel capitolo 9 (la loudness attesa è quella del tema, ±1,5 LU) e lancialo alla fine di `run.sh`. Provalo su un mix volutamente rovinato (ultimi 1,5 s muti): deve trovare il difetto.
 
 **Prompt 11: la troupe.**
-> Crea `.claude/agents/` con i 5 ruoli del capitolo 11 (montatore, regista, motion-designer, fonico-colorista, supervisore): ognuno ha compito, input, cosa consegna, tempo massimo e la regola "nessuna domanda all'utente". Scrivi `PRODUZIONE.md` con il flusso veloce e le 7 regole, e `STILE.md` con lo stile YouTube.
+> Crea `.claude/agents/` con i 5 ruoli del capitolo 11 (montatore, regista, motion-designer, fonico-colorista, supervisore): ognuno ha compito, input, cosa consegna, tempo massimo e la regola "nessuna domanda all'utente". Il regista e il supervisore seguono `STILE.md` (il mio stile) e le regole che restano in ogni stile. Scrivi `PRODUZIONE.md` con il flusso veloce e le 7 regole.
 
 **Prompt 12: il primo video vero.**
 > Produci `<nome del mio video>`.
 
+**Cambiare stile in seguito.** Modifichi la scheda e scrivi: "Ho cambiato STILE_PERSONALE.md: aggiorna i file tema e STILE.md, rifai i provini e il catalogo icone". Il motore non si tocca.
+
 ---
 
-## 13. Come capire se è uguale
+## 13. Come capire se funziona
 
-- **Provino senza video:** `tools/prova.sh scenes/prove/inquadrature.json youtube` deve dare un foglio con il volto PIENO, poi la SCHEDA con il titolo, poi lo SCHERMO con la finestra.
-- **Catalogo icone:** `catalogo/icone.png` mostra 140 tessere lucide con i colori dell'Appendice A.
-- **Prova del montaggio:** un video di 15 s deve uscire in circa 2 minuti, con `qc.md` senza difetti bloccanti, loudness tra -16 e -13,5 LUFS e nessun fotogramma con grafica sul volto.
-- **A occhio:**
+- **Provino senza video:** `tools/prova.sh scenes/prove/inquadrature.json youtube` deve dare un foglio con le inquadrature del tuo stile, nell'ordine del file di prova.
+- **Catalogo icone:** `catalogo/icone.png` mostra 140 icone leggibili, con l'aspetto scelto nella scheda.
+- **Prova del montaggio:** un video di 15 s deve uscire in circa 2 minuti, con `qc.md` senza difetti bloccanti, loudness vicina a quella della scheda e nessun fotogramma con grafica sul volto.
+- **A occhio:** confronta un fotogramma con la scheda. Colori, font, sottotitoli e inquadrature devono essere quelli che hai scritto.
+- **Con lo stile di esempio**, in più:
   - **reel:** sottotitoli gialli parola per parola, pannello scuro con la griglia che scorre e il bordo luminoso, telefono che sale con la molla;
   - **YouTube:** volto pieno spesso, scheda calda con l'alone quando c'è un dato, niente sottotitoli.
 
