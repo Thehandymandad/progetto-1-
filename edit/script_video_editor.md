@@ -1,6 +1,6 @@
 # Script: "Ho creato un editor video automatico con Claude Code"
 
-**Durata stimata:** circa 9 minuti, letto con calma (~1.350 parole a ~150 parole al minuto).
+**Durata stimata:** 8,5-10 minuti, letto con calma (~1.350 parole, a 135-160 parole al minuto).
 
 **Tono:** semplice, come se lo spiegassi a un amico che non ha mai programmato.
 
@@ -121,7 +121,28 @@ Così per un video nuovo non si parte da zero: si sceglie.
 
 ---
 
-## 6. Il controllo automatico (6:40 – 7:30)
+## 5b. Un esempio vero (6:40 – 7:50)
+
+[PIENO]
+Facciamo un esempio concreto. Ho registrato un pezzo di quindici secondi in cui dico: "Oggi proveremo a fare il software per il nostro laser. Utilizzeremo Claude Code e lo comanderemo con la voce. Siete pronti? Prima però dobbiamo aprire WhatsApp e scrivere: ciao, come stai".
+
+[SCHERMO – il girato grezzo, poi lo stesso pezzo montato, affiancati]
+Questo è il girato com'era: pause, una partenza sbagliata, il colore un po' spento. E questo è quello che è uscito dall'editor.
+- Su "il software per il nostro laser" il mio volto scivola in un riquadro di lato e compare il titolo, con la parola "laser" colorata.
+- Su "Claude Code" si apre il terminale e si scrive il comando.
+- Su "con la voce" arriva un microfono e le parole diventano testo.
+- Su "siete pronti?" torno a schermo intero, perché lì non c'è niente da mostrare: conto solo io.
+- Su "WhatsApp" si apre il telefono e si scrive davvero "Ciao, come stai?".
+
+[PIENO]
+Nessuna di queste grafiche l'ho posizionata a mano. Ho solo detto quale grafica volevo e su quale parola. Il resto, cioè quando entra, quanto dura, dove si mette per non coprirmi la faccia, l'ha calcolato il programma.
+
+[SCHEDA – titolo: "Un *consiglio*"]
+Un consiglio, se ci provi: quando registri, parla in modo chiaro e fai una piccola pausa tra le frasi. Le pause le taglia lui, ma lo aiutano a capire dove finisce una frase e dove inizia la successiva. E dì sempre i nomi delle app per intero: se dici "WhatsApp", lui sa che deve mostrarti WhatsApp.
+
+---
+
+## 6. Il controllo automatico (7:50 – 8:30)
 
 [PIENO]
 L'ultima cosa che ho aggiunto mi ha salvato più di una volta: **il controllo automatico**.
@@ -138,7 +159,7 @@ Una volta l'audio si interrompeva tre secondi prima della fine e non me n'ero ac
 
 ---
 
-## 7. Quanto ci mette (7:30 – 8:20)
+## 7. Quanto ci mette (8:30 – 9:10)
 
 [SCHEDA – titolo: "Quanto ci *mette*"; due numeri che contano]
 Per un pezzo da 15 secondi il computer impiega circa **due minuti** a fare tutto: grafiche, colore, audio e controllo.
@@ -151,7 +172,7 @@ La cosa più bella è che lo stile resta sempre uguale: stessi colori, stesse an
 
 ---
 
-## 8. Chiusura (8:20 – 9:00)
+## 8. Chiusura (9:10 – 9:50)
 
 [PIENO]
 Ricapitolando:
