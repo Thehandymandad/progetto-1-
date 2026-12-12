@@ -1,0 +1,187 @@
+{
+ "format": "youtube",
+ "audio": {
+  "voice_pre": "bandreject=f=2373:t=h:w=24,bandreject=f=2373:t=h:w=24,bandreject=f=4746:t=h:w=30,bandreject=f=4746:t=h:w=30"
+ },
+ "grade": {
+  "gain": [
+   0.96,
+   1.0,
+   1.07
+  ],
+  "exposure": 1.02,
+  "sat": 0.9
+ },
+ "rename": {
+  "cloud": "Claude",
+  "code": "Code",
+  "whatsapp": "WhatsApp",
+  "stare": "stai"
+ },
+ "brand": {
+  "Code": "#FF8A5B",
+  "laser": "#FF5A4D",
+  "voce": "#F472B6"
+ },
+ "captions": {
+  "pages": [
+   [
+    0
+   ],
+   [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   [
+    6,
+    7,
+    8,
+    9
+   ],
+   [
+    10
+   ],
+   [
+    11,
+    12
+   ],
+   [
+    13,
+    14,
+    15
+   ],
+   [
+    16,
+    17,
+    18
+   ],
+   [
+    19,
+    20
+   ],
+   [
+    21,
+    22
+   ],
+   [
+    23,
+    24,
+    25
+   ],
+   [
+    26,
+    27
+   ],
+   [
+    28,
+    29,
+    30
+   ]
+  ]
+ },
+ "scenes": [
+  {
+   "block": "tavola",
+   "at": "proveremo",
+   "until": "utilizzeremo",
+   "outLead": 0.32,
+   "shot": "scheda",
+   "side": "left",
+   "accent": "#FF5A4D",
+   "kicker": "OGGI",
+   "title": "Il software per il nostro *laser*",
+   "items": [
+    {
+     "type": "nodi",
+     "root": "Laser",
+     "icon": "laser",
+     "children": [
+      "Software",
+      "Claude Code",
+      "Voce"
+     ],
+     "at": "software"
+    }
+   ],
+   "note": "un progetto vero, passo per passo"
+  },
+  {
+   "block": "window",
+   "app": "terminal",
+   "cwd": "~/laser",
+   "at": "utilizzeremo",
+   "accent": "#D97757",
+   "title_bar": "Claude Code — ~/laser",
+   "login": "Ultimo accesso: gio 11 dic 18:43 su ttys001",
+   "text": "claude",
+   "type": "utilizzeremo",
+   "quote": false,
+   "send": "Claude",
+   "output": [
+    "✻ Benvenuto in Claude Code!",
+    "✓ Pronto per il laser"
+   ],
+   "outputAt": [
+    {
+     "t": 4.5
+    },
+    {
+     "t": 4.85
+    }
+   ],
+   "zoom": "Claude",
+   "focus": "done",
+   "zoomScale": 1.75,
+   "until": "comanderemo",
+   "zoomOut": "comanderemo",
+   "exit": 0,
+   "lead": 0.02,
+   "shot": "schermo"
+  },
+  {
+   "block": "voice_command",
+   "at": "comanderemo",
+   "say": "comanderemo..voce",
+   "text": "costruisci il software del laser",
+   "label": "Con la voce",
+   "accent": "#F472B6",
+   "until": "siete",
+   "outLead": 0.08,
+   "shot": "schermo"
+  },
+  {
+   "block": "phone",
+   "app": "home",
+   "at": "aprire",
+   "open": "whatsapp",
+   "tap": "WhatsApp",
+   "keyboard": "scrivere",
+   "type": "ciao..stai",
+   "text": "Ciao, come stai?",
+   "contact": "Claude Code",
+   "avatar": "CC",
+   "avatarColor": "#D97757",
+   "accent": "#25D366",
+   "until": "end",
+   "scale": 0.91,
+   "zoom": "ciao",
+   "zoomOut": "end",
+   "shot": "schermo"
+  }
+ ],
+ "punch": [
+  {
+   "at": "pronti?",
+   "z": 1.14,
+   "dur": 1.1
+  },
+  {
+   "at": "prima",
+   "z": 1.08,
+   "dur": 0.9
+  }
+ ]
+}
