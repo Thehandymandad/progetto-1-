@@ -34,7 +34,8 @@ export function autoPages(words, quote, maxChars = 16, maxWords = 4) {
   return pages;
 }
 
-export function makeCaptions({ words, pages, quote, brand, layout, hidden = [] }) {
+// place (facoltativo): funzione t -> {x, y, fs, maxW} che sostituisce l'interpolazione full/split con k (YouTube)
+export function makeCaptions({ words, pages, quote, brand, layout, hidden = [], place = null }) {
   const C = layout.captions; const W = layout.W;
   const clean = s => s.replace(/[.,!?;:…]+$/, '');
   const starts = pages.map(p => words[p[0]][0] - 0.06);
@@ -46,7 +47,8 @@ export function makeCaptions({ words, pages, quote, brand, layout, hidden = [] }
     if (pi < 0) return; const pg = pages[pi];
     // pagina finita da più di 1.2 s e la prossima lontana: sparisce
     if (t > words[pg[pg.length - 1]][1] + 1.2) return;
-    const fs = mix(C.full.fs, C.split.fs, k), cy = mix(C.full.y, C.split.y, k), cxm = mix(C.full.x, C.split.x, k), maxW = mix(C.full.maxW, C.split.maxW, k);
+    const P = place && place(t);
+    const fs = P ? P.fs : mix(C.full.fs, C.split.fs, k), cy = P ? P.y : mix(C.full.y, C.split.y, k), cxm = P ? P.x : mix(C.full.x, C.split.x, k), maxW = P ? P.maxW : mix(C.full.maxW, C.split.maxW, k);
     x.save(); x.font = `900 ${fs}px Montserrat`; x.textBaseline = 'middle'; x.textAlign = 'left';
     const items = pg.map((wi, j) => {
       let s = clean(words[wi][2]).toUpperCase();

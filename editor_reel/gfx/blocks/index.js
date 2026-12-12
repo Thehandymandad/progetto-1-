@@ -6,5 +6,6 @@ import sheet from './sheet.js';
 import { DESKTOP } from './desktop/index.js';
 import { INFO } from './info/index.js';
 import { DATA } from './data/index.js';
+import { TAVOLA } from './tavola/index.js';
 
-export const BLOCKS = { phone, badge, app_link, sheet, ...DESKTOP, ...INFO, ...DATA };
+export const BLOCKS = { phone, badge, app_link, sheet, ...DESKTOP, ...INFO, ...DATA, ...TAVOLA };

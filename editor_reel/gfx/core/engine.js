@@ -6,7 +6,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { lin, eio, hexRgb, mix, dispose } from './util.js';
 import { makeLayout, STAGE_W, STAGE_H } from './layouts.js';
 import { makeCaptions, autoPages, BRAND } from './captions.js';
-import { drawStage, panelRect } from './stage.js';
+import { drawStage, drawWarm, panelRect } from './stage.js';
 import { BLOCKS } from '../blocks/index.js';
 
 const FONTS = ['900 100px Montserrat', '400 30px Lora', '500 30px Lora', '400 30px Inter', '500 30px Inter', '600 30px Inter', '700 30px Inter', '800 30px Inter', '900 30px Inter', '400 30px "JetBrains Mono"', '700 30px "JetBrains Mono"'];
@@ -96,12 +96,63 @@ export async function start({ plan, scenes, format } = {}) {
   splits = merged;
   const splitK = t => { let k = 0; for (const [a, b] of splits) k = Math.max(k, eio(lin(t, a, a + 0.38)) * (1 - eio(lin(t, b, b + 0.38)))); return k; };
   // suoni dello split (whoosh entrata/uscita) come nel tuo editor
-  for (const [a] of splits) api.sfx('whoosh_up', a - 0.08, 0.9);
+  const SH = L.shots;   // YouTube: inquadrature PIENO / SCHEDA / SCHERMO (vedi layouts.js e LIBRERIA.md)
+  for (const [a] of splits) api.sfx('whoosh_up', a - (SH ? SH.lead : 0.08), 0.9);
   for (const s of list) if (s.stage && s.exit > 0 && s.tOut < DUR - 0.5 && !s.raw.silent) api.sfx('whoosh_down', s.tOut - 0.02, 0.8);
 
   // colore della scena attiva (per bordo e bagliore del palco)
   const accents = list.filter(s => s.stage).map(s => ({ t: s.t0, c: hexRgb(s.raw.accent || s.d.accent || s.def.accent || '#25D366') }));
   const accentAt = t => { let c = accents[0]?.c || [37, 211, 102]; for (const a of accents) if (t >= a.t - 0.25) c = a.c; return c; };
+  // stesso colore ma sfumato in 0,4 s (alone della scheda del volto)
+  const accentSoft = t => { let c = accents[0]?.c || [37, 211, 102]; for (const a of accents) { const e = eio(lin(t, a.t - 0.4, a.t)); if (e > 0) c = c.map((v, i) => mix(v, a.c[i], e)); } return c; };
+
+  // ---------- inquadrature (solo layout con "shots", cioè YouTube) ----------
+  // Stato = { a: 0 pieno .. 1 dentro, c*: scheda del volto, m*: centro e scala del palco, A*: area di ritaglio del palco,
+  // q: 1 scheda / 0 schermo }. Ogni passaggio è un'interpolazione lineare (ease-in-out) fra due stati, quindi la scheda
+  // si trasforma con continuità. Nel pieno le grandezze della scheda restano quelle dell'inquadratura vicina.
+  const KEYS = ['a', 'cx', 'cy', 'cw', 'ch', 'cr', 'mx', 'my', 'ms', 'ax', 'ay', 'aw', 'ah', 'q'];
+  const PIENO = { a: 0 };
+  function shotState(shot, side) {
+    if (shot === 'schermo') {
+      const M = SH.mini, Q = SH.schermo, cx = W - M.m - M.w, cy = H - M.m - M.h, aw = cx - Q.gap - Q.edge;
+      return { a: 1, cx, cy, cw: M.w, ch: M.h, cr: M.r, ax: Q.edge, ay: 0, aw, ah: H, mx: Q.edge + aw / 2, my: H / 2, ms: Q.s, q: 0 };
+    }
+    const C = SH.card, Q = SH.scheda, cx = side === 'right' ? W - C.m - C.w : C.m, cy = (H - C.h) / 2;
+    const ax = side === 'right' ? Q.edge : cx + C.w + Q.gap, aw = side === 'right' ? cx - Q.gap - Q.edge : W - Q.edge - ax;
+    return { a: 1, cx, cy, cw: C.w, ch: C.h, cr: C.r, ax, ay: 0, aw, ah: H, mx: ax + aw / 2, my: H / 2, ms: Q.s, q: 1 };
+  }
+  const shotKF = []; const shotLog = [];
+  if (SH) {
+    let lastSide = 'right';
+    for (const [a, b] of splits) {
+      const inWin = list.filter(s => s.stage && s.t0 >= a - 1e-6 && s.t0 <= b).sort((p, q) => p.t0 - q.t0);
+      let side = null, prev = null;
+      for (const s of inWin) {
+        const shot = s.raw.shot === 'schermo' ? 'schermo' : 'scheda';
+        if (s.raw.side === 'left' || s.raw.side === 'right') side = s.raw.side;
+        else if (shot === 'scheda' && !side) side = lastSide === 'left' ? 'right' : 'left';
+        const key = shot === 'schermo' ? 'schermo' : shot + ':' + side;
+        s.shot = shot; s.side = shot === 'scheda' ? side : null;
+        if (key !== prev) { const tk = Math.max(s.t0 - SH.lead, (shotKF[shotKF.length - 1]?.t ?? -9) + 0.05); shotKF.push({ t: tk, S: shotState(shot, side) }); prev = key; shotLog.push({ t: +tk.toFixed(3), shot, side: s.side, block: s.raw.block }); }
+      }
+      if (side) lastSide = side;
+      shotKF.push({ t: b - 0.1, S: PIENO }); shotLog.push({ t: +(b - 0.1).toFixed(3), shot: 'pieno' });
+    }
+  }
+  const mixS = (A, B, e) => { const o = {}; for (const k of KEYS) { const p = A[k] ?? B[k], q = B[k] ?? A[k]; o[k] = p == null ? null : mix(p, q, e); } o.a = mix(A.a ?? 0, B.a ?? 0, e); return o; };
+  const shotAt = t => {
+    let i = -1; for (let j = 0; j < shotKF.length; j++) if (t >= shotKF[j].t) i = j;
+    if (i < 0) return PIENO;
+    const K = shotKF[i]; return mixS(K.from, K.S, eio(lin(t, K.t, K.t + SH.dur)));
+  };
+  for (let i = 0; i < shotKF.length; i++) shotKF[i].from = i ? shotAt(shotKF[i].t - 1e-6) : PIENO;
+  // punch-in sul volto pieno: "punch": [{"at":"parola","z":1.12,"dur":1.2}]  (entra in 0,35 s, esce in 0,3 s)
+  let pcur = 0;
+  const punches = (SC.punch || []).map(p => { const r = resolve(p.at, pcur); if (r?.i != null) pcur = r.i; const t0 = (tS(r) ?? 0) - (p.lead ?? 0.05); return { t0, z: p.z ?? 1.12, d: Math.max(0.7, p.dur ?? 1.2) }; });
+  const punchAt = t => { let z = 1; for (const p of punches) { const e = eio(lin(t, p.t0, p.t0 + 0.35)) * (1 - eio(lin(t, p.t0 + p.d - 0.3, p.t0 + p.d))); z = Math.max(z, 1 + (p.z - 1) * e); } return z; };
+  // rettangolo della scheda del volto nel fotogramma (pieno = tutto il fotogramma)
+  const holeOf = S => S.a <= 0 || S.cx == null ? { x: 0, y: 0, w: W, h: H, r: 0 } : { x: mix(0, S.cx, S.a), y: mix(0, S.cy, S.a), w: mix(W, S.cw, S.a), h: mix(H, S.ch, S.a), r: mix(0, S.cr, S.a) };
+  let curShot = PIENO;
 
   // ---------- three ----------
   const glc = document.createElement('canvas'); glc.width = W; glc.height = H;
@@ -125,7 +176,12 @@ export async function start({ plan, scenes, format } = {}) {
     place(o, u, v, z = 0) { const [X, Y] = L.toFrame(u, v); o.position.set(fx(X), fy(Y), z * L.stage.s); },
     placeFrame(o, X, Y, z = 0) { o.position.set(fx(X), fy(Y), z); },
     world: (u, v, z = 0) => { const [X, Y] = L.toFrame(u, v); return new THREE.Vector3(fx(X), fy(Y), z); },
-    overlay: (dx = 0, dy = 0) => [L.overlay.x + dx, L.overlay.y + dy],
+    overlay: (dx = 0, dy = 0) => {
+      if (!SH || !(curShot.a > 0)) return [L.overlay.x + dx, L.overlay.y + dy];
+      // con la scheda del volto: angolo in alto a destra della scheda (schedina: sopra la schedina), mai sul volto
+      const S = curShot, q = S.q ?? 1, ox = mix(S.cx + S.cw / 2, S.cx + S.cw - 20, q), oy = mix(S.cy - 120, S.cy + 10, q);
+      return [mix(L.overlay.x, ox, S.a) + dx, mix(L.overlay.y, oy, S.a) + dy];
+    },
     group() { const g = new THREE.Group(); scene.add(g); return g; },
   });
 
@@ -143,12 +199,22 @@ export async function start({ plan, scenes, format } = {}) {
     words: WORDS, layout: L, brand, hidden: hiddenCaps,
     quote: new Set([...quotes, ...((SC.captions?.quote || []).flatMap(r => { const sp = api.span(r, 0); const a = []; if (sp) for (let k = sp[2]; k <= sp[3]; k++) a.push(k); return a; }))]),
     pages: SC.captions?.pages || autoPages(WORDS, quotes, SC.captions?.maxChars || L.captions.maxChars, SC.captions?.maxWords || 4),
+    // YouTube: pieno grandi sotto il mento, scheda piccole sotto la scheda del volto, schermo piccole in basso a sinistra
+    place: SH && (() => {
+      const S = curShot, F = L.captions.full; if (!(S.a > 0) || S.cx == null) return F;
+      const A = SH.captions.scheda, B = SH.captions.schermo, q = S.q ?? 1;
+      const sc = { x: S.cx + S.cw / 2, y: S.cy + S.ch + A.dy, fs: A.fs, maxW: S.cw + A.pad };
+      const P = { x: mix(B.x, sc.x, q), y: mix(B.y, sc.y, q), fs: mix(B.fs, sc.fs, q), maxW: mix(B.maxW, sc.maxW, q) };
+      return { x: mix(F.x, P.x, S.a), y: mix(F.y, P.y, S.a), fs: mix(F.fs, P.fs, S.a), maxW: mix(F.maxW, P.maxW, S.a) };
+    }),
   });
 
   const out = document.getElementById('out'); out.width = W; out.height = H; const octx = out.getContext('2d');
+  const stc = document.createElement('canvas'); stc.width = W; stc.height = H; const stx = stc.getContext('2d');   // palco di lavoro (YouTube)
   const drift = SC.drift ?? 1;
   window.renderFrame = function (t) {
     const k = splitK(t); const active = [];
+    if (SH) curShot = shotAt(t);
     for (const s of list) {
       const on = t >= s.t0 - 0.02 && t <= s.t1 + 0.02;
       if (on) { const inst = ensure(s); inst.root.visible = true; inst.update?.(t); active.push(inst); }
@@ -157,6 +223,7 @@ export async function start({ plan, scenes, format } = {}) {
     camera.position.x = Math.sin(t * 0.7) * 30 * drift; camera.position.y = Math.cos(t * 0.5) * 20 * drift;
     camera.lookAt(camera.position.x * 0.5, camera.position.y * 0.5, 0);
     octx.clearRect(0, 0, W, H);
+    if (SH) return renderShots(t, k, active);
     drawStage(octx, L, t, k, accentAt(t));
     // Due passaggi. 1) blocchi del palco (stage:true): seguono il pannello mentre entra/esce (traslati di quanto il
     // pannello non è ancora arrivato) e sono ritagliati sul pannello, così non escono mai sul volto né sul video pieno.
@@ -182,7 +249,39 @@ export async function start({ plan, scenes, format } = {}) {
     caps(octx, t, k);
     return k;
   };
-  window.DUR = DUR; window.LAYOUT = { name: L.name, W, H, video: L.video, stage: L.stage, side: L.side };
+  // YouTube: fondo caldo con il buco della scheda, palco di lavoro portato nell'area dell'inquadratura, blocchi sopra il video
+  function renderShots(t, k, active) {
+    const S = curShot = shotAt(t), hole = holeOf(S), acc = accentSoft(t);
+    window.CAM = { x: +hole.x.toFixed(2), y: +hole.y.toFixed(2), w: +hole.w.toFixed(2), h: +hole.h.toFixed(2), r: +hole.r.toFixed(2), a: +S.a.toFixed(4),
+      c: S.cx == null ? null : [+S.cx.toFixed(2), +S.cy.toFixed(2), +S.cw.toFixed(2), +S.ch.toFixed(2)], z: +punchAt(t).toFixed(4) };
+    drawWarm(octx, L, t, S.a, hole, acc, S.mx != null ? [S.mx, S.my] : null);
+    const onStage = i => i.c.s.stage, nStage = active.filter(onStage).length;
+    if (nStage && S.mx != null) {
+      stx.clearRect(0, 0, W, H);
+      for (const i of active) if (onStage(i)) i.under?.(stx, t, k);
+      for (const i of active) i.root.visible = onStage(i);
+      renderer.render(scene, camera); stx.drawImage(glc, 0, 0);
+      for (const i of active) if (onStage(i)) i.over?.(stx, t, k);
+      const f = S.ms / L.stage.s, e = 6;
+      octx.save();
+      octx.beginPath(); octx.rect(S.ax, S.ay, S.aw, S.ah); octx.clip();                       // area dell'inquadratura
+      octx.beginPath(); octx.rect(0, 0, W, H); octx.roundRect(hole.x - e, hole.y - e, hole.w + 2 * e, hole.h + 2 * e, hole.r + e); octx.clip('evenodd');   // mai nella scheda
+      octx.imageSmoothingQuality = 'high';
+      octx.setTransform(f, 0, 0, f, S.mx - L.stage.cx * f, S.my - L.stage.cy * f); octx.drawImage(stc, 0, 0);
+      octx.restore();
+    }
+    if (nStage < active.length) {
+      for (const i of active) i.root.visible = !onStage(i);
+      renderer.render(scene, camera); octx.drawImage(glc, 0, 0);
+      for (const i of active) if (!onStage(i)) { i.under?.(octx, t, k); i.over?.(octx, t, k); }
+    }
+    for (const i of active) i.root.visible = true;
+    for (const fl of flashes) { const a = t > fl.t ? 1 - lin(t, fl.t, fl.t + fl.d) : 0; if (a > 0) { const [r, g, b] = hexRgb(fl.color); octx.fillStyle = `rgba(${r},${g},${b},${fl.amount * a})`; octx.fillRect(0, 0, W, H); } }
+    caps(octx, t, k);
+    return k;
+  }
+  window.DUR = DUR; window.LAYOUT = { name: L.name, W, H, video: L.video, stage: L.stage, side: L.side, ...(SH ? { shots: true, face: L.face } : {}) };
+  window.SHOTS = shotLog;
   window.SFX = sfx.sort((a, b) => a.t - b.t); window.SPLITS = splits;
   window.SCENES = list.map(s => ({ block: s.raw.block, t0: +s.t0.toFixed(3), tOut: +s.tOut.toFixed(3), t1: +s.t1.toFixed(3) }));
   window.READY = true;

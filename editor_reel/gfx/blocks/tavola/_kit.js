@@ -1,7 +1,7 @@
 // Attrezzi comuni del pacchetto TAVOLA (grafica editoriale, tipografica, che si costruisce a strati sulle parole).
 // Non è un blocco: lo importano i blocchi di questa cartella.
 // Tutto è disegnato in 2D nelle coordinate canoniche del palco (1080x1040): withStage() mette la trasformazione.
-import { lin, eout, eio, clamp, mix, hexRgb, rgba, rng } from '../../core/util.js';
+import { lin, eout, eio, back, clamp, mix, hexRgb, rgba, rng } from '../../core/util.js';
 import { drawIcon } from '../../core/icons.js';
 import { clipPanel } from '../data/_kit.js';
 
@@ -178,4 +178,4 @@ export function dot(x, cx, cy, r, color, alpha = 1, glow = true) {
 // mescola due colori esadecimali (k 0..1)
 export function mixHex(a, b, k) { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.map((v, i) => Math.round(mix(v, B[i], clamp(k)))).join(',')})`; }
 
-export { lin, eout, eio, clamp, mix, hexRgb, rgba, rng };
+export { lin, eout, eio, back, clamp, mix, hexRgb, rgba, rng };
