@@ -80,7 +80,7 @@ export function countStr(n, raw, t, a, dur = 1.0) {
 // ---------- testo ricco: *accento* e _corsivo serif_ ----------
 export function richWords(s) {
   const out = []; let acc = false, ital = false, cur = '';
-  const push = () => { if (cur) out.push({ w: cur, acc, ital }); cur = ''; };
+  const push = () => { if (cur) out.push({ s: cur, acc, ital }); cur = ''; };
   for (const ch of String(s ?? '')) {
     if (ch === '*') { push(); acc = !acc; continue; }
     if (ch === '_') { push(); ital = !ital; continue; }
@@ -96,18 +96,26 @@ export function richWords(s) {
 const segFont = (sg, fs, weight) => (sg.ital ? F.serif(Math.round(fs * 1.04)) : F.sans(weight, fs));
 // impagina il testo ricco su più righe entro maxW, scendendo di corpo fino a minFs. -> { fs, lines:[{y, words:[{x, w, segs:[{x,w,..}]}], w}], h }
 export function richLayout(s, { size = 96, minFs = 64, maxW = 900, maxLines = 2, weight = 900, lh = 1.08, ls = -0.02 } = {}) {
-  const words = richWords(s); const x = _m; let fs = size, lines;
-  for (; fs >= minFs; fs -= 2) {
-    setLS(x, fs * ls); lines = []; let cur = null; const space = (x.font = F.sans(weight, fs), x.measureText(' ').width);
-    for (const wd of words) {
-      let ww = 0; const segs = wd.segs.map(sg => { x.font = segFont(sg, fs, weight); const w = x.measureText(sg.w).width; const o = { ...sg, x: ww, w }; ww += w; return o; });
-      if (cur && cur.w + space + ww > maxW) { lines.push(cur); cur = null; }
+  const words = richWords(s); const x = _m; let fs = size, lines = [];
+  // se c'è un pezzo in corsivo dopo una parte dritta, si prova prima a metterlo a capo intero ("Tre strade." / "Un solo modello.")
+  const isIt = wd => wd.segs.every(sg => sg.ital); const brk = words.findIndex((wd, i) => i > 0 && isIt(wd) && !isIt(words[i - 1]));
+  const tryLay = (fs, force) => {
+    setLS(x, fs * ls); const lines = []; let cur = null; const spS = (x.font = F.sans(weight, fs), x.measureText(' ').width);
+    setLS(x, 0); const spI = (x.font = F.serif(Math.round(fs * 1.04)), x.measureText(' ').width); setLS(x, fs * ls);
+    words.forEach((wd, i) => {
+      const space = wd.segs[0].ital ? spI : spS; let ww = 0; const segs = wd.segs.map(sg => { x.font = segFont(sg, fs, weight); const w = x.measureText(sg.s).width; const o = { ...sg, x: ww, w }; ww += w; return o; });
+      if (cur && (cur.w + space + ww > maxW || (force && i === brk))) { lines.push(cur); cur = null; }
       if (!cur) cur = { words: [], w: 0 }; else cur.w += space;
       cur.words.push({ x: cur.w, w: ww, segs }); cur.w += ww;
-    }
+    });
     if (cur) lines.push(cur);
-    if (lines.length <= maxLines && lines.every(l => l.w <= maxW)) break;
-  }
+    return lines;
+  };
+  const ok = (L, n) => L.length <= n && L.every(l => l.w <= maxW);
+  let done = false;
+  if (brk > 0 && maxLines >= 2) for (fs = size; fs >= minFs; fs -= 2) { lines = tryLay(fs, true); if (lines.length === 2 && ok(lines, 2)) { done = true; break; } }
+  if (!done) for (fs = size; fs >= minFs; fs -= 2) { lines = tryLay(fs, false); if (ok(lines, maxLines)) break; }
+  if (fs < minFs) fs = minFs;
   setLS(x, 0);
   lines.forEach((l, i) => (l.y = fs * 0.8 + i * fs * lh));
   return { fs, lines, h: fs * (0.8 + 0.28) + (lines.length - 1) * fs * lh, weight, ls };
@@ -124,8 +132,8 @@ export function drawRich(x, lay, X, Y, t, ta, { accent = P.accent, color = P.ink
       const acc = l.words.filter(w => w.segs.some(sg => sg.acc)); if (acc.length) {
         const a0 = Math.min(...acc.map(w => w.x + w.segs.find(sg => sg.acc).x)), a1 = Math.max(...acc.map(w => { const ss = w.segs.filter(sg => sg.acc).pop(); return w.x + ss.x + ss.w; }));
         const k = eout(lin(t, tMark, tMark + 0.5)); if (k > 0) {
-          x.globalAlpha = alpha; x.fillStyle = rgba(accent, 0.26); const bh = fs * 0.2;
-          x.beginPath(); x.roundRect(lx + a0 - fs * 0.04, Y + l.y + fs * 0.02, (a1 - a0 + fs * 0.08) * k, bh, bh / 2); x.fill();
+          x.globalAlpha = alpha; x.fillStyle = rgba(accent, 0.22); const bh = fs * 0.24;
+          x.beginPath(); x.roundRect(lx + a0 - fs * 0.05, Y + l.y - fs * 0.1, (a1 - a0 + fs * 0.1) * k, bh, bh * 0.3); x.fill();
         }
       }
     }
@@ -136,7 +144,7 @@ export function drawRich(x, lay, X, Y, t, ta, { accent = P.accent, color = P.ink
         x.font = segFont(sg, fs, weight); setLS(x, sg.ital ? 0 : fs * lay.ls);
         x.fillStyle = sg.acc ? accent : sg.ital ? ital : color;
         if (glow && sg.acc) { x.shadowColor = rgba(accent, 0.6); x.shadowBlur = fs * 0.35 * glow; } else x.shadowBlur = 0;
-        x.fillText(sg.w, lx + w.x + sg.x, Y + l.y + r.dy);
+        x.fillText(sg.s, lx + w.x + sg.x, Y + l.y + r.dy);
       }
     }
   }

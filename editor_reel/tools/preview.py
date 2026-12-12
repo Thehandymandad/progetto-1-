@@ -15,10 +15,25 @@ if os.path.exists(bgp):
 if bg is None:
     bg = np.full((H, W, 3), (70, 80, 92), np.uint8); cv2.ellipse(bg, (W // 2, int(H * 0.4)), (int(min(W, H) * 0.18), int(min(W, H) * 0.24)), 0, 0, 360, (150, 170, 200), -1)
 bg = cover(bg)
+# inquadrature YouTube (cam.json): il volto va nella scheda come in comp.py (scala "cover" centrata sul volto)
+CAM = json.load(open(f'{ov}/cam.json')) if os.path.exists(f'{ov}/cam.json') else None
+if CAM:
+    FX, FY, FW, FH = L.get('face', {}).get('x', W / 2), L.get('face', {}).get('y', H * 0.4), H * 0.3, H * 0.3
+    yn = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'pipeline', 'models', 'face_detection_yunet_2023mar.onnx')
+    if hasattr(cv2, 'FaceDetectorYN') and os.path.exists(yn):
+        d = cv2.FaceDetectorYN.create(yn, '', (W, H), 0.7); _, fs = d.detect(bg)
+        if fs is not None: x, y, w, h = max(fs[:, :4].tolist(), key=lambda r: r[2] * r[3]); FX, FY, FW, FH = x + w / 2, y + h / 2, w, h
+    KC = max(0.36 / FH, 0.8 / W, 1 / H, 0.4 / FX, 0.4 / (W - FX), 1 / (2 * FY), 1 / (2 * (H - FY)))
 outs = []
 for f in sorted(ks, key=int):
     n = int(f); k = ks[f]; M = np.float32([[1, 0, DX * k], [0, 1, DY * k]])
-    v = cv2.warpAffine(bg, M, (W, H), borderMode=cv2.BORDER_REFLECT)
+    c = CAM.get(f) if CAM else None
+    if c:
+        z = c.get('z', 1); P = (z, W / 2 - z * W / 2, H * 0.47 - z * H * 0.47); a = c['a']
+        if c.get('c') and a > 0:
+            x, y, w, h = c['c']; sc = KC * h; P = tuple(p + (q - p) * a for p, q in zip(P, (sc, x + w / 2 - FX * sc, y + h / 2 - FY * sc)))
+        M = np.float32([[P[0], 0, P[1]], [0, P[0], P[2]]])
+    v = cv2.warpAffine(bg, M, (W, H), flags=cv2.INTER_AREA if M[0][0] < 1 else cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
     p = [q for q in (f'{ov}/{n:05d}.png', f'{ov}/{n:04d}.png') if os.path.exists(q)]
     if p:
         o = cv2.imread(p[0], cv2.IMREAD_UNCHANGED); a = o[..., 3:4].astype(np.float32) / 255

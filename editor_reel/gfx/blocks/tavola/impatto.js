@@ -37,7 +37,7 @@ export default {
         const breath = 1 + 0.04 * Math.sin((t - c.t0) * 5);
         withStage(x, c, k, x => {
           // alone caldo dietro la parola
-          const gr = x.createRadialGradient(CX, CY, 10, CX, CY, Math.max(W0, 600) * 0.7);
+          const gr = x.createRadialGradient(CX, CY, 10, CX, CY, 470);
           gr.addColorStop(0, rgba(accent, 0.20 * breath * (1 - out))); gr.addColorStop(1, rgba(accent, 0)); x.fillStyle = gr; x.fillRect(0, 0, 1080, 1040);
           x.save(); x.globalAlpha = 1 - out; x.translate(CX, CY); x.scale(sc, sc);
           const L = -W0 / 2, T = -H0 / 2;

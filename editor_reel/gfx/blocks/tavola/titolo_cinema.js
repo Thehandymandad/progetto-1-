@@ -3,7 +3,8 @@
 // { "block":"titolo_cinema", "at":"Claude", "text":"Claude Code", "sub":"_Comandalo con la voce._", "icon":"claude" }
 // Parametri: text, sub (corsivo serif Lora; gli _underscore_ sono facoltativi), subAt (parola del sottotitolo, default
 //   0,6 s dopo l'entrata), kicker (occhiello mono sopra), icon (icona 3D della libreria sopra il nome, facoltativa),
-//   size (corpo massimo del nome, 150), accent (#FF5A36), captions (false = nasconde i sottotitoli), dur (2.6 s).
+//   size (corpo massimo del nome, 150), accent (#FF5A36), captions (default nascosti: il titolo ripete le parole;
+//   true = li lascia), dur (2.6 s).
 import { makeIcon3D } from '../../core/icons.js';
 import { P, F, withStage, rise, seqRef, fit, textW, label, rgba, eout, eio, back, lin, mix } from './_kit.js';
 
@@ -13,7 +14,7 @@ export default {
     const accent = r.accent || P.accent; const R = seqRef(c, s);
     const tSub = Math.max(R(r.subAt, s.t0 + 0.6), s.t0 + 0.3);
     c.sfx('whoosh', s.t0, 0.35, { d: 0.5 }); c.sfx('thud', s.t0 + 0.08, 0.45); c.sfx('ding', tSub, 0.22, { f: 1046 });
-    if (r.captions === false) c.hideCaptions(s.t0, s.t1);
+    if (r.captions !== true) c.hideCaptions(s.t0 - 0.05, s.t1);
     return { accent, tSub };
   },
   build(c, r, d) {
@@ -53,7 +54,7 @@ export default {
         if (t < c.t0) return; const out = eio(lin(t, c.tOut, c.t1)); if (out >= 1) return; draw(t);
         const al = eout(lin(t, c.t0, c.t0 + 0.6)) * (1 - out);
         withStage(x, c, k, x => {
-          const gr = x.createRadialGradient(540, vName - fs * 0.3, 10, 540, vName - fs * 0.3, 620);
+          const gr = x.createRadialGradient(540, vName - fs * 0.3, 10, 540, vName - fs * 0.3, 460);
           gr.addColorStop(0, rgba(accent, 0.22 * al)); gr.addColorStop(1, rgba(accent, 0)); x.fillStyle = gr; x.fillRect(0, 0, 1080, 1040);
           if (hasK) { const rk = rise(t, c.t0 + 0.1, 0.4, 10); label(x, r.kicker, 540, vK + rk.dy, { font: F.mono(700, 32), color: P.grey, align: 'center', alpha: rk.a * (1 - out), ls: 4, upper: true }); }
           const sc = mix(0.97, 1, eout(lin(t, c.t0, c.t0 + 1.0)));

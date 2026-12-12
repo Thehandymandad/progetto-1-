@@ -52,19 +52,33 @@ def zoom_for(t):
     pop = 0.035 * max(0, 1 - (t - cutstarts[i]) / 0.25) if i > 0 else 0
     return ZOOMS[i % 6] + pop
 def detect_face(p, samples=14):
-    # centro e lato del volto (coordinate del fotogramma dopo cover) = mediana dei volti più grandi su qualche fotogramma
+    # centro e lato del volto (coordinate del fotogramma dopo cover) = mediana dei volti più grandi su qualche fotogramma.
+    # 1) cv2.CascadeClassifier (Haar, OpenCV 4 / contrib); 2) se manca (OpenCV 5 senza contrib) il rilevatore YuNet
+    # di OpenCV (cv2.FaceDetectorYN) con pipeline/models/face_detection_yunet_2023mar.onnx; 3) altrimenti il "face" del layout.
     try:
-        cc = cv2.CascadeClassifier(os.path.join(cv2.data.haarcascades, 'haarcascade_frontalface_default.xml'))
+        hc = getattr(cv2, 'CascadeClassifier', None) and getattr(getattr(cv2, 'data', None), 'haarcascades', None)
+        xml = os.path.join(hc, 'haarcascade_frontalface_default.xml') if hc else None
+        yn = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models', 'face_detection_yunet_2023mar.onnx')
+        if xml and os.path.exists(xml):
+            cc = cv2.CascadeClassifier(xml); kind = 'Haar'
+            def det(f):
+                g = cv2.equalizeHist(cv2.cvtColor(f, cv2.COLOR_BGR2GRAY))
+                return [tuple(r) for r in cc.detectMultiScale(g, 1.1, 5, minSize=(int(min(W, H) * 0.08),) * 2)]
+        elif hasattr(cv2, 'FaceDetectorYN') and os.path.exists(yn):
+            yd = cv2.FaceDetectorYN.create(yn, '', (W, H), 0.7); kind = 'YuNet'
+            def det(f):
+                yd.setInputSize((f.shape[1], f.shape[0])); _, fs = yd.detect(f)
+                return [] if fs is None else [tuple(r[:4]) for r in fs]
+        else: raise RuntimeError('nessun rilevatore di volti disponibile')
         cap = cv2.VideoCapture(p); n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT) or 0); hits = []
         for i in range(samples):
             cap.set(cv2.CAP_PROP_POS_FRAMES, int((i + 0.5) * max(n, 1) / samples)); ok, f = cap.read()
             if not ok: continue
-            g = cv2.equalizeHist(cv2.cvtColor(cover(f), cv2.COLOR_BGR2GRAY))
-            fs = cc.detectMultiScale(g, 1.1, 5, minSize=(int(min(W, H) * 0.08),) * 2)
+            fs = det(cover(f))
             if len(fs): x, y, w, h = max(fs, key=lambda r: r[2] * r[3]); hits.append((x + w / 2, y + h / 2, w, h))
         cap.release()
         if len(hits) >= max(2, samples // 4):
-            m = np.median(np.array(hits), 0); return [float(v) for v in m], f'rilevato su {len(hits)}/{samples} fotogrammi'
+            m = np.median(np.array(hits, float), 0); return [float(v) for v in m], f'{kind}, rilevato su {len(hits)}/{samples} fotogrammi'
     except Exception as e: print('rilevamento volto non riuscito:', e)
     fc = L.get('face', {'x': W / 2, 'y': H * 0.4}); side = min(W, H) * 0.3
     return [float(fc['x']), float(fc['y']), side, side], 'non rilevato: uso il "face" del layout'

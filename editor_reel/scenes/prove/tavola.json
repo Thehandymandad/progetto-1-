@@ -1,0 +1,40 @@
+{
+  "script": "Partiamo dal modello. Ha un totale di mille e cento miliardi di parametri, ma per ogni token ne lavorano solo cinque su cento. Parliamo di tempi e costi: Opus costa quindici dollari, Sonnet tre dollari, Ergo appena un dollaro. Il vincitore è chiaro. Ora il confronto tra i tre: Opus ragiona meglio, Sonnet è equilibrato, Ergo è velocissimo. Poi le scartoffie, in ordine: il dodici marzo la fattura, il quindici il contratto, il venti la firma del rinnovo. E si usa in tre modi: tramite API, sul cloud di Amazon oppure con un router. Ma la cosa importante è che non risponde e basta: agisce. Per farlo usiamo Claude Code, e lo comandi con la voce. Tutto qui.",
+  "scenes": [
+    { "block": "tavola", "at": "Partiamo", "kicker": "Il modello", "title": "I *numeri*",
+      "items": [
+        { "type": "numero", "value": "1,1T", "label": "parametri totali", "sub": "mixture of experts", "at": "mille" },
+        { "type": "waffle", "n": 100, "on": 5, "label": "attivi per ogni token", "at": "token", "onAt": "cinque" }
+      ], "until": "tempi" },
+    { "block": "tavola", "at": "tempi", "kicker": "Esperimento 1 di 5", "title": "Tempi e *costi*", "note": "Prezzi di listino per milione di token in input",
+      "items": [
+        { "type": "barre", "head": "Costo per milione di token", "rows": [
+          { "label": "Opus", "value": 15, "text": "$15,00", "at": "Opus" },
+          { "label": "Sonnet", "value": 3, "text": "$3,00", "at": "Sonnet" },
+          { "label": "Ergo", "value": 1, "text": "$1,00", "at": "Ergo" } ], "win": "Ergo", "winAt": "vincitore" }
+      ], "until": "confronto" },
+    { "block": "tavola", "at": "confronto", "kicker": "Tre modelli", "title": "Il *confronto*",
+      "items": [
+        { "type": "colonne", "cols": [
+          { "title": "Opus", "lines": ["Ragiona meglio", "Il più caro"], "at": "Opus" },
+          { "title": "Sonnet", "lines": ["Equilibrato", "Prezzo medio"], "at": "Sonnet" },
+          { "title": "Ergo", "lines": ["Velocissimo", "Costa poco"], "at": "Ergo" } ], "win": "Ergo", "winAt": "velocissimo" }
+      ], "until": "scartoffie" },
+    { "block": "tavola", "at": "scartoffie", "kicker": "Esperimento 2 di 5", "title": "Le *scartoffie*", "note": "Documenti di esempio, dati inventati",
+      "items": [
+        { "type": "elenco", "rows": [
+          { "k": "12/03", "v": "Fattura n. 418", "at": "dodici" },
+          { "k": "15/03", "v": "Contratto di affitto", "at": "quindici" },
+          { "k": "20/03", "v": "Firma del *rinnovo*", "at": "venti", "hi": true } ] }
+      ], "until": "usa" },
+    { "block": "tavola", "at": "usa", "kicker": "Come si usa", "title": "Tre *strade*. _Un solo modello._",
+      "items": [
+        { "type": "nodi", "root": "Ergo", "icon": "ai", "at": "tre", "children": [
+          { "text": "API", "icon": "api", "at": "API" },
+          { "text": "Cloud", "icon": "cloud", "at": "cloud" },
+          { "text": "Router", "icon": "flow", "at": "router" } ] }
+      ], "until": "importante" },
+    { "block": "impatto", "at": "agisce", "text": "AGISCE." },
+    { "block": "titolo_cinema", "at": "Claude", "text": "Claude Code", "sub": "_Comandalo con la voce._", "subAt": "comandi", "icon": "claude", "until": "end" }
+  ]
+}

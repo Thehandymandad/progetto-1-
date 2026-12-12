@@ -1,0 +1,12 @@
+{
+  "format": "youtube",
+  "script": "Ciao a tutti oggi vi mostro una cosa davvero incredibile. Il capitolo di oggi parla di automazione vera. Abbiamo risparmiato tantissime ore ogni mese con questo metodo. Poi abbiamo confrontato i canali dei clienti nel tempo e il risultato è chiaro. Adesso apriamo il terminale e lanciamo il comando giusto subito. Poi apriamo WhatsApp e scriviamo ciao come stai. Ecco fatto e alla prossima ciao ciao a presto davvero.",
+  "punch": [ { "at": "incredibile", "z": 1.12, "dur": 1.2 }, { "at": "prossima", "z": 1.1, "dur": 1.0 } ],
+  "scenes": [
+    { "block": "title", "at": "capitolo", "kicker": "CAPITOLO 1", "text": "L'*automazione* in pratica", "icon": "idea", "accent": "#FF6A3D", "until": "risparmiato" },
+    { "block": "counter", "at": "risparmiato", "to": 120, "unit": "h", "label": "ore risparmiate al mese", "on": "ore", "accent": "#FF6A3D", "until": "confrontato" },
+    { "block": "bars", "at": "confrontato", "side": "right", "accent": "#4DA3FF", "unit": "%", "values": [18, 64, 9, 22], "labels": ["Email", "WhatsApp", "Telefono", "Sito"], "until": "terminale" },
+    { "block": "window", "app": "terminal", "shot": "schermo", "at": "terminale", "cwd": "~/automazione", "type": "lanciamo..giusto", "text": "npm run automazione", "accent": "#D97757", "until": "WhatsApp" },
+    { "block": "phone", "app": "whatsapp", "shot": "schermo", "at": "WhatsApp", "keyboard": "scriviamo", "type": "ciao..stai", "text": "Ciao, come stai?", "until": "fatto" }
+  ]
+}

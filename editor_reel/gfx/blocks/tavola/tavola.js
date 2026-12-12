@@ -49,7 +49,7 @@ export default {
     const Hc = kH + (r.title ? lay.h : 0) + (items.length ? GAP_T : 0) + hs.reduce((a, h) => a + h, 0) + GAP_I * Math.max(0, items.length - 1);
     const top0 = 92, bottom = r.note ? 880 : 960, avail = bottom - top0;
     const sc = Math.min(1, avail / Hc); if (sc < 1) console.warn(`tavola: contenuto alto ${Math.round(Hc)} px, ridotto a ${sc.toFixed(2)}`);
-    const top = top0 + Math.max(0, (avail - Hc * sc) / 2) * 0.7;   // un po' più in alto del centro: aria sotto
+    const top = top0 + Math.max(0, (avail - Hc * sc) / 2) * 0.8;   // un po' più in alto del centro: aria sotto
     const ys = []; { let y = kH + (r.title ? lay.h : 0) + GAP_T; items.forEach((it, i) => { ys.push(y + (it.head ? HEAD : 0)); y += hs[i] + GAP_I; }); }
     return {
       update() { },

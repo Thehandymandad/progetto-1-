@@ -139,7 +139,9 @@ const colonne = {
   _m(it, W) {
     const n = Math.max(1, it._cols.length), gap = 26, cw = (W - gap * (n - 1)) / n, pad = 28;
     const tfs = Math.min(...it._cols.map(cl => fit(cl.title ?? '', 800, 48, 'sans', cw - pad * 2 - (cl.icon ? 60 : 0), 36)));
-    const lf = F.sans(500, 43);
+    // corpo delle righe: 43, più piccolo solo se una parola da sola non sta nella colonna (min 34)
+    const allW = it._cols.flatMap(cl => (cl.lines || []).flatMap(l => String(typeof l === 'string' ? l : l.text).split(' ')));
+    const lfs = Math.min(43, ...allW.map(w => fit(w, 500, 43, 'sans', cw - pad * 2, 34))); const lf = F.sans(500, lfs);
     const lines = it._cols.map(cl => (cl.lines || []).map(l => wrap(typeof l === 'string' ? l : l.text, lf, cw - pad * 2)));
     const body = Math.max(...lines.map(ls => ls.reduce((a, l) => a + l.length * 54 + 14, 0)), 0);
     return { n, gap, cw, pad, tfs, lf, lines, h: pad + tfs + 34 + body + pad - 6 };
