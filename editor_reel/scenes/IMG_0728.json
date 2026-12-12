@@ -133,7 +133,7 @@
    "label": "Con la voce",
    "accent": "#F472B6",
    "until": "siete",
-   "outLead": 0.0
+   "outLead": 0.08
   },
   {
    "block": "emoji",

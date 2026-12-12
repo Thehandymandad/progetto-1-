@@ -120,7 +120,10 @@ export default {
           const gx = tx + tw * k / 2 + 6;
           // sale prima in verticale (a destra, nella parte vuota del riquadro) e poi scivola in orizzontale fino al cursore:
           // l'ultimo tratto è sulla riga del cursore, quindi non passa sopra le righe già scritte
-          const cx = mix(sx, gx, eio(p)), cy = mix(sy, ty, eout(Math.min(1, p * 1.5)));
+          // se la parola parte a sinistra del cursore va prima in orizzontale (sotto il testo) e poi sale: non lo copre
+          const hFirst = sx < gx;
+          const cx = mix(sx, gx, hFirst ? eout(Math.min(1, p * 1.5)) : eio(p));
+          const cy = mix(sy, ty, hFirst ? eio(p) : eout(Math.min(1, p * 1.5)));
           x.save(); x.translate(cx, cy); x.scale(k, k);
           x.shadowColor = 'rgba(0,0,0,0.45)'; x.shadowBlur = 18; x.shadowOffsetY = 6;
           x.fillStyle = col; x.beginPath(); x.roundRect(-tw / 2, -fs * 0.8, tw, fs * 1.6, fs * 0.8); x.fill();
