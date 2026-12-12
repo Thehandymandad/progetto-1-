@@ -38,3 +38,5 @@ python3 pipeline/audio.py "$W/ov/sfx.json" "$W/plan.json" "$W"
 VOICE_PRE="$VOICE_PRE" MUSIC="$MUSIC" VOICE_FX="${VOICE_FX:-}" bash pipeline/mix.sh "$W"
 ffmpeg -v error -y -i "$W/video_noaudio.mp4" -i "$W/mix.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart "out/${NAME}_${FMT}.mp4"
 echo "Fatto: out/${NAME}_${FMT}.mp4"
+# controllo qualità automatico (audio, silenzi, voce su ogni parola, volto coperto se comp scrive face.json, fogli contatto)
+python3 tools/qc.py "out/${NAME}_${FMT}.mp4" "$W" "$W/qc" || echo "ATTENZIONE: il controllo automatico ha trovato difetti bloccanti, vedi $W/qc/qc.md"

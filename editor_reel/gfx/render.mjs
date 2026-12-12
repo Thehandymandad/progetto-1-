@@ -3,6 +3,7 @@
 // Scrive anche k.json (quanto è aperto lo split), layout.json, sfx.json, scenes_timing.json.
 import { chromium } from 'playwright';
 import fs from 'fs';
+import os from 'os';
 const [, , outDir, ...ts] = process.argv;
 const FPS = +(process.env.FPS || 30), PORT = process.env.PORT || 8765;
 fs.mkdirSync(outDir, { recursive: true });
@@ -27,12 +28,28 @@ else if (ts[0] === 'scenes') { // 3 fotogrammi per scena: appena entrata, a met�
   frames = [...set].sort((a, b) => a - b); }
 else frames = ts.map(s => Math.round(parseFloat(s) * FPS));
 const ks = {}; const t0 = Date.now();
-for (const f of frames) {
-  const r = await p.evaluate(t => { const k = window.renderFrame(t); return [k, document.getElementById('out').toDataURL('image/png')]; }, f / FPS);
+// Fotogrammi divisi in blocchi contigui tra più pagine (WORKERS, default = core disponibili, max 6):
+// il motore è una funzione pura del tempo, quindi ogni pagina può partire da metà video.
+const NW = Math.max(1, Math.min(+(process.env.WORKERS || os.cpus().length), 6, Math.ceil(frames.length / 30)));
+const shot = async (pg, f) => {
+  const r = await pg.evaluate(t => { const k = window.renderFrame(t); return [k, document.getElementById('out').toDataURL('image/png')]; }, f / FPS);
   ks[f] = r[0];
   fs.writeFileSync(`${outDir}/${String(f).padStart(5, '0')}.png`, Buffer.from(r[1].split(',')[1], 'base64'));
-  if (frames.length > 60 && f % 300 === 0) console.log(`frame ${f}/${frames.length}`);
-}
+};
+const openPage = async () => {
+  const ctx = await b.newContext({ viewport: { width: 1920, height: 1920 } }); const pg = await ctx.newPage();
+  pg.on('console', m => { if (m.type() === 'error') { errors++; console.log('ERR', m.text()); } });
+  pg.on('pageerror', e => { errors++; console.log('PAGEERR', e.message); });
+  await pg.goto(`http://127.0.0.1:${PORT}/index.html?${qs}`);
+  await pg.waitForFunction('window.READY===true || window.READY_ERROR', null, { timeout: 120000 });
+  return pg;
+};
+const per = Math.ceil(frames.length / NW); let done = 0;
+await Promise.all([...Array(NW).keys()].map(async w => {
+  const part = frames.slice(w * per, (w + 1) * per); if (!part.length) return;
+  const pg = w === 0 ? p : await openPage();
+  for (const f of part) { await shot(pg, f); if (++done % 150 === 0) console.log(`frame ${done}/${frames.length}`); }
+}));
 fs.writeFileSync(`${outDir}/k.json`, JSON.stringify(ks));
 console.log('frames', frames.length, 'sec', (Date.now() - t0) / 1000, 'errori', errors);
 await b.close();

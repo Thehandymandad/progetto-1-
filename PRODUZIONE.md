@@ -19,13 +19,34 @@ Lo stile (sottotitoli Montserrat 900 con parola gialla, pannello scuro a griglia
 nel palco) è fisso: è quello dell'utente. Se un blocco che serve non esiste, il motion designer lo aggiunge alla
 libreria (non lo fa "a mano" per un solo video).
 
-| # | Ruolo | Cosa fa | Consegna (in `edit/<clip>/produzione/`) | Controllo |
-|---|---|---|---|---|
-| 1 | **Montatore** (`montatore`) | Controlla trascrizione e tagli di `run.sh` (pause, errori, ripetizioni, nomi delle app in `rename`), corregge `plan.json` se serve | `01_montaggio.md` + `work/<clip>/plan.json` + `parole.txt` | supervisore |
-| 2 | **Regista** (`regista`) | Capisce cosa si vuole comunicare e decide, frase per frase, **cosa vede lo spettatore e perché**, scegliendo i blocchi dalla libreria | `02_regia.md` (storyboard) + `editor_reel/scenes/<clip>.json` | supervisore |
-| 3 | **Motion designer** (`motion-designer`) | Rifinisce le scene (parametri, testi delle UI), crea nella libreria i blocchi mancanti, fa il provino | `03_provino/foglio.jpg` (da `tools/prova.sh` o render a fotogrammi) | supervisore sul provino, poi sul render |
-| 4 | **Fonico e colorista** (`fonico-colorista`) | Controlla mix (voce, base in ducking, effetti) e colore di `run.sh`: -14/-15 LUFS, niente click | `04_audio_colore.md` | supervisore |
-| 5 | **Supervisore** (`supervisore`) | Controlla ogni scena contro lo storyboard e le regole; respinge ciò che non va | `05_revisione.md` con voto e correzioni | il produttore consegna all'utente |
+## Il flusso veloce (stessa qualità, molto meno tempo)
+
+Il primo video IMG_0728 ha richiesto più di un'ora e mezza, quasi tutta in passaggi in serie e controlli a mano. Da qui in avanti vale questo flusso:
+
+| Passo | Chi | In parallelo con | Consegna |
+|---|---|---|---|
+| A | **Montatore**: controlla e corregge i tagli automatici di `run.sh` (≤ 10 minuti) | **Fonico-colorista**: misura il girato grezzo (HDR, rumori, bip) e scrive le chiavi `audio` e `grade` | `01_montaggio.md`, `plan.json` · `04_audio_colore.md` + le chiavi da mettere in `scenes.json` |
+| B | **Regista**: scrive `scenes.json` **solo con i blocchi della libreria** seguendo `editor_reel/STILE.md`, lancia `./run.sh` e legge `work/<clip>/qc/` | – | `02_regia.md`, `scenes/<clip>.json`, primo render |
+| C | **Supervisore**: guarda **solo** `qc.md`, `qc_foglio.jpg` e `qc_transizioni.jpg` (≤ 10 minuti). I ritocchi di parametri li applica il produttore direttamente, senza un nuovo giro della troupe | – | `05_revisione.md` |
+
+- **`run.sh` è veloce e si controlla da solo.**
+  - Le grafiche si disegnano su più pagine in parallelo e il compositing usa tutti i core: circa 110 s per 15 s di video, contro i 150 di prima.
+  - Alla fine `tools/qc.py` controlla in pochi secondi durate, loudness, true peak, silenzio digitale, voce presente su ogni parola (trova i mix troncati) e volto coperto. Prepara anche i fogli contatto.
+  - Un difetto bloccante lo segnala subito, quindi non serve guardare 435 fotogrammi a mano.
+- **La libreria non si costruisce durante una produzione.** Se manca un blocco, il regista usa il più vicino che esiste e annota la mancanza in `02_regia.md`. Il motion designer lo aggiunge dopo la consegna, in un lavoro a parte.
+- **Il motion designer entra in produzione solo se un blocco è rotto.**
+- **Nessun giro completo per ritocchi.** Si rifà solo il passo che ha il difetto, e solo per un difetto bloccante.
+- Ogni sotto-agente riceve un tempo massimo e un compito chiuso.
+
+### Ruoli (i dettagli sono in `.claude/agents/`)
+
+| # | Ruolo | Cosa fa |
+|---|---|---|
+| 1 | **Montatore** (`montatore`) | Trascrizione e tagli di `run.sh` (pause, errori, ripetizioni, nomi delle app in `rename`) |
+| 2 | **Regista** (`regista`) | Frase per frase decide **cosa vede lo spettatore e perché**: volto PIENO, SCHEDA o SCHERMO (vedi `STILE.md`), con i blocchi della libreria |
+| 3 | **Motion designer** (`motion-designer`) | Fuori dalle produzioni: nuovi blocchi e correzioni della libreria e del motore |
+| 4 | **Fonico e colorista** (`fonico-colorista`) | Voce, base in ducking, effetti, colore: -14/-15 LUFS, niente click |
+| 5 | **Supervisore** (`supervisore`) | Controlla il render su `qc.md` e sui fogli contatto, contro lo storyboard e le regole |
 
 ## Regole che valgono per tutti
 
@@ -35,8 +56,9 @@ libreria (non lo fa "a mano" per un solo video).
 3. **Lo stile è quello di `editor_reel/`** (il reel "WhatsApp → Claude → Excel" dell'utente): materiali spessi e
    lucidi, palco scuro con griglia e bordo nel colore della scena, entrate con molla, fluttuazione leggera,
    sottotitoli parola per parola. Il riferimento in `motion_graphic_style_references/` resta come ispirazione.
-4. **Mai nulla sul volto.** Reel 9:16: il pannello sale dal basso e il volto sale sopra. YouTube 16:9: il pannello
-   entra da sinistra e il volto scorre a destra. Badge e reazioni solo a lato del volto.
+4. **Mai nulla sul volto.** Reel 9:16: il pannello sale dal basso e il volto sale sopra. YouTube 16:9: tre
+   inquadrature (volto PIENO, SCHEDA, SCHERMO) descritte in `editor_reel/STILE.md`, con animazioni e UI **solo
+   quando servono** e il volto a schermo intero spesso. Badge e reazioni solo a lato del volto.
 5. **Le finestre si vedono sempre intere**: in ogni inquadratura, anche durante zoom e push della camera, tutti e
    quattro i bordi di ogni UI (angoli arrotondati, spessore e ombra compresi) restano dentro il riquadro, con almeno
    40 px di margine. Per questo le UI si disegnano piccole e si avvicina la camera, mai il contrario.
@@ -47,7 +69,8 @@ libreria (non lo fa "a mano" per un solo video).
 
 ## Come si lancia
 
-Si dice a Claude Code: "Produci `<clip>`". Claude fa da **produttore**: lancia un ruolo alla volta, fa controllare
-ogni consegna al supervisore, rimanda indietro ciò che non passa e alla fine consegna all'utente il video finito
-con un breve resoconto. Nessuna domanda all'utente: i dubbi li risolve il ruolo responsabile (il regista per il
-racconto, nomi e testi; il montatore per i tagli; il motion designer per l'aspetto).
+Si dice a Claude Code: "Produci `<clip>`". Claude fa da **produttore** e segue il flusso veloce qui sopra: montatore e
+fonico in parallelo, poi il regista, poi `run.sh` con il controllo automatico e un supervisore breve sui fogli contatto.
+I ritocchi di parametri li applica direttamente. Alla fine consegna all'utente il video finito con un breve resoconto.
+Nessuna domanda all'utente: i dubbi li risolve il ruolo responsabile (il regista per il racconto, nomi e testi; il
+montatore per i tagli; il fonico per audio e colore).

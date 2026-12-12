@@ -31,12 +31,22 @@ giudizio, e scrivi nella consegna cosa hai deciso e perché.
    chat è lo stesso che arriva in Excel). Un solo punto di attenzione per inquadratura.
 4. **Climax**: individua il momento chiave (la "magia" che il video promette) e dagli più spazio e più impatto;
    il resto è preparazione.
-5. **Formati**: Reel 9:16 (pannello dal basso, volto sopra) o YouTube 16:9 (pannello da sinistra, volto a
-   destra). Mai nulla sul volto. Nei video YouTube lunghi non serve una grafica per ogni frase: metti i blocchi
-   dove spiegano qualcosa e lascia respirare il volto (lo split si chiude da solo tra una scena e l'altra).
-6. **Scegli i blocchi**: per ogni battuta il blocco della libreria che la mostra meglio (telefono con l'app giusta,
-   finestra desktop, flusso di icone, contatore, lista…). Se non esiste, descrivilo bene: lo creerà il motion
-   designer nella libreria.
+5. **Formati e inquadrature**:
+   - **Reel 9:16**: il pannello sale dal basso e il volto sta sopra.
+   - **YouTube 16:9**: segui `editor_reel/STILE.md`, con tre inquadrature:
+     - **PIENO**: il volto a schermo intero, ed è la base;
+     - **SCHEDA**: il volto in una scheda laterale e accanto una tavola editoriale con numeri, barre, titoli;
+     - **SCHERMO**: un'UI grande e il volto in una schedina d'angolo.
+
+   Animazioni e UI entrano **solo quando la frase ha un dato o un oggetto da mostrare**. Il resto è volto pieno,
+   con punch-in per dare ritmo. Cambia inquadratura ogni 3-8 s. Mai nulla sul volto.
+6. **Scegli i blocchi** solo dalla libreria: per ogni battuta quello che la mostra meglio (telefono con l'app giusta,
+   finestra desktop, numeri, barre, lista…). Se non esiste, usa il più vicino e annota la mancanza in `02_regia.md`:
+   la aggiunge il motion designer **dopo** la consegna, non durante la produzione.
+7. **Lavora veloce (massimo 15 minuti).**
+   - Scrivi `scenes/<clip>.json`, fai un provino con `tools/prova.sh` solo sulle scene dubbie, poi lancia
+     `./run.sh <clip> scenes/<clip>.json` (circa 2 minuti).
+   - Leggi `work/<clip>/qc/qc.md` e i due fogli contatto. Correggi quello che non va e consegna.
 
 ## Consegna: `edit/<clip>/produzione/02_regia.md`
 - Il messaggio in una riga e il tono (es. "dimostrazione rapida, sorpresa finale").
@@ -47,6 +57,6 @@ giudizio, e scrivi nella consegna cosa hai deciso e perché.
 - **Didascalie**: quali parole evidenziare (parole chiave) e le correzioni di trascrizione.
 - **Cosa NON fare** in questo video.
 - Il file **`editor_reel/scenes/<clip>.json`** con le scene (blocco, parola `at`, `until`, testi esatti, icone),
-  come in `editor_reel/scenes/IMG_0695.json`. Fanne il provino a fotogrammi e guardalo prima di consegnare.
+  come in `editor_reel/scenes/IMG_0728.json`, e il primo render con il controllo automatico pulito.
 
 Rileggi lo storyboard dal punto di vista di chi guarda senza audio: se una battuta non si capisce, cambiala.

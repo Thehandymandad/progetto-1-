@@ -76,23 +76,37 @@ cap = open_src(src)
 if mode == 'final':
     enc = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                             '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', '-pix_fmt', 'yuv420p', dst], stdin=subprocess.PIPE)
-n = 0; want = set(frames); last = max(frames)
-while True:
-    ok, f = cap.read()
-    if not ok or n > last: break
-    if n in want:
-        t = n / FPS; k = ks[str(n)]
-        z = zoom_for(t) * (1 - k) + 1.0 * k
-        M = np.float32([[z, 0, CX - z * CX + DX * k], [0, z, CY - z * CY + DY * k]])
-        v = cv2.warpAffine(grade(cover(f)), M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
-        p = ovpath(n)
-        if p:
-            ov = cv2.imread(p, cv2.IMREAD_UNCHANGED); a = ov[..., 3:4].astype(np.float32) / 255
-            o = (ov[..., :3].astype(np.float32) * a + v.astype(np.float32) * (1 - a)).astype(np.uint8)
-        else: o = v
-        if mode == 'final': enc.stdin.write(o.tobytes())
+def process(item):  # un fotogramma: grade + zoom/spostamento + grafiche sopra (solo nel riquadro dove l'alfa non è zero)
+    n, f = item
+    t = n / FPS; k = ks[str(n)]
+    z = zoom_for(t) * (1 - k) + 1.0 * k
+    M = np.float32([[z, 0, CX - z * CX + DX * k], [0, z, CY - z * CY + DY * k]])
+    o = cv2.warpAffine(grade(cover(f)), M, (W, H), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
+    p = ovpath(n)
+    if p:
+        ov = cv2.imread(p, cv2.IMREAD_UNCHANGED)
+        x, y, w, h = cv2.boundingRect(ov[..., 3])
+        if w and h:
+            ov = ov[y:y + h, x:x + w]; v = o[y:y + h, x:x + w]; a = ov[..., 3:4].astype(np.float32) / 255
+            o[y:y + h, x:x + w] = (ov[..., :3].astype(np.float32) * a + v.astype(np.float32) * (1 - a)).astype(np.uint8)
+    return n, (o.tobytes() if mode == 'final' else o)
+want = set(frames); last = max(frames)
+def source():
+    n = 0
+    while n <= last:
+        ok, f = cap.read()
+        if not ok: break
+        if n in want: yield n, f
+        n += 1
+# I fotogrammi si lavorano in parallelo (COMP_WORKERS, default = core disponibili) e restano in ordine.
+import multiprocessing as mp
+NW = max(1, int(os.environ.get('COMP_WORKERS', os.cpu_count() or 1)))
+cv2.setNumThreads(1 if NW > 1 else 0)
+n = 0
+with mp.get_context('fork').Pool(NW) as pool:
+    for n, o in (pool.imap(process, source(), chunksize=2) if NW > 1 else map(process, source())):
+        if mode == 'final': enc.stdin.write(o)
         else: cv2.imwrite(f'{ovdir}/c_{n:05d}.jpg', o, [cv2.IMWRITE_JPEG_QUALITY, 85])
-    n += 1
 cap.release()
 if mode == 'final': enc.stdin.close(); enc.wait()
-print('done', n)
+print('done', n + 1)
