@@ -55,7 +55,7 @@ E lo fa sia in verticale, per i reel, sia in orizzontale, per YouTube.
 
 ---
 
-## 3. Il cervello: Claude Code (1:40 – 2:40)
+## 3. Il cervello: Claude Code (1:50 – 2:45)
 
 [SCHERMO – terminale con Claude Code aperto]
 Il cuore di tutto è **Claude Code**. È un assistente di intelligenza artificiale che lavora dentro il computer: legge i file, li scrive, lancia i programmi. Gli spieghi cosa vuoi in italiano e lui scrive il codice.
@@ -76,7 +76,7 @@ Così il lavoro è più ordinato e gli errori si trovano prima.
 
 ---
 
-## 4. Cosa installare (2:40 – 4:10)
+## 4. Cosa installare (2:45 – 4:15)
 
 [SCHEDA – titolo: "Cosa *installare*"; l'elenco si costruisce voce per voce]
 Ora la parte pratica. Ti servono sei cose, tutte gratuite tranne Claude.
@@ -101,7 +101,7 @@ Se non vuoi scriverli a mano, chiedi a Claude Code: "installami tutto quello che
 
 ---
 
-## 5. Come funziona, passo per passo (4:10 – 6:40)
+## 5. Come funziona, passo per passo (4:15 – 6:40)
 
 [PIENO]
 Adesso ti faccio vedere cosa succede quando gli do un video. Sono sei passaggi e si lanciano con un solo comando.
